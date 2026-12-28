@@ -45,6 +45,10 @@ Chromium with touch emulation and reduced motion. Rows read left to right. These
 
 Different fixes reflect a changing track. Both computations use each fix’s own ground vector. The search pill correctly warned that the predicted landing came first. These are estimates, never a promise of an overflight.
 
+## Regression checks
+
+Both NameErrors reproduced before their respective fixes. Mocked OpenSky tracks now persist under the track start or earliest usable sample, and a second call reads SQLite. A populated terminal map and table render after restoring the shutil import. 19 tests pass with `python -m unittest discover -s tests`, and `python tools/ui_audit.py` reports zero exceptions.
+
 ## Residuals and three-minute iPhone test
 
 Physical Safari, touch, outdoor contrast, blur performance and PNG sharing need a device. In software Chromium the 390 px onboard view rendered, then one exit click timed out. The 320 px sheet captures loading. Short runs exited with Escape. Test the Exit button on the phone. Shared GPS still moves the observer for everyone. Ticket aliases cannot resolve all alphanumeric short-haul callsigns. Routes can be wrong, and wind, holding and turns affect predictions. No OpenSky account used.

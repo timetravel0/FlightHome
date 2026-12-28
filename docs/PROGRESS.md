@@ -32,3 +32,7 @@ Reviewed contact sheets in docs/v21. Ticket alias BA875 leads with BAW875 second
 ## M6a
 
 Reproduced NameError first_seen with mocked OpenSky responses. Cache key now uses startTime or earliest valid waypoint, falling back to fetch time on empty tracks. Both paths tested, second lookup served from SQLite with no additional upstream calls. Next terminal regression.
+
+## M6b
+
+A real nonempty terminal rendering failed with NameError shutil. Restored the import. Full unittest discovery passes 19 tests, including map and table output, and tools/ui_audit.py reports zero exceptions. No milestone cut. Ready for Daniele’s iPhone test on v2.1.0. No PR, merge, deployment or visibility change.
