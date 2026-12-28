@@ -6,6 +6,66 @@
   <title>FlightHome · Air Traffic Radar</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style id="system">
+    /* FlightHome design system.
+       Spacing, sizes and radii: multiples of 8. --s05 (4px) is reserved for
+       optical micro-adjustments and each use says why.
+       Type: four UI sizes plus the hero numeral. Nothing else sets font-size. */
+    :root{
+      --s05:4px;--s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;--s7:56px;--s8:64px;
+      --r1:8px;--r2:16px;--r3:24px;
+      --t1:12px;--t2:16px;--t3:20px;--t4:28px;--hero:clamp(72px,23vw,96px);
+      --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+      --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+      --touch:48px;
+      /* Airport-signage yellow marks one thing only: YOU and what passes near you. */
+      --you:#ffc72c;--on-you:#14202b;
+    }
+    /* Ambient palettes. Night is the default until the observer's sun is known. */
+    :root,[data-ambient="night"]{
+      color-scheme:dark;--ink:#eef4fb;--muted:#b3c1d1;--accent:#8fc7ff;--on-accent:#0a1424;--warn:#ffb38a;
+      --glass:rgba(12,20,36,.80);--glass-solid:#0f1a2d;--raise:rgba(160,195,235,.14);--hair:rgba(190,215,245,.24);
+      --sky:#0a1222;--sky-rgb:10,18,34;--plane:#dcebfb;--plane-edge:#0a1222;--track:#8fc7ff;
+      --tiles:invert(1) hue-rotate(180deg) brightness(.72) saturate(.45) contrast(.92);
+    }
+    [data-ambient="sunset"]{
+      color-scheme:dark;--ink:#fff4ec;--muted:#e2c6c3;--accent:#ffb59a;--on-accent:#35172c;--warn:#ffd0a8;
+      --glass:rgba(56,27,48,.82);--glass-solid:#3b1d33;--raise:rgba(255,205,185,.14);--hair:rgba(255,215,195,.26);
+      --sky:#3a1a36;--sky-rgb:58,26,54;--plane:#fff0e4;--plane-edge:#3a1a36;--track:#ffb59a;
+      --tiles:sepia(.55) hue-rotate(-28deg) saturate(1.15) brightness(.62) contrast(.96);
+    }
+    [data-ambient="day"]{
+      color-scheme:light;--ink:#0d1c29;--muted:#3f5364;--accent:#0b5cad;--on-accent:#ffffff;--warn:#9a3c00;
+      --glass:rgba(248,251,253,.86);--glass-solid:#f4f8fb;--raise:rgba(20,60,100,.08);--hair:rgba(20,50,80,.20);
+      --sky:#dcecf8;--sky-rgb:220,236,248;--plane:#12324e;--plane-edge:#ffffff;--track:#0b5cad;
+      --tiles:saturate(.6) brightness(1.04) contrast(.92);
+    }
+    /* Glass: the only surface material. */
+    .glass{background:var(--glass);color:var(--ink);border:1px solid var(--hair);border-radius:var(--r3);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 8px 32px rgba(0,0,0,.24)}
+    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-solid)}}
+    @media(prefers-reduced-transparency:reduce){.glass{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+    /* Type roles. */
+    .t1{font-size:var(--t1);line-height:16px}.t2{font-size:var(--t2);line-height:24px}.t3{font-size:var(--t3);line-height:24px}.t4{font-size:var(--t4);line-height:32px}
+    .muted{color:var(--muted)}.mono{font-family:var(--mono)}.strong{font-weight:650}
+    .hero-num{font-size:var(--hero);line-height:1;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .hero-num small{font-size:var(--t4);line-height:32px;font-weight:600;letter-spacing:-.01em}
+    /* Controls. */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--touch);min-width:var(--touch);padding:0 var(--s2);border:1px solid var(--hair);border-radius:var(--r3);background:var(--raise);color:var(--ink);font-family:var(--sans);font-size:var(--t2);line-height:24px;font-weight:600;cursor:pointer;text-decoration:none;touch-action:manipulation}
+    .btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+    .btn:disabled{opacity:.55;cursor:default}
+    .pill{display:flex;align-items:center;gap:var(--s1);min-height:var(--s5);padding:var(--s1) var(--s2);border-radius:var(--r3);background:var(--raise);color:var(--ink);font-size:var(--t2);line-height:24px;font-weight:600}
+    .pill.you{background:var(--you);color:var(--on-you)}
+    .tile{min-width:0;padding:var(--s1) var(--s2);border-radius:var(--r2);background:var(--raise)}
+    .tile b{display:block;font-family:var(--mono);font-size:var(--t2);line-height:24px;font-weight:600;overflow-wrap:anywhere}
+    .tile span{display:block;color:var(--muted);font-size:var(--t1);line-height:16px}
+    .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-radius:var(--r3);background:var(--raise)}
+    .seg button{min-height:var(--touch);padding:0 var(--s1);border:0;border-radius:var(--r3);background:none;color:var(--ink);font-family:var(--sans);font-size:var(--t2);line-height:24px;font-weight:600;cursor:pointer}
+    .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+    .switch{position:relative;flex:none;width:var(--s7);height:var(--s4);border:1px solid var(--hair);border-radius:var(--r2);background:var(--raise)}
+    .switch::after{content:'';position:absolute;left:0;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--muted);transition:transform .16s ease}
+    [aria-checked="true"] .switch{background:var(--accent)}[aria-checked="true"] .switch::after{transform:translateX(24px);background:var(--on-accent)}
+    :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  </style>
   <style>
     :root{color-scheme:dark;--bg:#07111a;--panel:#0b1b27;--line:#173747;--cyan:#42e5e5;--green:#45ecb0;--muted:#83a3b0;--text:#e1f0f3}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden}
