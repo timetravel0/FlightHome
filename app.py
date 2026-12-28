@@ -758,7 +758,8 @@ class RadarHandler(BaseHTTPRequestHandler):
                     location["lat"], location["lon"], matches, location["radius"],
                     include_outside=True, include_unknown_routes=True,
                 )
-                body = json.dumps({"query": query, "results": results, "position_snapshot_at": position_snapshot_at,
+                ticket = query if re.fullmatch(r"[A-Z0-9]{2}\d{1,4}[A-Z]?", query) and query[:2] in IATA_TO_ICAO and tried[-1] != query else None
+                body = json.dumps({"ticket": ticket, "query": query, "results": results, "position_snapshot_at": position_snapshot_at,
                                    "provider": source, "fallback": source == LOL.name, "searched_at": int(time.time()), "matched_count": len(matches), "tried": tried},
                                   ensure_ascii=False).encode("utf-8")
             except FeedUnavailable as exc:

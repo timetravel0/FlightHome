@@ -20,3 +20,7 @@ providers.py isolates paths and readsb validation. Trimmed tests/fi.json and tes
 ## M3
 
 16 tests pass. UTC SQLite reservations before dispatch, shared visible-page heartbeat, startup idle until watched, 120 s grace, 300 s idle and 10 s floor. Chose a fixed 400 even with optional credentials, no key handling required. Tests spend 350 poll attempts, reject another after reopening, spend 50 single-lookup searches and verify reset. A ticket may spend several attempts. [Chromium day/night settings and source](v21/usage.jpg) use controlled counters and the M0 replay, not production totals. The negative altitude is in the source (-250 ft pressure altitude), so retain the observation. Next M4.
+
+## M4
+
+Reviewed contact sheets in docs/v21. Ticket alias BA875 leads with BAW875 secondary. Explicit min/s, fixed attribution strip, shorter sheet detents and reframing, actual label widths and priority collision checks. At short heights chips move out of the Sky summary, telemetry remains in Flight. Switched to canonical OSM raster host after partial tiles. Chromium 63 aircraft, 11.8–12.0 updates/s in final core run, zero clipped or overlapping visible labels and zero controls under 44px on Sky, Map, expanded, Flight and detail at both sizes. Two consecutive windows below 10 disable blur. ui_audit clean, 17 tests including contrast. Controlled scenarios are replay evidence only. Onboard loaded at 390 but software WebGL stalled on exit once. Escape worked in the short walkthrough, 320 capture is loading. Next M5.
