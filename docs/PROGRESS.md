@@ -8,3 +8,7 @@ Starting tree ff122a4, 28 December 2026. Keep main, deployment, visibility and p
 - [adsb.lol](https://www.adsb.lol/docs/open-data/api) ODbL 1.0, per IP 500/day without key (also confirmed via headers), adhoc 1,000, feeder 7,200 and 2 GB. HTTP 429 carries Retry-After. Their bucket and our UTC accounting are separate. Respect the longer wait.
 - Parallel GETs at README London centre, 54 NM, 17:17:43/44 UTC. Both 200 with ac. fi v3 returned 114 vs lol v2 105 (108.6%, gate ≥70%). Nonblank trimmed distinct callsigns 111 vs 103, intersection 102. fi v2 callsign/BAW468, registration/G-TTNY and hex/4080e3 each returned the same aircraft. Use fi for searches.
 - Chromium replay (same London response, 63 airborne including unknown routes, time rebased, local archive). [390×844](v21/before-390.jpg) and [320×568](v21/before-320.jpg), reading across Sky, Map, expanded, BA875, share, onboard opening, Home Sky, replay, day/night settings. Confirmed ambiguous countdown and pills, BAW875 title, London pileups and 8/7 clipped labels respectively. OSM visible on resting Map but lost on expansion, overlaps telemetry on small Sky. Expanded sheet hides YOU, flight label clipped. Extra findings include negative extrapolated altitude, stale status losing age on failure, blur threshold 8.5 instead of 10. Next M1.
+
+## M1
+
+providers.py isolates paths and readsb validation. Trimmed tests/fi.json and tests/lol.json are the same BAW875 observation from the M0 sources, aircraft position only. 11 unittest cases pass including removing registration/type. Next M2.

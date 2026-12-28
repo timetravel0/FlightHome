@@ -26,7 +26,7 @@ APP_VERSION = "2.0.0"
 # Render provides the deployed commit; it makes the badge prove the exact build.
 APP_COMMIT = re.sub(r"[^0-9a-f]", "", os.environ.get("RENDER_GIT_COMMIT", "").lower())[:7]
 APP_BUILD = f"{APP_VERSION} · {APP_COMMIT}" if APP_COMMIT else APP_VERSION
-API = "https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/{dist}"
+from providers import FI, LOL, normalize
 ROUTE_API = "https://hexdb.io/api/v2/routes/{callsign}"
 route_cache = {}
 aircraft_cache = {}
@@ -949,13 +949,7 @@ def route_distance_km(stops):
 
 
 def fetch(lat, lon, radius_km):
-    # adsb.lol expects distance in nautical miles.
-    nm = max(1, min(250, math.ceil(radius_km / 1.852)))
-    url = API.format(lat=urllib.parse.quote(str(lat)), lon=urllib.parse.quote(str(lon)), dist=nm)
-    payload = get_json(url)
-    # adsb.lol segue il formato readsb: la lista live si chiama "ac".
-    # "aircraft" remains as a fallback for compatible endpoints.
-    return payload.get("ac", payload.get("aircraft", []))
+    return normalize(get_json(LOL.area(lat, lon, radius_km)))
 
 
 def search_plan(query):
@@ -991,14 +985,14 @@ def search_aircraft(query):
     tried = []
     for kind, identifier in search_plan(query):
         tried.append(identifier)
-        url = f"https://api.adsb.lol/v2/{kind}/{urllib.parse.quote(identifier, safe='')}"
+        url = LOL.lookup(kind, identifier)
         try:
             payload = get_json(url)
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
                 continue
             raise
-        aircraft = payload.get("ac", payload.get("aircraft", []))
+        aircraft = normalize(payload)
         if isinstance(aircraft, list) and aircraft:
             return aircraft, tried
     return [], tried
