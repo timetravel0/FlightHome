@@ -63,6 +63,30 @@ AIRLINE_ALIASES = {
     "delta air lines inc": "Delta Air Lines", "delta air lines": "Delta Air Lines",
     "lufthansa german airlines": "Lufthansa", "lufthansa": "Lufthansa",
 }
+# IATA flight-number prefixes and the ICAO callsign prefixes the airline flies under.
+# Groups that split one IATA code over several operators list the likeliest first.
+IATA_TO_ICAO = {
+    "3O": ("MAC",), "4U": ("GWI",), "4Y": ("OCN",), "5O": ("FPO",), "6E": ("IGO",), "9W": ("JAI",),
+    "A3": ("AEE",), "AA": ("AAL",), "AC": ("ACA", "ROU"), "AF": ("AFR",), "AI": ("AIC",), "AM": ("AMX",),
+    "AR": ("ARG",), "AS": ("ASA",), "AT": ("RAM",), "AV": ("AVA",), "AY": ("FIN",), "AZ": ("ITY",),
+    "B6": ("JBU",), "BA": ("BAW", "SHT", "CFE"), "BR": ("EVA",), "BT": ("BTI",), "CA": ("CCA",), "CI": ("CAL",),
+    "CM": ("CMP",), "CX": ("CPA",), "CY": ("CYP",), "CZ": ("CSN",), "D8": ("NSZ",), "DE": ("CFG",),
+    "DL": ("DAL",), "DY": ("NOZ",), "EI": ("EIN",), "EK": ("UAE",), "EN": ("DLA",), "ET": ("ETH",),
+    "EW": ("EWG",), "EY": ("ETD",), "FI": ("ICE",), "FR": ("RYR", "RUK"), "FZ": ("FDB",), "G3": ("GLO",),
+    "GA": ("GIA",), "GF": ("GFA",), "HA": ("HAL",), "HU": ("CHH",), "HV": ("TRA",), "IB": ("IBE",),
+    "J2": ("AHY",), "JL": ("JAL",), "JU": ("ASL",), "KE": ("KAL",), "KL": ("KLM",), "KM": ("KMM",),
+    "KQ": ("KQA",), "KU": ("KAC",), "LA": ("LAN", "TAM"), "LG": ("LGL",), "LH": ("DLH",), "LM": ("LOG",),
+    "LO": ("LOT",), "LS": ("EXS",), "LX": ("SWR",), "LY": ("ELY",), "ME": ("MEA",), "MH": ("MAS",),
+    "MS": ("MSR",), "MU": ("CES",), "NH": ("ANA",), "NK": ("NKS",), "NO": ("NOS",), "NZ": ("ANZ",),
+    "OA": ("OAL",), "OS": ("AUA",), "OU": ("CTN",), "OZ": ("AAR",), "PC": ("PGT",), "PK": ("PIA",),
+    "PR": ("PAL",), "QF": ("QFA",), "QR": ("QTR",), "QS": ("TVS",), "RJ": ("RJA",), "RO": ("ROT",),
+    "SK": ("SAS",), "SN": ("BEL",), "SQ": ("SIA",), "SU": ("AFL",), "SV": ("SVA",), "TG": ("THA",),
+    "TK": ("THY",), "TO": ("TVF",), "TP": ("TAP",), "TS": ("TSC",), "TU": ("TAR",), "U2": ("EZY", "EJU", "EZS"),
+    "UA": ("UAL",), "UX": ("AEA",), "V7": ("VOE",), "VF": ("TKJ",), "VN": ("HVN",), "VS": ("VIR",),
+    "VY": ("VLG",), "W4": ("WMT",), "W6": ("WZZ",), "W9": ("WUK",), "WF": ("WIF",), "WK": ("EDW",),
+    "WN": ("SWA",), "WS": ("WJA",), "WY": ("OMA",), "X3": ("TUI",), "BY": ("TOM",), "XQ": ("SXS",),
+    "RK": ("RUK",), "EC": ("EJU",), "DS": ("EZS",), "BJ": ("LBT",), "AH": ("DAH",),
+}
 latest_snapshot = {"lat": UNSET_LOCATION[0], "lon": UNSET_LOCATION[1], "view_lat": UNSET_LOCATION[0], "view_lon": UNSET_LOCATION[1], "radius": 100, "flights": [], "updated": None, "position_snapshot_at": None, "location_configured": False}
 active_location = {"lat": UNSET_LOCATION[0], "lon": UNSET_LOCATION[1], "configured": False}
 active_view = {"lat": UNSET_LOCATION[0], "lon": UNSET_LOCATION[1], "radius": 100.0, "requested_at": 0.0}
@@ -709,12 +733,12 @@ class RadarHandler(BaseHTTPRequestHandler):
             body = json.dumps({"lat": view_lat, "lon": view_lon, "radius": radius}).encode("utf-8")
             content_type = "application/json; charset=utf-8"
         elif parsed.path == "/search":
-            query = params.get("q", [""])[0].strip().upper()
+            query = re.sub(r"\s+", "", params.get("q", [""])[0]).upper()
             if len(query) < 3 or len(query) > 12 or not all(char.isalnum() or char == "-" for char in query):
                 self.send_error(400, "Enter a callsign, registration, or valid ICAO code")
                 return
             try:
-                matches = search_aircraft(query)
+                matches, tried = search_aircraft(query)
                 position_snapshot_at = int(time.time())
                 location = latest_snapshot
                 results = prepare_flights(
@@ -722,7 +746,7 @@ class RadarHandler(BaseHTTPRequestHandler):
                     include_outside=True, include_unknown_routes=True,
                 )
                 body = json.dumps({"query": query, "results": results, "position_snapshot_at": position_snapshot_at,
-                                   "searched_at": int(time.time()), "matched_count": len(matches)},
+                                   "searched_at": int(time.time()), "matched_count": len(matches), "tried": tried},
                                   ensure_ascii=False).encode("utf-8")
             except urllib.error.HTTPError as exc:
                 status = 429 if exc.code == 429 else 502
@@ -929,16 +953,40 @@ def fetch(lat, lon, radius_km):
     return payload.get("ac", payload.get("aircraft", []))
 
 
-def search_aircraft(query):
-    if len(query) == 6 and all(char in "0123456789ABCDEF" for char in query):
-        kinds = ("hex",)
+def search_plan(query):
+    """Return the feed lookups for a query, best first: (kind, identifier) pairs.
+
+    Aircraft broadcast ICAO callsigns (BAW249) while tickets carry IATA flight
+    numbers (BA249), so a known IATA prefix is translated. Each pair costs one
+    feed request; the plan is therefore kept to four at most.
+    """
+    query = re.sub(r"[^A-Z0-9-]", "", str(query).upper())
+    plan = []
+    flight = re.fullmatch(r"([A-Z][A-Z0-9]|[0-9][A-Z])0*([1-9][0-9]{0,3})([A-Z]?)", query)
+    if flight and flight.group(1) in IATA_TO_ICAO:
+        plan += [("callsign", prefix + flight.group(2) + flight.group(3)) for prefix in IATA_TO_ICAO[flight.group(1)]]
+    if re.fullmatch(r"[0-9A-F]{6}", query):
+        # AF1234 is both an Air France flight and a valid 24-bit address.
+        plan.append(("hex", query))
     elif "-" in query:
-        kinds = ("reg",)
-    else:
-        # North American registrations often have no dash; try them after callsign lookup.
-        kinds = ("callsign", "reg")
-    for kind in kinds:
-        url = f"https://api.adsb.lol/v2/{kind}/{urllib.parse.quote(query, safe='')}"
+        plan.append(("reg", query))
+    elif not plan:
+        plan.append(("callsign", query))
+        padded = re.fullmatch(r"([A-Z]{3})0+([1-9][0-9A-Z]*)", query)
+        if padded:
+            plan.append(("callsign", padded.group(1) + padded.group(2)))
+        elif not re.fullmatch(r"[A-Z]{3}[0-9][0-9A-Z]*", query):
+            # North American registrations often have no dash; try them after callsign lookup.
+            plan.append(("reg", query))
+    return plan[:4]
+
+
+def search_aircraft(query):
+    """Run the lookups in order and stop at the first match."""
+    tried = []
+    for kind, identifier in search_plan(query):
+        tried.append(identifier)
+        url = f"https://api.adsb.lol/v2/{kind}/{urllib.parse.quote(identifier, safe='')}"
         try:
             payload = get_json(url)
         except urllib.error.HTTPError as exc:
@@ -947,8 +995,8 @@ def search_aircraft(query):
             raise
         aircraft = payload.get("ac", payload.get("aircraft", []))
         if isinstance(aircraft, list) and aircraft:
-            return aircraft
-    return []
+            return aircraft, tried
+    return [], tried
 
 
 def retry_after_seconds(error, fallback):

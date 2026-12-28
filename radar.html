@@ -53,7 +53,7 @@
     .hero-num{font-size:var(--hero);line-height:1;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
     .hero-num small{font-size:var(--t4);line-height:32px;font-weight:600;letter-spacing:-.01em}
     /* Controls. */
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--touch);min-width:var(--touch);padding:0 var(--s2);border:1px solid var(--hair);border-radius:var(--r3);background:var(--raise);color:var(--ink);font-family:var(--sans);font-size:var(--t2);line-height:24px;font-weight:600;cursor:pointer;text-decoration:none;touch-action:manipulation}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-height:var(--touch);min-width:var(--touch);padding:0 var(--s2);border:1px solid var(--hair);border-radius:var(--r3);background:var(--raise);color:var(--ink);font-family:var(--sans);font-size:var(--t2);line-height:24px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;touch-action:manipulation}
     .btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
     .btn:disabled{opacity:.55;cursor:default}
     .pill{display:flex;align-items:center;gap:var(--s1);min-height:var(--s5);padding:var(--s1) var(--s2);border-radius:var(--r3);background:var(--raise);color:var(--ink);font-size:var(--t2);line-height:24px;font-weight:600}
@@ -82,8 +82,9 @@
     [data-view="map"]{--scrim:16px}[data-view="home"]{--scrim:100%}
     .topbar{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:var(--s1);padding:calc(env(safe-area-inset-top) + var(--s1)) var(--s2) 0;pointer-events:none}
     .topbar>*{pointer-events:auto}.brand{margin-right:auto;font-weight:700;letter-spacing:-.01em}
+    #new-search{display:none;margin-right:auto}[data-view="flight"][data-flight="found"] #new-search{display:inline-flex}[data-view="flight"][data-flight="found"] .brand{display:none}
     .status{padding:0 var(--s1);border-color:transparent;background:none;font-size:var(--t1);line-height:16px;white-space:nowrap}
-    .status i{width:8px;height:8px;border-radius:50%;background:var(--accent)}.status.stale{color:var(--warn)}.status.stale i{background:var(--warn)}
+    .status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}.status.stale{color:var(--warn)}.status.stale i{background:var(--warn)}
     .view{position:fixed;z-index:3;top:var(--top);bottom:var(--tabs);left:0;right:0;display:none;flex-direction:column;pointer-events:none}
     .view>*{pointer-events:auto}
     [data-view="sky"] #view-sky,[data-view="map"] #view-map,[data-view="flight"] #view-flight,[data-view="home"] #view-home{display:flex}
@@ -172,7 +173,7 @@
     .onboard-craft::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:var(--altitude-px,80px);background:linear-gradient(var(--you),transparent);pointer-events:none}
     .maplibregl-map{font-family:var(--sans)!important;font-size:var(--t1)!important;line-height:16px!important}
     .maplibregl-ctrl-attrib{background:var(--glass-solid)!important;color:var(--ink)}.maplibregl-ctrl-attrib a{color:inherit!important}.onboard>.osm{display:none!important}
-    @media(max-width:359px){.chips .tile{padding:var(--s1)}.brand{display:none}.status{margin-right:auto}}
+    @media(max-width:359px){[data-view="flight"][data-flight="found"] #settings-toggle{display:none}[data-view="flight"][data-flight="found"] .status{margin-right:0}.chips .tile{padding:var(--s1)}.brand{display:none}.status{margin-right:auto}}
     @media(min-height:800px) and (max-width:899px){.sheet{flex-basis:264px}}
     @media(max-height:799px) and (max-width:899px) and (orientation:portrait){#flight-sheet:not(.expanded){flex-basis:128px}}
     /* Wide screens and landscape phones: one glass column on the left, map on the right. */
@@ -194,6 +195,7 @@
   <div class="scrim" aria-hidden="true"></div>
   <header class="topbar">
     <h1 class="brand t2">FlightHome</h1>
+    <button id="new-search" class="btn">Search</button>
     <button id="feed-status" class="btn status stale" title="Feed status and settings"><i></i><span id="feed-freshness">Waiting for data</span></button>
     <button id="settings-toggle" class="btn">Settings</button>
   </header>
@@ -437,7 +439,7 @@
     }
     $('sky-follow').onclick=()=>{const p=heroPass();if(p)openFlight(p)};
     const passRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="when ${p.cpa_distance_km<=NEAR_KM?'near':''}"><b data-pass="${p.passAt}"></b><span class="t1 muted" style="display:block">at ${kmText(p.cpa_distance_km)}</span></span></button>`;
-    const farRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="t1 muted">${kmText(p.distance_km)} away</span></button>`;
+    const farRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="t1 muted">${located?`${kmText(p.distance_km)} away`:''}</span></button>`;
     let passSignature='';
     function renderPasses(force=false){
       const list=orderedPasses(),near=list.filter(p=>p.cpa_distance_km<=NEAR_KM),far=list.filter(p=>p.cpa_distance_km>NEAR_KM),signature=[snapshotKey,located,list.map(p=>p.hex).join()].join('|');
@@ -451,16 +453,16 @@
     all('#sky-passes,#map-passes,#flight-state').forEach(root=>root.addEventListener('click',e=>{const row=e.target.closest('[data-hex]');if(!row)return;const p=flights.find(f=>f.hex===row.dataset.hex)||skyPasses.find(f=>f.hex===row.dataset.hex)||searchResults.find(f=>f.hex===row.dataset.hex);if(p)openFlight(p)}));
 
     /* ---------- Flight view ---------- */
-    function openFlight(plane,updatedAt){const at=updatedAt||(flights.includes(plane)?snapshotAt:skySnapshotAt)||snapshotAt;active={plane,updatedAt:at};if(!telemetryOf(plane.hex))telemetryByKey.set(`search:${plane.hex}`,makeTelemetry(plane,at));ensureActiveMarker();flightState='found';setView('flight');loadTrack(plane)}
+    function openFlight(plane,updatedAt){const at=updatedAt||(flights.includes(plane)?snapshotAt:skySnapshotAt)||snapshotAt;active={plane,updatedAt:at};if(!telemetryOf(plane.hex))telemetryByKey.set(`search:${plane.hex}`,makeTelemetry(plane,at));ensureActiveMarker();flightState='found';$('flight-sheet').querySelector('details').open=false;$('flight-sheet').querySelector('.sheet-body').scrollTop=0;setView('flight');loadTrack(plane)}
     function activePosition(now=Date.now()){const t=telemetryOf(active.plane.hex);return t?projectedPosition(t,now):{lat:active.plane.lat,lon:active.plane.lon,altitude:active.plane.altitude_ft,age:0}}
     // A followed flight keeps its own marker while the live set does not include it.
     function ensureActiveMarker(){if(!active)return;const{plane}=active,key=plane.hex;if(markers.has(key)){if(searchMarkers.has(key)){map.removeLayer(searchMarkers.get(key));searchMarkers.delete(key)}telemetryByKey.delete(`search:${key}`);return}if(!telemetryByKey.has(`search:${key}`))telemetryByKey.set(`search:${key}`,makeTelemetry(plane,active.updatedAt));if(!searchMarkers.has(key))searchMarkers.set(key,makeMarker(plane,()=>openFlight(plane,active?.updatedAt)))}
     function clearSearch(){searchMarkers.forEach((m,hex)=>{map.removeLayer(m);telemetryByKey.delete(`search:${hex}`)});searchMarkers.clear();searchResults=[]}
     function dropFlight(){active=null;clearSearch();clearTrack();linkLine=drop(linkLine);markers.forEach(m=>paintMarker(m,m.fh.plane))}
-    function newSearch(){dropFlight();flightState='empty';renderFlight();$('flight-search').elements.q.focus()}
+    function newSearch(){dropFlight();flightState='empty';renderFlight();frameHome();$('flight-search').elements.q.focus()}
     const facts=rows=>rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v??'N/A')}</dd></div>`).join('');
     function renderFlight(){
-      const found=flightState==='found'&&!!active;$('flight-hero').hidden=$('flight-sheet').hidden=!found;$('flight-search').hidden=found;$('flight-state').hidden=found;all('[data-frame]').forEach(b=>b.hidden=!found);
+      const found=flightState==='found'&&!!active;document.body.dataset.flight=found?'found':'none';$('flight-hero').hidden=$('flight-sheet').hidden=!found;$('flight-search').hidden=found;$('flight-state').hidden=found;all('[data-frame]').forEach(b=>b.hidden=!found);
       if(!found){renderFlightState();syncScrim();return}
       const p=active.plane;setText($('flight-title'),callOf(p));setText($('flight-model'),[p.company,typeOf(p)].filter(Boolean).join(' · '));
       setText($('f-heading'),num(p.heading_deg)==null?'N/A':`${Math.round(p.heading_deg)}° ${compass(p.heading_deg)}`);
@@ -489,14 +491,27 @@
     }
     // The arc is one quadratic curve; the flown part is the same curve cut at the progress point.
     function drawArc(progress,show){const arc=$('flight-route').querySelector('.arc'),t=show?Math.max(.03,Math.min(.97,progress)):0,at=(a,b,c)=>(1-t)**2*a+2*(1-t)*t*b+t*t*c,x=at(0,80,160),y=at(56,-40,56),craft=arc.querySelector('.craft'),w=arc.clientWidth||200,dx=(2*(1-t)*80+2*t*80)*w/160,dy=2*(1-t)*-96+2*t*96;arc.querySelector('.done').setAttribute('d',`M0 56Q${80*t} ${56-96*t} ${x} ${y}`);craft.style.left=`${x/1.6}%`;craft.style.top=`${y}px`;craft.style.transform=`rotate(${Math.atan2(dy,dx)/RAD+90}deg)`;const shape=aircraftShapes[aircraftFamily(active.plane)]||aircraftShapes.narrow;if(craft.dataset.hex!==active.plane.hex){craft.dataset.hex=active.plane.hex;craft.innerHTML=shape}}
+    const spoken=list=>list.length<2?list.join(''):`${list.slice(0,-1).join(', ')} and ${list[list.length-1]}`;
     function renderFlightState(){
-      const root=$('flight-state'),picks=orderedPasses().slice(0,3),near=picks.length?`<div><p class="t1 muted">Or follow one passing soon</p>${picks.map(passRow).join('')}</div>`:'';
-      root.innerHTML=`<h2 class="t3 strong">Follow a flight</h2><p>Type a flight number to see where it is, when it lands and how close it comes to you. Registrations and ICAO addresses work too.</p>${near}`;renderPasses();
+      const root=$('flight-state'),q=esc(lastQuery),tried=(searchInfo.tried||[]).filter(t=>t!==lastQuery).map(t=>`<span class="mono">${esc(t)}</span>`),aliases=tried.length?` FlightHome looked for ${spoken(tried)}, the callsigns this airline uses.`:'';
+      const picks=orderedPasses().slice(0,3),near=picks.length?`<div><p class="t1 muted">Or follow one passing soon</p>${picks.map(passRow).join('')}</div>`:'',again='<div class="actions"><button class="btn primary" data-again>Try again</button></div>';
+      const title=(t,mono)=>`<h2 class="t3 strong${mono?' mono':''}">${t}</h2>`;
+      root.innerHTML={
+        empty:()=>`${title('Follow a flight')}<p>Type a flight number to see where it is, when it lands and how close it comes to you. Registrations and ICAO addresses work too.</p>${near}`,
+        loading:()=>`${title(`Looking for ${q}`)}<p class="muted">Asking the live ADS-B feed.</p>`,
+        choose:()=>`${title(`${searchResults.length} aircraft match ${q}`)}<div>${searchResults.map(farRow).join('')}</div>`,
+        noposition:()=>`${title(`${q} is not airborne yet`)}<p>The feed knows this aircraft but has no position in flight. It is probably on the ground, or no receiver nearby hears its position.</p>${again}${near}`,
+        notfound:()=>`${title(`${q} is not on the live feed`)}<p>It may not have taken off, or be out of receiver range.${aliases}</p><p class="muted">Many short flights use a callsign that differs from the ticket number. The aircraft registration, shown in most airline apps, finds them anyway.</p>${again}${near}`,
+        error:()=>searchInfo.status===429?`${title('The flight feed is busy')}<p>adsb.lol limits how often it can be asked, and that limit is reached for now. Wait a little, then try ${q} again.</p>${again}`:searchInfo.status===400?`${title('That does not look like a flight')}<p>Use at least 3 letters or numbers, for example BA249, BAW249 or G-ZBJJ.</p>`:`${title('The flight feed did not answer')}<p>${q} was not checked. Try again in a moment.</p>${again}`
+      }[flightState]();renderPasses();
     }
+    $('flight-state').addEventListener('click',e=>{if(e.target.closest('[data-again]'))runSearch(lastQuery)});
+    $('new-search').onclick=newSearch;
     async function runSearch(raw){
       const query=String(raw).toUpperCase().replace(/[^A-Z0-9-]/g,'');lastQuery=query;dropFlight();if(view!=='flight')setView('flight',{frame:false});
       all('form.search input').forEach(i=>i.value=query);document.activeElement?.blur();
-      flightState='loading';renderFlight();
+      if(query.length<3){searchInfo={status:400};flightState='error';return renderFlight()}
+      searchInfo={};flightState='loading';renderFlight();
       try{const response=await fetch(`/search?q=${encodeURIComponent(query)}`,{cache:'no-store'}),payload=await response.json().catch(()=>({}));if(lastQuery!==query)return;if(!response.ok)throw Object.assign(new Error(payload.error||`HTTP ${response.status}`),{status:response.status});
         searchInfo=payload;searchResults=(payload.results||[]).map(p=>enrich(p,payload.position_snapshot_at));
         if(searchResults.length===1)return openFlight(searchResults[0],payload.position_snapshot_at);
