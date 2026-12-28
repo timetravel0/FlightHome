@@ -16,3 +16,7 @@ providers.py isolates paths and readsb validation. Trimmed tests/fi.json and tes
 ## M2
 
 13 tests pass. Timeouts, HTTP 500, 429 (90 s Retry-After), malformed JSON, invalid shapes, recovery and independent exponential delays covered. FLIGHTHOME_PRIMARY=off on the real server at 17:22 UTC returned 9 flights within the London 25 km query, /data provider adsb.lol, fallback true. Source badge marks backup. Each lookup attempt including failover counts towards four. Next M3.
+
+## M3
+
+16 tests pass. UTC SQLite reservations before dispatch, shared visible-page heartbeat, startup idle until watched, 120 s grace, 300 s idle and 10 s floor. Chose a fixed 400 even with optional credentials, no key handling required. Tests spend 350 poll attempts, reject another after reopening, spend 50 single-lookup searches and verify reset. A ticket may spend several attempts. [Chromium day/night settings and source](v21/usage.jpg) use controlled counters and the M0 replay, not production totals. The negative altitude is in the source (-250 ft pressure altitude), so retain the observation. Next M4.

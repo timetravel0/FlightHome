@@ -22,6 +22,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+from usage import Cadence, Usage
 from providers import FI, LOL, normalize
 
 APP_VERSION = "2.0.0"
@@ -713,6 +714,13 @@ class RadarHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/data":
             with location_lock:
                 snapshot = dict(latest_snapshot)
+            now = time.monotonic()
+            if params.get("watch") == ["1"]:
+                cadence.heartbeat(now)
+            snapshot.update(poll_interval=cadence.period(now), slow=cadence.slow(now),
+                            primary_retry=math.ceil(feed.retry[FI]), primary_enabled=feed.primary)
+            if feed.usage:
+                snapshot["usage"] = feed.usage.status(time.time())
             body = json.dumps(snapshot, ensure_ascii=False).encode("utf-8")
             content_type = "application/json; charset=utf-8"
         elif parsed.path == "/view":
@@ -958,6 +966,7 @@ class Feed:
         self.last = {FI: -math.inf, LOL: -math.inf}
         self.poll = self.last.copy()
         self.reason = {}
+        self.usage = None
 
     def request(self, provider, url, search=False):
         with self.locks[provider]:
@@ -969,6 +978,14 @@ class Feed:
                 due = max(due, self.poll[provider] + 10)
             if due > now:
                 self.sleep(due - now)
+            if self.usage:
+                now = self.clock()
+                try:
+                    allowed = self.usage.reserve(provider, search, now)
+                except sqlite3.Error as exc:
+                    raise FeedUnavailable(now + 30) from exc
+                if not allowed:
+                    raise FeedUnavailable((now // 86400 + 1)*86400, "budget" if search else "reserve")
             self.last[provider] = self.clock()
             if not search:
                 self.poll[provider] = self.last[provider]
@@ -1020,6 +1037,7 @@ class Feed:
         return [], tried, provider.name
 
 
+cadence = Cadence(15)
 feed = Feed(primary=os.getenv("FLIGHTHOME_PRIMARY", "adsb.fi") != "off")
 
 
@@ -1357,7 +1375,7 @@ def map_feed_loop(args, database_path):
     global latest_snapshot
     history = open_history(database_path)
     last_history_sample = 0.0
-    feed_poll_interval = max(10, args.intervallo)
+    retry_at = 0
     last_view_signature = None
     while True:
         with location_lock:
@@ -1374,6 +1392,11 @@ def map_feed_loop(args, database_path):
                 and time.monotonic() - view_changed_at < 1.2):
             time.sleep(.25)
             continue
+        remaining = max(cadence.wait(time.monotonic()), retry_at - time.time())
+        if remaining > 0:
+            time.sleep(min(1, remaining))
+            continue
+        cadence.last = time.monotonic()
         cycle_radius = max(5.0, min(MAX_RADAR_RADIUS_KM, float(requested_radius)))
         try:
             planes, source = feed.area(view_lat, view_lon, cycle_radius)
@@ -1381,7 +1404,8 @@ def map_feed_loop(args, database_path):
         except FeedUnavailable as exc:
             with location_lock:
                 latest_snapshot.update(error=exc.reason, retry_at=exc.retry)
-            time.sleep(max(1, exc.retry - time.time()))
+            retry_at = exc.retry
+            cadence.last = -math.inf  # breaker supplies the next deadline
             continue
         wide_view = cycle_radius > RADAR_DENSE_RADIUS_KM
         flights = prepare_flights(
@@ -1408,7 +1432,7 @@ def map_feed_loop(args, database_path):
                     "provider": source, "fallback": source == LOL.name,
                     "flights": flights, "limited": wide_view and result_count > RADAR_MAX_FLIGHTS,
                     "result_count": result_count, "updated": int(time.time()), "error": None, "retry_at": None,
-                    "poll_interval": feed_poll_interval, "position_snapshot_at": position_snapshot_at, "location_configured": True,
+                    "poll_interval": cadence.period(time.monotonic()), "position_snapshot_at": position_snapshot_at, "location_configured": True,
                 })
                 last_view_signature = view_signature
         now = time.monotonic()
@@ -1418,7 +1442,6 @@ def map_feed_loop(args, database_path):
                 last_history_sample = now
             except sqlite3.Error as exc:
                 print(f"SQLite history error: {exc}", file=sys.stderr)
-        time.sleep(feed_poll_interval)
 
 
 def main():
@@ -1474,6 +1497,8 @@ def main():
                                     "location_configured": configured_lat is not None})
         history_path = args.database.expanduser().resolve()
         history = open_history(history_path)
+        cadence.interval = max(10, args.intervallo)
+        feed.usage = Usage(history_path)
         print(f"SQLite history: {args.database.expanduser()} · sample every {args.storico_intervallo}s · retained indefinitely")
         if args.mappa:
             is_render = os.environ.get("RENDER") == "true"
@@ -1507,7 +1532,7 @@ def main():
             print("Positions:", source, "(fallback)" if source == LOL.name else "")
             if args.intervallo == 0:
                 break
-            time.sleep(feed_poll_interval)
+            time.sleep(max(10, feed_poll_interval))
     except KeyboardInterrupt:
         print("\nShutting down.")
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, RuntimeError) as exc:
