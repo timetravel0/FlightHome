@@ -921,6 +921,7 @@ def fetch_opensky_track(hex_code):
         if len(waypoint) < 4 or waypoint[1] is None or waypoint[2] is None:
             continue
         points.append({"captured_at": int(waypoint[0]), "lat": waypoint[1], "lon": waypoint[2], "altitude_ft": round(waypoint[3] * 3.28084) if waypoint[3] is not None else None})
+    first_seen = int(payload.get("startTime") or min((p["captured_at"] for p in points), default=now))
     with sqlite3.connect(history_path) as connection:
         connection.execute("INSERT OR REPLACE INTO external_tracks(hex, flight_time, fetched_at, points_json) VALUES (?, ?, ?, ?)", (hex_code, first_seen, now, json.dumps(points)))
     return {"points": points, "source": "OpenSky", "cached": False}

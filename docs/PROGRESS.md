@@ -28,3 +28,7 @@ Reviewed contact sheets in docs/v21. Ticket alias BA875 leads with BAW875 second
 ## M5
 
 [Candidate report](v21/REPORT.md) with request arithmetic, comparisons, 3-minute phone script and live BA373 evidence. Health, badge and Settings 2.1.0. Great-circle check within 0.05 km and 0.26 s on both fixes. Checked the new YOU offset in an induced close pass at both sizes. Flight and area ages now distinguished. 17 tests and static audit pass. Next M6, separate regression fixes.
+
+## M6a
+
+Reproduced NameError first_seen with mocked OpenSky responses. Cache key now uses startTime or earliest valid waypoint, falling back to fetch time on empty tracks. Both paths tested, second lookup served from SQLite with no additional upstream calls. Next terminal regression.
