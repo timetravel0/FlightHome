@@ -133,7 +133,7 @@
     .state{display:flex;flex-direction:column;gap:var(--s2);margin:var(--s2) var(--s1) 0;padding:var(--s3) var(--s2);overflow:auto}.state .row{padding-left:0;padding-right:0}
     /* Home Sky. */
     .page{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--s2);padding:0 var(--s1) var(--s2)}
-    .page .hero{padding:0 var(--s1)}.card{flex:none;padding:var(--s2)}.card h2{margin-bottom:var(--s1)}.card .grid{margin-bottom:0}
+    .page .hero{padding:0 var(--s1)}.page{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}.card summary{padding:0}#replay{flex-basis:176px}.card{flex:none;padding:var(--s2)}.card h2{margin-bottom:var(--s1)}.card .grid{margin-bottom:0}
     .hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:end;height:96px}
     .hours i{display:block;width:70%;margin:0 auto;border-radius:var(--r1);background:var(--accent)}.hours i.peak{background:var(--you)}
     .hours-axis{display:grid;grid-template-columns:repeat(4,1fr);margin-top:var(--s1);color:var(--muted);font-size:var(--t1);line-height:16px}
@@ -657,7 +657,7 @@
     }
     $('replay-open').onclick=openReplay;$('replay-close').onclick=closeReplay;
     $('history-time').oninput=e=>{setText($('history-time-label'),formatTime(Number(e.target.value)));clearTimeout(replayDebounce);replayDebounce=setTimeout(()=>loadReplay(Number(e.target.value)),180)};
-    $('replay-toggle').onclick=()=>{const s=$('history-time');if(replayTimer)return stopReplay();if(Number(s.value)>=Number(s.max))s.value=Math.max(Number(s.min),Number(s.max)-3600);setText($('replay-toggle'),'Pause');replayTimer=setInterval(()=>{const next=Number(s.value)+60;if(next>Number(s.max))return stopReplay();s.value=next;loadReplay(next)},1000)};
+    $('replay-toggle').onclick=()=>{const s=$('history-time');if(replayTimer)return stopReplay();if(Number(s.value)>Number(s.max)-60)s.value=Math.max(Number(s.min),Number(s.max)-3600);setText($('replay-toggle'),'Pause');replayTimer=setInterval(()=>{const next=Number(s.value)+60;if(next>Number(s.max))return stopReplay();s.value=next;loadReplay(next)},1000)};
 
     /* ---------- Share pictures, drawn locally ---------- */
     let shareName='flighthome.png',shareDraw=()=>{},shareWithLocation=false;
