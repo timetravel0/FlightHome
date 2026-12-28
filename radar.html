@@ -24,16 +24,16 @@
     }
     /* Ambient palettes. Night is the default until the observer's sun is known. */
     :root,[data-ambient="night"]{
-      color-scheme:dark;--ink:#eef4fb;--muted:#b3c1d1;--accent:#8fc7ff;--on-accent:#0a1424;--warn:#ffb38a;
-      --glass:rgba(12,20,36,.80);--glass-solid:#0f1a2d;--glass-flat:rgba(12,20,36,.94);--raise:rgba(160,195,235,.14);--hair:rgba(190,215,245,.24);
+      color-scheme:dark;--ink:#eef4fb;--muted:#bccad9;--accent:#8fc7ff;--on-accent:#0a1424;--warn:#ffb38a;
+      --glass:rgba(12,20,36,.84);--glass-solid:#0f1a2d;--glass-flat:rgba(12,20,36,.94);--raise:rgba(160,195,235,.14);--hair:rgba(190,215,245,.24);
       --sky:#0a1222;--sky-rgb:10,18,34;--plane:#dcebfb;--plane-edge:#0a1222;--track:#8fc7ff;
       --tiles:invert(1) grayscale(.9) sepia(.42) hue-rotate(178deg) saturate(1.5) brightness(.82) contrast(.92);
     }
     [data-ambient="sunset"]{
-      color-scheme:dark;--ink:#fff4ec;--muted:#e2c6c3;--accent:#ffb59a;--on-accent:#35172c;--warn:#ffd0a8;
-      --glass:rgba(56,27,48,.82);--glass-solid:#3b1d33;--glass-flat:rgba(56,27,48,.94);--raise:rgba(255,205,185,.14);--hair:rgba(255,215,195,.26);
+      color-scheme:dark;--ink:#fff4ec;--muted:#e8d0cd;--accent:#ffb59a;--on-accent:#35172c;--warn:#ffd0a8;
+      --glass:rgba(56,27,48,.86);--glass-solid:#3b1d33;--glass-flat:rgba(56,27,48,.94);--raise:rgba(255,205,185,.14);--hair:rgba(255,215,195,.26);
       --sky:#3a1a36;--sky-rgb:58,26,54;--plane:#fff0e4;--plane-edge:#3a1a36;--track:#ffb59a;
-      --tiles:sepia(.55) hue-rotate(-28deg) saturate(1.15) brightness(.62) contrast(.96);
+      --tiles:grayscale(.5) sepia(.6) hue-rotate(-52deg) saturate(1.35) brightness(.5) contrast(1.05);
     }
     [data-ambient="day"]{
       color-scheme:light;--ink:#0d1c29;--muted:#3f5364;--accent:#0b5cad;--on-accent:#ffffff;--warn:#9a3c00;
@@ -132,7 +132,7 @@
     .facts dt{color:var(--muted);font-size:var(--t1);line-height:16px}.facts dd{font-family:var(--mono);overflow-wrap:anywhere}
     .state{display:flex;flex-direction:column;gap:var(--s2);margin:var(--s2) var(--s1) 0;padding:var(--s3) var(--s2);overflow:auto}.state .row{padding-left:0;padding-right:0}
     /* Home Sky. */
-    .page{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--s2);padding:0 var(--s1) var(--s2)}
+    .page{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:var(--s2);margin-top:-16px;padding:var(--s2) var(--s1)}
     .page .hero{padding:0 var(--s1)}.page{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}.card summary{padding:0}#replay{flex-basis:176px}.card{flex:none;padding:var(--s2)}.card h2{margin-bottom:var(--s1)}.card .grid{margin-bottom:0}
     .hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));align-items:end;height:96px}
     .hours i{display:block;width:70%;margin:0 auto;border-radius:var(--r1);background:var(--accent)}.hours i.peak{background:var(--you)}
@@ -190,7 +190,7 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
   </style>
 </head>
-<body data-view="sky" data-ambient="night">
+<body data-view="sky" data-ambient="night" data-flight="none">
   <div id="map"><div id="leaflet-view"><div id="leaflet-map"></div></div><div id="vector-onboard-map" hidden></div></div>
   <div class="scrim" aria-hidden="true"></div>
   <header class="topbar">
@@ -282,6 +282,7 @@
   <dialog id="settings" class="glass" aria-labelledby="settings-title">
     <div class="dialog-head"><h2 id="settings-title" class="t3 strong">Settings</h2><button class="btn" data-close>Done</button></div>
     <div class="block"><h3>Location</h3><p id="location-note" class="t1 muted">Your browser asks first. On a shared FlightHome this moves the observer for everyone using it.</p><button class="btn" data-locate>Use my location</button></div>
+    <div class="block"><h3>Map light</h3><div class="seg" role="group" aria-label="Map light"><button data-light="auto">Auto</button><button data-light="day">Day</button><button data-light="sunset">Sunset</button><button data-light="night">Night</button></div><p id="light-note" class="t1 muted"></p></div>
     <div class="block"><h3>Pass alerts</h3>
       <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Alert me</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
       <label class="field">Passing within <select id="alert-radius"><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
@@ -584,7 +585,7 @@
     function ingest(data){
       latestLiveData=data;feedError=data.error||null;retryAt=data.retry_at||null;pollInterval=Number(data.poll_interval)||15;if(historyMode)return;
       if(!data.location_configured){located=false;$('sky-locate').hidden=false;tickSky();return}
-      if(!located||center[0]!==data.lat||center[1]!==data.lon){located=true;setObserver(data.lat,data.lon)}
+      if(!located||center[0]!==data.lat||center[1]!==data.lon){located=true;setObserver(data.lat,data.lon);paintLight()}
       radius=data.radius;if(!mapReady){mapReady=true;tickSky();syncScrim();frameHome(false)}
       const at=Number(data.position_snapshot_at||data.updated)||0,viewLat=Number(data.view_lat??data.lat),viewLon=Number(data.view_lon??data.lon),key=[at,data.updated,viewLat,viewLon,data.radius,(data.flights||[]).length].join('|');
       if(key===snapshotKey)return;snapshotKey=key;snapshotAt=at;feedLimited=!!data.limited;feedArea=`Now: ${Math.round(data.radius)} km around ${viewLat.toFixed(2)}, ${viewLon.toFixed(2)}.`;
@@ -601,6 +602,15 @@
     let viewTimer=null,lastView=null,viewSequence=0;
     function requestView(){if(!located||!mapReady||historyMode||perspective)return;const b=map.getBounds(),c=map.getCenter().wrap(),corners=[b.getNorthWest(),b.getNorthEast(),b.getSouthWest(),b.getSouthEast()],km=Math.max(5,Math.min(463,Math.max(...corners.map(p=>distance(c.lat,c.lng,p.lat,p.lng)))*1.05));if(lastView&&distance(c.lat,c.lng,lastView.lat,lastView.lon)<2&&Math.abs(km-lastView.radius)<Math.max(5,lastView.radius*.12))return;const sequence=++viewSequence;fetch(`/view?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${km.toFixed(1)}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>{if(r&&sequence===viewSequence)lastView=r}).catch(()=>{})}
     map.on('moveend zoomend',()=>{clearTimeout(viewTimer);viewTimer=setTimeout(requestView,1200);declutter()});
+
+    /* ---------- Ambient light: follows the sun at the observer ---------- */
+    // Solar elevation in degrees (low-precision almanac formula, good to a fraction of a degree).
+    function sunElevation(lat,lon,ms){const d=ms/86400000-10957.5,g=(357.529+.98560028*d)*RAD,l=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l)),hour=((18.697374558+24.06570982441908*d)*15+lon)*RAD-ra;return Math.asin(Math.sin(lat*RAD)*Math.sin(dec)+Math.cos(lat*RAD)*Math.cos(dec)*Math.cos(hour))/RAD}
+    let light=store.get('fh-light','auto');
+    function lightNow(){if(light!=='auto')return light;let height;if(located)height=sunElevation(center[0],center[1],Date.now());else{const h=new Date().getHours()+new Date().getMinutes()/60;height=h>=8&&h<17?20:h>=7&&h<19?0:-20}return height>6?'day':height>-6?'sunset':'night'}
+    function paintLight(){const now=lightNow();if(document.body.dataset.ambient!==now){document.body.dataset.ambient=now;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--sky').trim()}all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Automatic follows the sun ${located?'at your location':'by this device clock'}. Now: ${now==='sunset'?'sunrise or sunset':now}.`:'Fixed until you choose Automatic.')}
+    all('[data-light]').forEach(b=>b.onclick=()=>{light=b.dataset.light;store.set('fh-light',light);paintLight()});
+    paintLight();setInterval(paintLight,60000);
 
     /* ---------- Location ---------- */
     all('[data-locate]').forEach(button=>button.onclick=()=>{
