@@ -6,8 +6,7 @@ Work in `timetravel0/FlightHome` on branch `redesign/reel-ui`, continuing from
 v2.0.0 (head `2437a43` when this prompt was written; verify the live head
 first and continue from whatever it is, never regressing it). Read
 `docs/redesign-reel-ui/REPORT.md` and `docs/claude-prompt-redesign-reel-ui.md`
-before starting. This prompt supersedes `docs/claude-prompt-multi-provider.md`;
-delete that file in your first commit so only one prompt is live.
+before starting.
 
 ### Autonomy contract
 
@@ -156,7 +155,7 @@ Provider facts as checked 28 Dec 2026 (re-verify at M0, terms change):
   shape differs materially, or adsb.fi returns under 70% of adsb.lol's
   aircraft. In parallel, baseline the UI: use v2.0.0 end to end, confirm or
   refute each UI defect above with screenshots, list any further defect
-  classes you find. Delete the superseded prompt file in this commit.
+  classes you find.
 - **M1 — Provider abstraction + fixtures.** Trimmed real payloads from both
   providers as fixtures (no observer coordinates); tests prove identical
   internal shape, including missing registration/type.
