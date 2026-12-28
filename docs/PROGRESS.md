@@ -12,3 +12,7 @@ Starting tree ff122a4, 28 December 2026. Keep main, deployment, visibility and p
 ## M1
 
 providers.py isolates paths and readsb validation. Trimmed tests/fi.json and tests/lol.json are the same BAW875 observation from the M0 sources, aircraft position only. 11 unittest cases pass including removing registration/type. Next M2.
+
+## M2
+
+13 tests pass. Timeouts, HTTP 500, 429 (90 s Retry-After), malformed JSON, invalid shapes, recovery and independent exponential delays covered. FLIGHTHOME_PRIMARY=off on the real server at 17:22 UTC returned 9 flights within the London 25 km query, /data provider adsb.lol, fallback true. Source badge marks backup. Each lookup attempt including failover counts towards four. Next M3.

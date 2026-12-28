@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show nearby ADS-B aircraft using the public adsb.lol API."""
+"""Show nearby ADS-B aircraft using public ADS-B feeds."""
 
 import argparse
 import csv
@@ -22,11 +22,12 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+from providers import FI, LOL, normalize
+
 APP_VERSION = "2.0.0"
 # Render provides the deployed commit; it makes the badge prove the exact build.
 APP_COMMIT = re.sub(r"[^0-9a-f]", "", os.environ.get("RENDER_GIT_COMMIT", "").lower())[:7]
 APP_BUILD = f"{APP_VERSION} · {APP_COMMIT}" if APP_COMMIT else APP_VERSION
-from providers import FI, LOL, normalize
 ROUTE_API = "https://hexdb.io/api/v2/routes/{callsign}"
 route_cache = {}
 aircraft_cache = {}
@@ -742,7 +743,7 @@ class RadarHandler(BaseHTTPRequestHandler):
                 self.send_error(400, "Enter a callsign, registration, or valid ICAO code")
                 return
             try:
-                matches, tried = search_aircraft(query)
+                matches, tried, source = feed.search(query)
                 position_snapshot_at = int(time.time())
                 location = latest_snapshot
                 results = prepare_flights(
@@ -750,21 +751,12 @@ class RadarHandler(BaseHTTPRequestHandler):
                     include_outside=True, include_unknown_routes=True,
                 )
                 body = json.dumps({"query": query, "results": results, "position_snapshot_at": position_snapshot_at,
-                                   "searched_at": int(time.time()), "matched_count": len(matches), "tried": tried},
+                                   "provider": source, "fallback": source == LOL.name, "searched_at": int(time.time()), "matched_count": len(matches), "tried": tried},
                                   ensure_ascii=False).encode("utf-8")
-            except urllib.error.HTTPError as exc:
-                status = 429 if exc.code == 429 else 502
-                body = json.dumps({"query": query, "results": [], "error": f"Feed ADS-B HTTP {exc.code}"}, ensure_ascii=False).encode("utf-8")
-                self.send_response(status)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Content-Length", str(len(body)))
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(body)
-                return
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-                body = json.dumps({"query": query, "results": [], "error": f"ADS-B feed unavailable: {exc}"}, ensure_ascii=False).encode("utf-8")
-                self.send_response(502)
+            except FeedUnavailable as exc:
+                body = json.dumps({"query": query, "results": [], "error": exc.reason,
+                                   "retry_at": exc.retry}).encode()
+                self.send_response(502 if exc.reason == "down" else 429)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "no-store")
@@ -877,7 +869,7 @@ class RadarHandler(BaseHTTPRequestHandler):
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "FlightHome/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"FlightHome/{APP_VERSION} (+https://github.com/timetravel0/FlightHome)"})
     with urllib.request.urlopen(req, timeout=15) as response:
         return json.loads(response.read().decode("utf-8"))
 
@@ -901,13 +893,13 @@ def fetch_opensky_track(hex_code):
     auth_req = urllib.request.Request(
         "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token",
         data=urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": client_id, "client_secret": client_secret}).encode(),
-        headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "FlightHome/1.0"},
+        headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": f"FlightHome/{APP_VERSION} (+https://github.com/timetravel0/FlightHome)"},
     )
     with urllib.request.urlopen(auth_req, timeout=15) as response:
         token = json.loads(response.read().decode())["access_token"]
     # time=0 asks OpenSky for the active flight's track; it does not need local history.
     track_url = f"https://opensky-network.org/api/tracks/all?icao24={hex_code}&time=0"
-    request = urllib.request.Request(track_url, headers={"Authorization": f"Bearer {token}", "User-Agent": "FlightHome/1.0"})
+    request = urllib.request.Request(track_url, headers={"Authorization": f"Bearer {token}", "User-Agent": f"FlightHome/{APP_VERSION} (+https://github.com/timetravel0/FlightHome)"})
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             payload = json.loads(response.read().decode())
@@ -948,8 +940,87 @@ def route_distance_km(stops):
     return round(sum(distance_km(a[0], a[1], b[0], b[1]) for a, b in zip(points, points[1:])), 1)
 
 
-def fetch(lat, lon, radius_km):
-    return normalize(get_json(LOL.area(lat, lon, radius_km)))
+class FeedUnavailable(RuntimeError):
+    def __init__(self, retry, reason="down"):
+        super().__init__(reason)
+        self.retry = math.ceil(retry)
+        self.reason = reason
+
+
+class Feed:
+    """One shared breaker per upstream for polls and searches."""
+    def __init__(self, clock=time.time, sleep=time.sleep, primary=True):
+        self.clock, self.sleep = clock, sleep
+        self.primary = primary
+        self.locks = {p: threading.Lock() for p in (FI, LOL)}
+        self.retry = {FI: 0, LOL: 0}
+        self.failures = {FI: 0, LOL: 0}
+        self.last = {FI: -math.inf, LOL: -math.inf}
+        self.poll = self.last.copy()
+        self.reason = {}
+
+    def request(self, provider, url, search=False):
+        with self.locks[provider]:
+            now = self.clock()
+            if self.retry[provider] > now:
+                raise FeedUnavailable(self.retry[provider], self.reason[provider])
+            due = self.last[provider] + 1.05
+            if not search:
+                due = max(due, self.poll[provider] + 10)
+            if due > now:
+                self.sleep(due - now)
+            self.last[provider] = self.clock()
+            if not search:
+                self.poll[provider] = self.last[provider]
+            try:
+                result = normalize(get_json(url))
+            except (OSError, ValueError) as exc:
+                if search and getattr(exc, "code", None) == 404:
+                    result = []
+                else:
+                    self.failures[provider] += 1
+                    delay = min(300, 30 * 2 ** min(4, self.failures[provider]-1))
+                    if provider == FI:
+                        delay = max(60, delay)
+                    if isinstance(exc, urllib.error.HTTPError):
+                        delay = max(delay, retry_after_seconds(exc, delay))
+                    self.retry[provider] = self.clock() + delay
+                    self.reason[provider] = "limited" if getattr(exc, "code", None) == 429 else "down"
+                    raise FeedUnavailable(self.retry[provider], self.reason[provider]) from exc
+            self.retry[provider] = self.failures[provider] = 0
+            return result
+
+    def area(self, lat, lon, radius):
+        failures = []
+        for provider in ((FI, LOL) if self.primary else (LOL,)):
+            try:
+                return self.request(provider, provider.area(lat, lon, radius)), provider.name
+            except FeedUnavailable as exc:
+                failures.append(exc)
+        raise FeedUnavailable(min(e.retry for e in failures), failures[-1].reason)
+
+    def search(self, query):
+        tried, attempts = [], 0
+        provider = FI if self.primary and self.retry[FI] <= self.clock() else LOL
+        for kind, identifier in search_plan(query):
+            if attempts == 4:
+                break
+            tried.append(identifier)
+            while True:
+                attempts += 1
+                try:
+                    matches = self.request(provider, provider.lookup(kind, identifier), True)
+                    break
+                except FeedUnavailable:
+                    if provider == LOL or attempts == 4:
+                        raise
+                    provider = LOL
+            if matches:
+                return matches, tried, provider.name
+        return [], tried, provider.name
+
+
+feed = Feed(primary=os.getenv("FLIGHTHOME_PRIMARY", "adsb.fi") != "off")
 
 
 def search_plan(query):
@@ -981,21 +1052,7 @@ def search_plan(query):
 
 
 def search_aircraft(query):
-    """Run the lookups in order and stop at the first match."""
-    tried = []
-    for kind, identifier in search_plan(query):
-        tried.append(identifier)
-        url = LOL.lookup(kind, identifier)
-        try:
-            payload = get_json(url)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                continue
-            raise
-        aircraft = normalize(payload)
-        if isinstance(aircraft, list) and aircraft:
-            return aircraft, tried
-    return [], tried
+    return feed.search(query)[:2]
 
 
 def retry_after_seconds(error, fallback):
@@ -1300,10 +1357,7 @@ def map_feed_loop(args, database_path):
     global latest_snapshot
     history = open_history(database_path)
     last_history_sample = 0.0
-    feed_backoff = 30
-    consecutive_rate_limits = 0
-    last_rate_limit = 0.0
-    feed_poll_interval = args.intervallo
+    feed_poll_interval = max(10, args.intervallo)
     last_view_signature = None
     while True:
         with location_lock:
@@ -1322,41 +1376,12 @@ def map_feed_loop(args, database_path):
             continue
         cycle_radius = max(5.0, min(MAX_RADAR_RADIUS_KM, float(requested_radius)))
         try:
-            planes = fetch(view_lat, view_lon, cycle_radius)
+            planes, source = feed.area(view_lat, view_lon, cycle_radius)
             position_snapshot_at = int(time.time())
-            if last_rate_limit and time.monotonic() - last_rate_limit > 1800:
-                consecutive_rate_limits = 0
-                feed_backoff = 30
-                feed_poll_interval = args.intervallo
-                last_rate_limit = 0.0
-        except urllib.error.HTTPError as exc:
-            if exc.code != 429:
-                print(f"ADS-B feed request failed: {exc}", file=sys.stderr)
-                with location_lock:
-                    latest_snapshot.update({"error": f"ADS-B feed request failed: HTTP {exc.code}", "retry_at": int(time.time()) + feed_poll_interval})
-                time.sleep(feed_poll_interval)
-                continue
-            now_monotonic = time.monotonic()
-            if now_monotonic - last_rate_limit > 1800:
-                consecutive_rate_limits = 0
-                feed_backoff = 30
-            consecutive_rate_limits += 1
-            last_rate_limit = now_monotonic
-            fallback_wait = min(300, feed_backoff * (2 ** min(consecutive_rate_limits - 1, 4)))
-            wait_seconds = max(retry_after_seconds(exc, fallback_wait), fallback_wait)
-            feed_poll_interval = max(feed_poll_interval, min(300, 15 * (2 ** min(consecutive_rate_limits - 1, 4))))
-            message = f"ADS-B feed rate-limited (HTTP 429); retrying in {wait_seconds}s; polling slowed to {feed_poll_interval}s."
-            print(message, file=sys.stderr)
+        except FeedUnavailable as exc:
             with location_lock:
-                latest_snapshot.update({"error": message, "retry_at": int(time.time()) + wait_seconds, "poll_interval": feed_poll_interval})
-            time.sleep(wait_seconds)
-            feed_backoff = min(300, max(30, feed_backoff * 2))
-            continue
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            print(f"ADS-B feed request failed: {exc}", file=sys.stderr)
-            with location_lock:
-                latest_snapshot.update({"error": f"ADS-B feed request failed: {exc}", "retry_at": int(time.time()) + feed_poll_interval})
-            time.sleep(feed_poll_interval)
+                latest_snapshot.update(error=exc.reason, retry_at=exc.retry)
+            time.sleep(max(1, exc.retry - time.time()))
             continue
         wide_view = cycle_radius > RADAR_DENSE_RADIUS_KM
         flights = prepare_flights(
@@ -1380,6 +1405,7 @@ def map_feed_loop(args, database_path):
                 latest_snapshot.update({
                     "lat": observer_lat, "lon": observer_lon, "view_lat": view_lat, "view_lon": view_lon,
                     "radius": cycle_radius, "requested_radius": cycle_radius,
+                    "provider": source, "fallback": source == LOL.name,
                     "flights": flights, "limited": wide_view and result_count > RADAR_MAX_FLIGHTS,
                     "result_count": result_count, "updated": int(time.time()), "error": None, "retry_at": None,
                     "poll_interval": feed_poll_interval, "position_snapshot_at": position_snapshot_at, "location_configured": True,
@@ -1469,18 +1495,16 @@ def main():
         feed_poll_interval = args.intervallo
         while True:
             try:
-                planes = fetch(lat, lon, args.raggio)
-            except urllib.error.HTTPError as exc:
-                if exc.code != 429:
+                planes, source = feed.area(lat, lon, args.raggio)
+            except FeedUnavailable as exc:
+                if args.intervallo == 0:
                     raise
-                wait_seconds = retry_after_seconds(exc, min(300, feed_poll_interval * 2))
-                feed_poll_interval = min(300, max(feed_poll_interval, 15) * 2)
-                print(f"ADS-B feed rate-limited (HTTP 429); retrying in {wait_seconds}s.", file=sys.stderr)
-                time.sleep(wait_seconds)
+                time.sleep(max(1, exc.retry - time.time()))
                 continue
             flights = prepare_flights(lat, lon, planes, args.raggio)
             save_history(history, planes, flights, lat, lon, args.raggio)
             show(lat, lon, flights, args.raggio)
+            print("Positions:", source, "(fallback)" if source == LOL.name else "")
             if args.intervallo == 0:
                 break
             time.sleep(feed_poll_interval)

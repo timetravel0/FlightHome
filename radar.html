@@ -290,7 +290,7 @@
       <p class="t1 muted">Alerts are straight-line predictions and need this page open. One alert per aircraft every 30 minutes.</p></div>
     <div class="block"><h3>Live feed</h3><p id="feed-detail" class="t1 muted"></p><p id="render-detail" class="t1 muted"></p></div>
     <div class="block"><h3>Reading the map</h3><div class="legend t1" id="legend"></div></div>
-    <div class="block"><p class="t1 muted">Positions: adsb.lol. Routes and aircraft: HexDB. Map: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p><p class="t1 muted">FlightHome v__FLIGHTHOME_BUILD__</p></div>
+    <div class="block"><p class="t1 muted">Positions: <a href="https://adsb.fi/">adsb.fi</a> and <a href="https://www.adsb.lol/">adsb.lol</a>. Routes and aircraft: HexDB. Map: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p><p class="t1 muted">FlightHome v__FLIGHTHOME_BUILD__</p></div>
   </dialog>
   <dialog id="share" class="glass" aria-labelledby="share-title">
     <div class="dialog-head"><h2 id="share-title" class="t3 strong">Share</h2><button class="btn" data-close>Close</button></div>
@@ -578,10 +578,10 @@
     const enrich=(p,updatedAt)=>Object.assign(p,{passAt:located?passMoment(p,updatedAt):null});
     function updateFreshness(){
       const badge=$('feed-freshness'),age=Date.now()/1000-snapshotAt,retry=Math.max(0,Math.ceil((retryAt||0)-Date.now()/1000)),stale=age>Math.max(45,pollInterval*3);
-      const text=historyMode?'Archive, not live':offline?'FlightHome offline':!latestLiveData?'Waiting for data':!located?'No location set':feedError?`Feed limited, retry ${retry} s`:!snapshotAt?'Waiting for ADS-B':`${stale?'Stale':'ADS-B'}, ${ageText(Math.max(0,age))} ago`;
+      const text=historyMode?'Archive, not live':offline?'FlightHome offline':!latestLiveData?'Waiting for data':!located?'No location set':feedError?`Feed limited, retry ${retry} s`:!snapshotAt?'Waiting for ADS-B':`${latestLiveData.provider||'ADS-B'}${latestLiveData.fallback?' backup':''}${stale?' stale':''}, ${ageText(Math.max(0,age))} ago`;
       setText(badge,text);$('feed-status').classList.toggle('stale',!historyMode&&(offline||!located||!!feedError||!snapshotAt||stale));
       if($('settings').open)setText($('render-detail'),updateRate?`Aircraft move ${updateRate.toFixed(1)} times per second here, glass blur ${document.body.dataset.glass==='flat'?'off to keep the map fluid':'on'}.`:'');
-      if($('settings').open)setText($('feed-detail'),feedError?`${feedError} Last sample ${snapshotAt?`${ageText(age)} ago`:'none yet'}.`:`adsb.lol is asked every ${pollInterval} s for the area the map shows. ${feedArea}${feedLimited?' More aircraft than fit: the nearest 120 to the map centre are shown.':''}`);
+      if($('settings').open)setText($('feed-detail'),feedError?`${feedError} Last sample ${snapshotAt?`${ageText(age)} ago`:'none yet'}.`:`${latestLiveData?.provider||'The feed'} is asked every ${pollInterval} s for the area the map shows. ${feedArea}${feedLimited?' More aircraft than fit: the nearest 120 to the map centre are shown.':''}`);
     }
     function setObserver(lat,lon){center=[lat,lon];if(!youMarker)youMarker=L.marker(center,{icon:L.divIcon({className:'',html:'<div class="you-marker" title="Your location"></div>',iconSize:[48,48],iconAnchor:[24,24]}),keyboard:false,interactive:false,zIndexOffset:500}).addTo(map);else youMarker.setLatLng(center)}
     function ingest(data){
