@@ -2,7 +2,7 @@
 
 FlightHome is a personal ADS-B flight observatory. It shows aircraft near a chosen location, estimates which aircraft may pass closest, and records locally collected observations for later review. It is designed to explain the sky around you rather than reproduce a global flight-tracking service.
 
-Flight positions come from the public [adsb.lol API](https://www.adsb.lol/docs/open-data/api); route and aircraft metadata are enriched with [HexDB](https://hexdb.io/) when available. No API keys or third-party Python packages are required for the basic app.
+Flight positions come from [adsb.fi](https://adsb.fi/) with [adsb.lol](https://www.adsb.lol/) as backup; route and aircraft metadata are enriched with [HexDB](https://hexdb.io/) when available. No API keys or third-party Python packages are required for the basic app.
 
 ## Requirements
 
@@ -59,20 +59,20 @@ python3 app.py --lat 45.4642 --lon 9.1900 --raggio 150 --intervallo 10 --mappa
 
 ## The interface
 
-FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels are glass sheets over the map; on wide screens they form one column on the left. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.0.0`, followed on Render by the deployed commit; `/health` reports the same values.
+FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels are glass sheets over the map; on wide screens they form one column on the left. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.1.0`, followed on Render by the deployed commit; `/health` reports the same values.
 
 - **Sky** answers "which aircraft passes near me, and when". The large number counts down to the closest pass predicted within 10 km. If nothing is due that close, it shows the best pass farther out and says so. The list below is ordered by pass time.
-- **Map** shows aircraft with their callsign and the minutes to their closest pass. Labels that would overlap are hidden until there is room. Silhouettes show the aircraft family; yellow marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
+- **Map** shows aircraft with their callsign and the minutes to their closest pass. Crowded markers and labels yield to the selected flight and approaching aircraft. Zoom in or use the list to find the others. Silhouettes show the aircraft family; yellow marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
 - **Flight** follows one aircraft, from a tap on the map, a row in a list or a search.
 - **Home Sky** summarises the local archive and replays it on the map.
 
 Live ADS-B queries follow the map centre and visible extent. Passes stay relative to the observer: when you look elsewhere, Sky keeps the last sample that covered your location and shows its age. The public request is capped at 250 nautical miles (about 463 km). Above a 120 km radius, FlightHome shows the 120 flights nearest to the map centre.
 
-The status next to the name shows the age of the latest ADS-B sample, or that the feed is limited, stale or offline. **Settings** has the polling interval, the observed area, the map legend, location, alerts and the map light.
+The status next to the name shows the age of the latest ADS-B sample, or that the feed is limited, stale or offline. **Settings** has today’s provider counts, backup allowance, polling interval and reason, the map legend, location, alerts and the map light.
 
 ### Follow a flight by number
 
-Type `BA249`, `BAW249`, a registration such as `G-ZBJJ` or an ICAO address. Aircraft broadcast ICAO callsigns, so FlightHome translates about 120 IATA prefixes with a built-in table, trying up to three callsign prefixes where a group shares one code. Many short-haul flights use a callsign unrelated to the ticket number (`SHT13Y`, `EZY47QX`); no free source maps those, so search by registration instead.
+A matching ticket number leads the result, followed by the broadcast callsign. Type `BA249`, `BAW249`, a registration such as `G-ZBJJ` or an ICAO address. Aircraft broadcast ICAO callsigns, so FlightHome translates about 120 IATA prefixes with a built-in table, trying up to three callsign prefixes where a group shares one code. Many short-haul flights use a callsign unrelated to the ticket number (`SHT13Y`, `EZY47QX`); no free source maps those, so search by registration instead.
 
 The flight view shows, in order:
 
@@ -133,24 +133,29 @@ Stop FlightHome with `Ctrl+C` before copying the SQLite database for a full back
 
 ## Feed limits and data freshness
 
-The ADS-B feed is queried every 15 seconds by default; change this with `--intervallo`. The browser reads the local snapshot once per second and smoothly estimates position and altitude from the latest available speed, heading, and vertical rate. Estimated movement is labelled in the flight view, stops after 90 seconds without a fresh sample, and is not written to history.
+One server poll serves all viewers. A visible page reads the local snapshot once a second. While watched, the area poll interval is 15 seconds locally or 30 on Render, configurable with `--intervallo` (minimum 10 seconds). Without a viewer for more than two minutes the map server samples every five minutes, so short passes can be missed. Movement estimates stop after 90 seconds and never enter history.
 
-If adsb.lol returns HTTP 429, FlightHome honors `Retry-After` with a minimum wait of 30 seconds. Repeated rate limits increase the backoff and live polling interval up to five minutes. The interval returns to its configured value after 30 minutes without a new 429. Feed limits can change. On 28 December 2026 responses carried `x-ratelimit-limit: 500` per 86,400 seconds, while a 30-second interval alone makes 2,880 requests a day, so a FlightHome that runs all day should expect to be limited unless the interval is raised. Searches count too, one to four requests each. Multiple running instances can contribute to rate limiting.
+Checked 28 December 2026 for **personal, non-commercial use**.
+
+- [adsb.fi terms](https://github.com/adsbfi/opendata) require credit and a [homepage link](https://adsb.fi/). No licensing, resale or rental. As-is service, one public request per second, no daily cap published. Invalid requests count. Area polls and searches share a lock and spacing of at least 1.05 seconds between attempts.
+- [adsb.lol](https://www.adsb.lol/docs/open-data/api) publishes under ODbL 1.0. Per IP without key 500/day, adhoc 1,000/day, feeders 7,200/day with a 2 GB cap. FlightHome uses no key and charges every attempt before sending. SQLite limits this installation to 400 per UTC day, with the last 50 for searches only. Each query uses at most four attempts across providers. Other installations sharing an IP can consume the upstream allowance independently.
+- Timeout, invalid response, rate limit or server failure triggers labelled fallback. A valid empty answer stays empty. Retries back off independently up to five minutes, with at least a minute before retrying the primary. A longer upstream `Retry-After` takes precedence over the local schedule. Set `FLIGHTHOME_PRIMARY=off` only to test fallback. Remove it to resume normal operation.
 
 Aircraft on the ground, aircraft without a numeric altitude, and flights without both recognized airports are omitted from the nearby-flight list. Aircraft proximity does not mean the aircraft is directly overhead: FlightHome reports horizontal distance and reported altitude. Coverage and metadata depend on the public feeds.
 
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests   # search aliases and design-system rules
+python3 -m unittest discover -s tests   # providers, quota, search and UI checks
 python3 tools/ui_audit.py               # type sizes and spacing outside the system
 ```
 
-The interface is `radar.html`: design tokens first, then layout, then behaviour. Spacing is a multiple of 8, text uses four sizes plus the hero number, and nothing is smaller than 12px. Evidence for the 2.0 redesign is in [docs/redesign-reel-ui](docs/redesign-reel-ui/REPORT.md).
+The interface is `radar.html`: design tokens first, then layout, then behaviour. Spacing is a multiple of 8, text uses four sizes plus the hero number, and nothing is smaller than 12px. [v2.1 report and phone test](docs/v21/REPORT.md). Evidence for the 2.0 redesign is in [docs/redesign-reel-ui](docs/redesign-reel-ui/REPORT.md).
 
 ## Data sources and acknowledgements
 
-- [adsb.lol](https://www.adsb.lol/docs/open-data/api) — live aircraft positions
+- [adsb.fi](https://adsb.fi/) — primary live positions and search
+- [adsb.lol](https://www.adsb.lol/docs/open-data/api) — backup positions and search
 - [HexDB](https://hexdb.io/) — aircraft and route metadata when available
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) — map tiles
 - [Leaflet](https://leafletjs.com/) and [Leaflet Rotate](https://github.com/tomickigrzegorz/leaflet-rotate) — browser mapping

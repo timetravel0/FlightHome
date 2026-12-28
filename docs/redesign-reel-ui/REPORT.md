@@ -1,5 +1,7 @@
 # Reel-style redesign: evidence and residuals
 
+[Next version • v2.1.0 multi-provider report](../v21/REPORT.md)
+
 Version **2.0.0**, branch `redesign/reel-ui`, 28 December 2026. Status: **ready for Daniele's iPhone test**. Brief: [claude-prompt-redesign-reel-ui.md](../claude-prompt-redesign-reel-ui.md).
 
 ## How it was tested

@@ -59,7 +59,7 @@ Status: **Complete — 5 November 2026**.
 - [x] Center the map and open result details, including for aircraft outside the local radius.
 - [x] Run search requests only when submitted, without adding another polling loop.
 
-**Outcome:** search uses adsb.lol live endpoints. Results remain subject to ADS-B coverage and are refreshed by submitting the query again.
+**Outcome:** search uses adsb.fi with adsb.lol fallback. Results remain subject to ADS-B coverage and are refreshed by submitting the query again.
 
 ## Phase 5 — Reduced polling and interpolated motion
 
@@ -200,3 +200,9 @@ Status: **Implemented for a single-instance Render service**.
 - [x] Recenter ADS-B queries and the visible flight set when the map is panned or zoomed.
 - [x] Keep observer coordinates separate for distance and closest-pass calculations.
 - [x] Store both observer and map query coordinates in SQLite history and exports.
+
+## v2.1.0 branch candidate
+
+- [x] Labelled single-source failover, adaptive polling, persistent UTC budget and provider counts.
+- [x] Explicit duration units, ticket-first results, reserved map credits and priority labels.
+- [ ] [Physical iPhone walkthrough](docs/v21/REPORT.md) and promotion decision.

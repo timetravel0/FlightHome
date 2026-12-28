@@ -165,6 +165,7 @@
     .you-marker{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:var(--you);border:3px solid var(--on-you)}
     .you-marker::after,.onboard-you{content:'YOU';padding:0 var(--s1);border-radius:var(--r1);background:var(--you);color:var(--on-you);font-size:var(--t1);line-height:24px;font-weight:800}
     .you-marker::after{position:absolute;left:50%;top:16px;transform:translateX(-50%)}
+    .you-marker.above::after{top:-32px}
     .line-track{stroke:var(--track)}.line-link{stroke:var(--you)}.line-route{stroke:var(--muted)}.line-archive{stroke:var(--accent)}
     [data-ambient="day"] .line-link{stroke:var(--on-you)}
     /* Onboard view keeps the MapLibre 3D camera; CSS tilt is the no-WebGL fallback. */
@@ -436,7 +437,12 @@
       const free=b=>!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
       if(youMarker){
         const c=map.latLngToContainerPoint(youMarker.getLatLng());
-        boxes.push([c.x-24,c.y-12,c.x+24,c.y+40]);
+        const subject=markers.get(focus)||searchMarkers.get(focus);
+        const target=subject&&map.latLngToContainerPoint(subject.getLatLng());
+        const above=c.y-40>=area.top&&(c.y+40>area.bottom||
+          (target&&Math.abs(c.x-target.x)<48&&target.y>=c.y&&target.y-c.y<60));
+        youMarker.getElement()?.firstElementChild.classList.toggle('above',!!above);
+        boxes.push([c.x-24,c.y-(above?40:12),c.x+24,c.y+(above?12:40)]);
       }
       for(const btn of all('.mapctl button')){
         const r=btn.getBoundingClientRect();
@@ -681,10 +687,15 @@
       const retry=ageText(Math.max(0,(retryAt||0)-now));
       const warning=feedError==='reserve'?'Search only':feedError==='budget'?'Backup used':feedError?'Retry '+retry:data.fallback?'Backup':data.slow?'Slow':stale?'Stale':'';
       const text=historyMode?'Archive, not live':offline?'Offline\n'+fresh:!latestLiveData?'Waiting for data':!located?'No location set':source+(warning?' · '+warning:'')+'\n'+(stale&&snapshotAt&&warning!=='Stale'?'Stale · ':'')+fresh;
-      setText($('feed-freshness'),text);
-      $('feed-status').classList.toggle('stale',!historyMode&&(offline||!located||!!warning||!snapshotAt));
+      const following=view==='flight'&&flightState==='found'&&active?.plane.provider;
+      const flightAge=following?activePosition().age:0;
+      const flightStale=flightAge>90;
+      const flightSource=following?`${following}${active.plane.fallback?' · Backup':''}\n${flightStale?'Stale · ':''}${ageText(flightAge)} ago`:'';
+      setText($('feed-freshness'),following&&!offline&&!feedError?flightSource:text);
+      $('feed-status').classList.toggle('stale',!historyMode&&(offline||!located||!!warning||!snapshotAt||flightStale||!!(following&&active.plane.fallback)));
       if(!$('settings').open)return;
-      const lines=[snapshotAt?`${source} · ${stale?'Last known positions, ':''}${fresh}`:'Waiting for the first positions.'];
+      const lines=[snapshotAt?`Map · ${source} · ${stale?'Last known positions, ':''}${fresh}`:'Waiting for the first positions.'];
+      if(following)lines.unshift('Flight · '+flightSource.replace('\n',' · '));
       if(data.fallback&&!feedError)lines.push('Using the backup while adsb.fi is unavailable.');
       if(feedError)lines.push(`Updates paused. Retrying in ${retry}.`);
       if(data.slow)lines.push('Every 5 min while nobody is watching. Return to the map to resume.');

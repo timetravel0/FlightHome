@@ -24,3 +24,7 @@ providers.py isolates paths and readsb validation. Trimmed tests/fi.json and tes
 ## M4
 
 Reviewed contact sheets in docs/v21. Ticket alias BA875 leads with BAW875 secondary. Explicit min/s, fixed attribution strip, shorter sheet detents and reframing, actual label widths and priority collision checks. At short heights chips move out of the Sky summary, telemetry remains in Flight. Switched to canonical OSM raster host after partial tiles. Chromium 63 aircraft, 11.8–12.0 updates/s in final core run, zero clipped or overlapping visible labels and zero controls under 44px on Sky, Map, expanded, Flight and detail at both sizes. Two consecutive windows below 10 disable blur. ui_audit clean, 17 tests including contrast. Controlled scenarios are replay evidence only. Onboard loaded at 390 but software WebGL stalled on exit once. Escape worked in the short walkthrough, 320 capture is loading. Next M5.
+
+## M5
+
+[Candidate report](v21/REPORT.md) with request arithmetic, comparisons, 3-minute phone script and live BA373 evidence. Health, badge and Settings 2.1.0. Great-circle check within 0.05 km and 0.26 s on both fixes. Checked the new YOU offset in an induced close pass at both sizes. Flight and area ages now distinguished. 17 tests and static audit pass. Next M6, separate regression fixes.
