@@ -81,7 +81,7 @@
     .scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(var(--sky-rgb),.96) 0,rgba(var(--sky-rgb),.92) var(--scrim,320px),rgba(var(--sky-rgb),0) calc(var(--scrim,320px) + 96px))}
     [data-view="map"]{--scrim:16px}[data-view="home"]{--scrim:100%}
     .topbar{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:var(--s1);padding:calc(env(safe-area-inset-top) + var(--s1)) var(--s2) 0;pointer-events:none}
-    .topbar>*{pointer-events:auto}.brand{margin-right:auto;font-weight:700;letter-spacing:-.01em}
+    .topbar>*{pointer-events:auto}.brand{margin-right:auto;white-space:nowrap}.brand h1{font-weight:700;letter-spacing:-.01em}
     #new-search{display:none;margin-right:auto}[data-view="flight"][data-flight="found"] #new-search{display:inline-flex}[data-view="flight"][data-flight="found"] .brand{display:none}
     .status{padding:0 var(--s1);border-color:transparent;background:none;font-size:var(--t1);line-height:16px;white-space:nowrap}
     .status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}.status.stale{color:var(--warn)}.status.stale i{background:var(--warn)}
@@ -94,7 +94,7 @@
     /* Hero blocks. */
     .hero{display:flex;flex-direction:column;gap:var(--s1);padding:0 var(--s2);pointer-events:none}
     .hero .btn,.hero button{pointer-events:auto}
-    .ident{display:flex;align-items:center;gap:var(--s2);justify-content:space-between}.ident>div{min-width:0}
+    .ident{display:flex;align-items:center;gap:var(--s2);justify-content:space-between}.ident>div{min-width:0}.ident .btn{flex:none}.ask .ident{flex-direction:column;align-items:stretch}.ask .clip{white-space:normal}.ask #sky-kicker{font-size:var(--t4);line-height:32px}
     .clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1)}.chips .tile{background:var(--glass);border:1px solid var(--hair)}
     /* Sheets: peek by default, full height when expanded. */
@@ -147,7 +147,7 @@
     .dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s1)}
     .block{display:flex;flex-direction:column;gap:var(--s1);padding:var(--s2) 0;border-top:1px solid var(--hair)}.block h3{font-weight:650}
     .field{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
-    .field select{min-height:48px;padding:0 var(--s2);border:1px solid var(--hair);border-radius:var(--r3);background:var(--glass-solid);color:var(--ink)}
+    .field select option{color:var(--ink);background:var(--glass-solid)}.field select{min-height:48px;padding:0 var(--s5) 0 var(--s2);border:1px solid var(--hair);border-radius:var(--r3);-webkit-appearance:none;appearance:none;background:var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a94a0' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;color:var(--ink)}
     .legend{display:grid;grid-template-columns:48px 1fr;gap:var(--s1);align-items:center}.legend svg{display:block;width:48px;height:16px}
     #share-canvas{display:block;width:100%;max-height:56dvh;object-fit:contain;border-radius:var(--r2)}
     .toast{position:fixed;z-index:9;left:var(--s1);right:var(--s1);top:var(--top);display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s1) var(--s1) var(--s1) var(--s2);background:var(--you);color:var(--on-you);font-weight:600;border-radius:var(--r3)}.toast .btn{color:inherit;border-color:currentColor}
@@ -182,7 +182,7 @@
       [data-view="map"] .scrim{background:none}
       .view,.tabs{right:auto;width:400px}.view{left:var(--s1)}.tabs{left:var(--s2);width:384px}
       .topbar{right:auto;width:416px}[data-view="map"] .topbar{margin:0}
-      [data-view="map"] .brand,[data-view="map"] .topbar .btn{padding:0 var(--s2);border-radius:var(--r3);background:var(--glass);line-height:48px}
+      [data-view="map"] .brand,[data-view="map"] .topbar .btn{min-height:48px;padding:0 var(--s2);border-radius:var(--r3);background:var(--glass)}
     }
     @media(min-width:900px){.sheet{height:auto;min-height:0;flex:1 1 0;margin-top:var(--s2)}.sheet>.osm{display:none}body>.osm{display:block;position:fixed;z-index:2;top:auto;right:var(--s2);bottom:var(--s1)}.sheet.expanded{position:relative}.mapctl{position:fixed;right:var(--s2);bottom:var(--s2);margin:0}.mapctl .zoom{display:inline-flex}
       dialog{margin:auto}.toast{left:auto;right:var(--s3);top:var(--s3);max-width:480px}.onboard-card{right:auto;width:416px}}
@@ -194,7 +194,7 @@
   <div id="map"><div id="leaflet-view"><div id="leaflet-map"></div></div><div id="vector-onboard-map" hidden></div></div>
   <div class="scrim" aria-hidden="true"></div>
   <header class="topbar">
-    <h1 class="brand t2">FlightHome</h1>
+    <div class="brand"><h1 class="t2">FlightHome</h1><p class="t1 muted" id="version">v__FLIGHTHOME_BUILD__</p></div>
     <button id="new-search" class="btn">Search</button>
     <button id="feed-status" class="btn status stale" title="Feed status and settings"><i></i><span id="feed-freshness">Waiting for data</span></button>
     <button id="settings-toggle" class="btn">Settings</button>
@@ -290,7 +290,7 @@
       <p class="t1 muted">Alerts are straight-line predictions and need this page open. One alert per aircraft every 30 minutes.</p></div>
     <div class="block"><h3>Live feed</h3><p id="feed-detail" class="t1 muted"></p><p id="render-detail" class="t1 muted"></p></div>
     <div class="block"><h3>Reading the map</h3><div class="legend t1" id="legend"></div></div>
-    <div class="block"><p class="t1 muted">Positions: adsb.lol. Routes and aircraft: HexDB. Map: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p></div>
+    <div class="block"><p class="t1 muted">Positions: adsb.lol. Routes and aircraft: HexDB. Map: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p><p class="t1 muted">FlightHome v__FLIGHTHOME_BUILD__</p></div>
   </dialog>
   <dialog id="share" class="glass" aria-labelledby="share-title">
     <div class="dialog-head"><h2 id="share-title" class="t3 strong">Share</h2><button class="btn" data-close>Close</button></div>
@@ -333,7 +333,7 @@
     function projectedPosition(t,now){const age=Math.max(0,(now-t.updatedAt)/1000+t.positionAgeS),elapsed=Math.min(90,age);let{lat,lon}=t;if(t.speedKt>0&&Number.isFinite(t.headingDeg)){const angular=t.speedKt*.514444*elapsed/6371000,bearing=t.headingDeg*RAD,phi1=lat*RAD,phi2=Math.asin(Math.sin(phi1)*Math.cos(angular)+Math.cos(phi1)*Math.sin(angular)*Math.cos(bearing)),lambda2=lon*RAD+Math.atan2(Math.sin(bearing)*Math.sin(angular)*Math.cos(phi1),Math.cos(angular)-Math.sin(phi1)*Math.sin(phi2));lat=phi2/RAD;lon=((lambda2/RAD+540)%360)-180}return{lat,lon,altitude:Number.isFinite(t.altitudeFt)?t.altitudeFt+t.verticalRateFpm*elapsed/60:null,age}}
     // The server predicts from the reported position, so the pass moment is that position's time plus its ETA.
     function passMoment(plane,updatedAt){return plane.cpa_eta_min==null?null:(Number(updatedAt)-(Number(plane.position_age_s)||0)+plane.cpa_eta_min*60)*1000}
-    const cruiseKt={heli:130,prop:270,business:400};
+    const cruiseKt={heli:130,prop:270,business:400},approachKt={heli:110,prop:160,business:160};
     // Straight-line arrival estimate. Returns a reason instead of a number whenever the filed route cannot be trusted.
     function arrivalEstimate(plane,pos){
       const stops=(plane.route_airports||[]).filter(s=>num(s.lat)!=null&&num(s.lon)!=null).map(s=>({...s,lat:Number(s.lat),lon:Number(s.lon)}));
@@ -343,9 +343,10 @@
       if(leg.detour>Math.max(150,leg.length*.25))return{...base,doubt:true,reason:`The route on file (${code(leg.a)} to ${code(leg.b)}) does not fit this position, so arrival is not estimated.`};
       if(heading!=null&&leg.flown>150&&leg.left>150&&angleGap(heading,bearingBetween(pos,leg.b))>100)return{...base,doubt:true,reason:`This aircraft is flying away from ${code(leg.b)}, the destination on file, so arrival is not estimated.`};
       const speed=num(plane.speed_kt);if(speed==null||speed<60)return{...base,reason:'No usable speed in the latest sample, so arrival is not estimated.'};
-      const cruise=cruiseKt[aircraftFamily(plane)]||450,assume=leg.left>300&&speed<cruise*.85;
-      const hours=assume?150/((speed+cruise)/2*1.852)+(leg.left-150)/(cruise*1.852):leg.left/(speed*1.852);
-      return{...base,hours,basis:assume?`straight line, ${cruise} kt cruise assumed`:'straight line at current speed'};
+      // Long legs assume cruise speed once the climb ends; the last 80 km assume a normal approach speed.
+      const family=aircraftFamily(plane),cruise=cruiseKt[family]||450,landing=approachKt[family]||220,final=Math.min(leg.left,80),rest=leg.left-final,climbing=rest>220&&speed<cruise*.85,km=kt=>kt*1.852;
+      const hours=(climbing?150/km((speed+cruise)/2)+(rest-150)/km(cruise):rest/km(speed))+final/km(rest>0?landing:Math.min(speed,landing));
+      return{...base,hours,basis:`Straight line on the route on file${climbing?`, ${cruise} kt cruise`:''}${speed>landing||rest>0?`${climbing?' and':','} slower approach assumed`:''}.`};
     }
 
     /* ---------- Formatting ---------- */
@@ -374,7 +375,7 @@
     const typeOf=p=>p.aircraft_type?String(p.aircraft_type).toUpperCase():String(p.type||p.model||'type N/A').slice(0,16);
     function makeMarker(plane,onClick){const icon=L.divIcon({className:'',html:`<div class="plane" title="${esc(plane.type||plane.aircraft_model||'Aircraft')}">${aircraftSvg(aircraftFamily(plane))}<span></span></div>`,iconSize:[48,48],iconAnchor:[24,24]});const marker=L.marker([plane.lat,plane.lon],{icon,keyboard:false}).addTo(map);marker.on('click',onClick);marker.fh={plane};paintMarker(marker,plane);return marker}
     let headingReference=null;
-    function paintMarker(marker,plane){marker.fh.plane=plane;const node=marker.getElement()?.firstElementChild;if(!node)return;node.firstElementChild.style.transform=`rotate(${(num(plane.heading_deg)||0)-(headingReference||0)}deg)`;node.classList.toggle('near',plane.passAt!=null&&plane.cpa_distance_km<=NEAR_KM&&!historyMode);node.classList.toggle('selected',active?.plane.hex===plane.hex&&view==='flight');setText(node.lastElementChild,labelOf(plane))}
+    function paintMarker(marker,plane){marker.fh.plane=plane;const node=marker.getElement()?.firstElementChild;if(!node)return;node.firstElementChild.style.transform=`rotate(${(num(plane.heading_deg)||0)-(headingReference||0)}deg)`;node.classList.toggle('near',plane.passAt!=null&&plane.cpa_distance_km<=NEAR_KM&&!historyMode);node.classList.toggle('selected',active?.plane.hex===plane.hex&&view==='flight');setText(node.lastElementChild,labelOf(plane));marker.setZIndexOffset(node.classList.contains('selected')?2000:node.classList.contains('near')?1000:0)}
     // Label: callsign plus minutes to the closest pass when one is predicted.
     function labelOf(p){const left=p.passAt==null||historyMode?null:(p.passAt-Date.now())/60000;return callOf(p)+(left==null||left<-.25?'':left<1?' · now':` · ${Math.round(left)} min`)}
     // Greedy declutter: selected first, then near passes by time, then everything else by distance. Hidden labels show on hover.
@@ -383,7 +384,7 @@
       if(youMarker){const c=map.latLngToContainerPoint(youMarker.getLatLng());boxes.push([c.x-24,c.y-8,c.x+24,c.y+40])}
       const list=[...(historyMode?historyMarkers:markers).values(),...(historyMode?[]:searchMarkers.values())].map(m=>({m,c:map.latLngToContainerPoint(m.getLatLng())})).filter(({c})=>c.x>-40&&c.y>-40&&c.x<size.x+40&&c.y<size.y+40).sort((a,b)=>rank(a.m.fh.plane)-rank(b.m.fh.plane));
       list.forEach(({c})=>boxes.push([c.x-12,c.y-12,c.x+12,c.y+12]));
-      list.forEach(({m,c})=>{const node=m.getElement()?.firstElementChild;if(!node)return;const text=labelOf(m.fh.plane),w=text.length*7.4+16;setText(node.lastElementChild,text);const right=[c.x+20,c.y-12,c.x+20+w,c.y+12],left=[c.x-20-w,c.y-12,c.x-20,c.y+12],free=b=>!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);const side=free(right)?right:free(left)?left:null;node.classList.toggle('label',!!side);node.classList.toggle('left',side===left);if(side)boxes.push(side)});
+      list.forEach(({m,c})=>{const node=m.getElement()?.firstElementChild;if(!node)return;const text=labelOf(m.fh.plane),w=text.length*7.4+16;setText(node.lastElementChild,text);const right=[c.x+20,c.y-12,c.x+20+w,c.y+12],left=[c.x-20-w,c.y-12,c.x-20,c.y+12],free=b=>!boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);const side=free(right)?right:free(left)?left:rank(m.fh.plane)<0?right:null;node.classList.toggle('label',!!side);node.classList.toggle('left',side===left);if(side)boxes.push(side)});
     }
 
     /* ---------- Framing: what the glass leaves visible ---------- */
@@ -430,8 +431,8 @@
     function heroPass(){const list=orderedPasses();return list.find(p=>p.cpa_distance_km<=NEAR_KM)||list.reduce((best,p)=>!best||p.cpa_distance_km<best.cpa_distance_km?p:best,null)}
     const telemetryOf=hex=>telemetryByKey.get(hex)||telemetryByKey.get(`search:${hex}`);
     function tickSky(){
-      const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;
-      if(!located){if(latestLiveData){setText($('sky-kicker'),'Closest pass');setText($('sky-number'),'–:––');setText($('sky-call'),'Where is your sky?');setText($('sky-route'),'');setText($('sky-note'),'FlightHome needs a location. On a shared FlightHome it changes for everyone.')}return}
+      const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;$('sky-number').hidden=!located&&!!latestLiveData;$('sky-hero').classList.toggle('ask',!located);
+      if(!located){if(latestLiveData){setText($('sky-kicker'),'Where is your sky?');setText($('sky-call'),'');setText($('sky-route'),'Set a location to see which aircraft pass near you, and when.');setText($('sky-note'),'On a shared FlightHome the location changes for everyone using it.')}return}
       if(!p){const waiting=!skySnapshotAt;setText($('sky-kicker'),waiting?'Reading your sky':'Closest pass');setText($('sky-number'),'–:––');setText($('sky-call'),waiting?'Waiting for the first sample':'Nothing on its way');setText($('sky-route'),'');setText($('sky-note'),waiting?`The feed answers every ${pollInterval} s.`:`No aircraft with a known route is predicted to pass in the next ${HORIZON_MIN} minutes. Coverage depends on local receivers.`);return}
       const near=p.cpa_distance_km<=NEAR_KM,left=p.passAt-now;setText($('sky-kicker'),near?'Closest pass in':`Nothing within ${NEAR_KM} km. Best pass in`);setText($('sky-number'),left<=0?'Now':clock(left));
       const call=`<span class="mono strong">${esc(callOf(p))}</span> ${esc(p.company||'')}`;if($('sky-call').dataset.html!==call){$('sky-call').dataset.html=call;$('sky-call').innerHTML=call}
@@ -454,7 +455,7 @@
     all('#sky-passes,#map-passes,#flight-state').forEach(root=>root.addEventListener('click',e=>{const row=e.target.closest('[data-hex]');if(!row)return;const p=flights.find(f=>f.hex===row.dataset.hex)||skyPasses.find(f=>f.hex===row.dataset.hex)||searchResults.find(f=>f.hex===row.dataset.hex);if(p)openFlight(p)}));
 
     /* ---------- Flight view ---------- */
-    function openFlight(plane,updatedAt){const at=updatedAt||(flights.includes(plane)?snapshotAt:skySnapshotAt)||snapshotAt;active={plane,updatedAt:at};if(!telemetryOf(plane.hex))telemetryByKey.set(`search:${plane.hex}`,makeTelemetry(plane,at));ensureActiveMarker();flightState='found';$('flight-sheet').querySelector('details').open=false;$('flight-sheet').querySelector('.sheet-body').scrollTop=0;setView('flight');loadTrack(plane)}
+    function openFlight(plane,updatedAt){const at=updatedAt||(flights.includes(plane)?snapshotAt:skySnapshotAt)||snapshotAt;active={plane,updatedAt:at};if(!telemetryOf(plane.hex))telemetryByKey.set(`search:${plane.hex}`,makeTelemetry(plane,at));ensureActiveMarker();flightState='found';$('flight-sheet').querySelector('details').open=false;setView('flight');$('flight-sheet').querySelector('.sheet-body').scrollTop=0;loadTrack(plane)}
     function activePosition(now=Date.now()){const t=telemetryOf(active.plane.hex);return t?projectedPosition(t,now):{lat:active.plane.lat,lon:active.plane.lon,altitude:active.plane.altitude_ft,age:0}}
     // A followed flight keeps its own marker while the live set does not include it.
     function ensureActiveMarker(){if(!active)return;const{plane}=active,key=plane.hex;if(markers.has(key)){if(searchMarkers.has(key)){map.removeLayer(searchMarkers.get(key));searchMarkers.delete(key)}telemetryByKey.delete(`search:${key}`);return}if(!telemetryByKey.has(`search:${key}`))telemetryByKey.set(`search:${key}`,makeTelemetry(plane,active.updatedAt));if(!searchMarkers.has(key))searchMarkers.set(key,makeMarker(plane,()=>openFlight(plane,active?.updatedAt)))}
@@ -471,19 +472,20 @@
       $('flight-facts').innerHTML=facts([['Aircraft',p.type],['Registration',p.registration||'N/A'],['ICAO address',String(p.hex).toUpperCase()],['Operator',p.company||p.airline_code],['Origin on file',p.origin],['Destination on file',p.destination],['Route source',p.route_source],['Route updated',p.route_updated_at?String(p.route_updated_at).slice(0,10):'N/A'],['Climb or descent',climb==null?'N/A':`${climb} ft/min`],['Altitude at closest pass',p.cpa_altitude_ft==null?'N/A':ftText(p.cpa_altitude_ft)],['Squawk',p.squawk],['Emergency',p.emergency],['ADS-B category',p.category],['Last reported position',`${Number(p.lat).toFixed(4)}, ${Number(p.lon).toFixed(4)}`],['Last reported altitude',ftText(num(p.altitude_ft))],['Messages received',p.messages]]);
       tickFlight();syncScrim();
     }
-    function passText(p,pos,now){
+    function passText(p,pos,now,landsAt=Infinity){
       if(!located)return['Set your location to see the closest pass',false];
+      if(p.passAt!=null&&p.passAt>landsAt)return[`Lands before passing you (${kmText(p.cpa_distance_km)} in ${clock(p.passAt-now)})`,false];
       if(p.passAt!=null&&p.passAt>now-15000)return[`Closest to you ${p.passAt<=now?'now':`in ${clock(p.passAt-now)}`} at ${kmText(p.cpa_distance_km)}`,true];
       const heading=num(p.heading_deg),speed=num(p.speed_kt);if(heading==null||speed==null||speed<20)return['No closest pass: heading or speed missing',false];
       return[angleGap(heading,bearingBetween(pos,{lat:center[0],lon:center[1]}))>90?'Moving away from you':`No pass predicted in the next ${HORIZON_MIN} min`,false];
     }
     function tickFlight(){
-      if(!active||flightState!=='found')return;const now=Date.now(),p=active.plane,pos=activePosition(now),est=arrivalEstimate(p,pos),[pill,highlight]=passText(p,pos,now);
+      if(!active||flightState!=='found')return;const now=Date.now(),p=active.plane,pos=activePosition(now),est=arrivalEstimate(p,pos),[pill,highlight]=passText(p,pos,now,est.hours==null?Infinity:now+est.hours*3600000);
       setText($('flight-pass'),pill);$('flight-pass').classList.toggle('you',highlight);
       setText($('route-from'),est.from?.iata||est.from?.icao||airportCode(p,'from')||'–');setText($('route-to'),est.to?.iata||est.to?.icao||airportCode(p,'to')||'–');
       $('flight-route').hidden=!airportCode(p,'from');$('flight-route').classList.toggle('doubt',!est.hours);drawArc(est.progress||0,!!est.hours);
       const away=distance(center[0],center[1],pos.lat,pos.lon);let kicker,html,basis;
-      if(est.hours!=null){const minutes=Math.round(est.hours*60),lands=new Date(now+est.hours*3600000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});kicker=est.left<8?`Arriving at ${est.to.iata||est.to.icao}`:`Arrives in about`;html=minutes<1?'Now':minutes<60?`${minutes}<small> min</small>`:`${Math.floor(minutes/60)}<small> h </small>${String(minutes%60).padStart(2,'0')}<small> min</small>`;basis=`Lands around ${lands} your time. Estimate: ${est.basis}, approach not included. Route from file.`}
+      if(est.hours!=null){const minutes=Math.round(est.hours*60),lands=new Date(now+est.hours*3600000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});kicker=est.left<8?`Arriving at ${est.to.iata||est.to.icao}`:`Arrives in about`;html=minutes<1?'Now':minutes<60?`${minutes}<small> min</small>`:`${Math.floor(minutes/60)}<small> h </small>${String(minutes%60).padStart(2,'0')}<small> min</small>`;basis=`Lands around ${lands} your time. Estimate. ${est.basis}`}
       else if(p.passAt!=null&&p.passAt>now&&located){kicker='Closest pass in';html=clock(p.passAt-now);basis=est.reason}
       else{kicker=located?'From you':'Altitude';html=located?`${away<100?away.toFixed(1):Math.round(away).toLocaleString('en-GB')}<small> km</small>`:`${Math.round(pos.altitude||0).toLocaleString('en-GB')}<small> ft</small>`;basis=est.reason}
       setText($('flight-kicker'),kicker);if($('flight-number').dataset.html!==html){$('flight-number').dataset.html=html;$('flight-number').innerHTML=html}setText($('flight-basis'),basis);
@@ -584,7 +586,7 @@
     function setObserver(lat,lon){center=[lat,lon];if(!youMarker)youMarker=L.marker(center,{icon:L.divIcon({className:'',html:'<div class="you-marker" title="Your location"></div>',iconSize:[48,48],iconAnchor:[24,24]}),keyboard:false,interactive:false,zIndexOffset:500}).addTo(map);else youMarker.setLatLng(center)}
     function ingest(data){
       latestLiveData=data;feedError=data.error||null;retryAt=data.retry_at||null;pollInterval=Number(data.poll_interval)||15;if(historyMode)return;
-      if(!data.location_configured){located=false;$('sky-locate').hidden=false;tickSky();return}
+      if(!data.location_configured){located=false;$('sky-locate').hidden=false;tickSky();if(view==='sky')syncScrim();return}
       if(!located||center[0]!==data.lat||center[1]!==data.lon){located=true;setObserver(data.lat,data.lon);paintLight()}
       radius=data.radius;if(!mapReady){mapReady=true;tickSky();syncScrim();frameHome(false)}
       const at=Number(data.position_snapshot_at||data.updated)||0,viewLat=Number(data.view_lat??data.lat),viewLon=Number(data.view_lon??data.lon),key=[at,data.updated,viewLat,viewLon,data.radius,(data.flights||[]).length].join('|');

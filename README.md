@@ -32,7 +32,7 @@ Location is optional at deployment time. Without coordinates, the service starts
 
 SQLite history is written to `/var/data/flighthome.sqlite3` by the Blueprint. Do not remove the disk if the history must survive deployments and restarts. SQLite is suitable for this single-process service; a multi-instance deployment requires moving history and shared live state to a network database and coordinating the ADS-B polling worker. Render's ephemeral filesystem without a persistent disk loses local history on restart.
 
-The map starts without a preset location. Select **USE GPS** in the browser or provide `--lat` and `--lon`; terminal mode requires both coordinates:
+The map starts without a preset location. Select **Use my location** in the browser or provide `--lat` and `--lon`; terminal mode requires both coordinates:
 
 ```bash
 python3 app.py --lat 45.4642 --lon 9.1900 --mappa
@@ -57,23 +57,44 @@ Example with a wider radius and a faster feed interval:
 python3 app.py --lat 45.4642 --lon 9.1900 --raggio 150 --intervallo 10 --mappa
 ```
 
-## Interactive map
+## The interface
 
-The map shows live aircraft, flight search, browser alerts, aircraft details, and an aircraft-type legend. Search by callsign, registration, or ICAO address from the compact header field. The traffic and history sidebar can be hidden and restored; on phones it becomes a bottom sheet that can also be expanded or collapsed. Live ADS-B queries follow the map center and visible extent: pan to another area to load its flights, zoom out to include more airspace, and zoom in to focus nearby. The GPS observer marker stays fixed; flight distances, closest-pass predictions, and alerts remain relative to that observer. The public ADS-B request is capped at 250 nautical miles (about 463 km). At radii above 120 km, FlightHome limits the display to 120 flights prioritised by predicted closest pass and distance. The map waits briefly after zoom or pan before changing the requested radius. Aircraft markers use different silhouettes and colors for narrow-body and wide-body jets, superjumbos, regional aircraft, turboprops, helicopters, business aircraft, and military aircraft. Type code and callsign labels appear on hover or selection; click a marker to open its details.
+FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels are glass sheets over the map; on wide screens they form one column on the left. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.0.0`, followed on Render by the deployed commit; `/health` reports the same values.
 
-The bottom detail panel can be minimized with **−**, restored with **＋**, or closed with **×**. The **DETAILS** map control can hide or reopen the panel. A single map status indicator shows feed availability, age of the latest ADS-B sample, configured polling interval, and observer area. Aircraft positions are estimated between feed samples for smoother movement; the flight details show when position movement is estimated.
+- **Sky** answers "which aircraft passes near me, and when". The large number counts down to the closest pass predicted within 10 km. If nothing is due that close, it shows the best pass farther out and says so. The list below is ordered by pass time.
+- **Map** shows aircraft with their callsign and the minutes to their closest pass. Labels that would overlap are hidden until there is room. Silhouettes show the aircraft family; yellow marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
+- **Flight** follows one aircraft, from a tap on the map, a row in a list or a search.
+- **Home Sky** summarises the local archive and replays it on the map.
 
-### Aircraft perspective
+Live ADS-B queries follow the map centre and visible extent. Passes stay relative to the observer: when you look elsewhere, Sky keeps the last sample that covered your location and shows its age. The public request is capped at 250 nautical miles (about 463 km). Above a 120 km radius, FlightHome shows the 120 flights nearest to the map centre.
 
-Select an aircraft and choose **ONBOARD VIEW** to follow it, orient the map to its heading, and tilt the map for a navigation-style perspective. The observer location is marked **YOU**, with its distance and relative bearing from the aircraft. The zoom adapts to the separation between the aircraft and observer. If heading data is missing, the map stays north-up and reports that limitation. Use **OBSERVED AREA** to leave the perspective and return to your location.
+The status next to the name shows the age of the latest ADS-B sample, or that the feed is limited, stale or offline. **Settings** has the polling interval, the observed area, the map legend, location, alerts and the map light.
 
-Onboard View uses [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) with the [OpenFreeMap](https://openfreemap.org/) dark vector style and [Mapterhorn](https://mapterhorn.com/data-access/) open terrain elevation tiles. Its camera is calculated from the selected aircraft's latest ADS-B position, reported altitude, and heading; the aircraft marker is raised above its ground projection. It marks **YOU**, draws their connecting line, shows mapped terrain in 3D, and extrudes buildings where OpenStreetMap data includes building heights. Position and altitude are estimates from the feed and are not flight-grade navigation data. These services need no API key, registration, or billing account. OpenFreeMap states that its public instance has no request or map-view limits, but provides the service as-is without an availability warranty. Terrain and building detail vary by area. This is a 3D vector map, not aerial/satellite imagery or a photorealistic world model. The map credits OpenStreetMap/OpenMapTiles and Mapterhorn. If WebGL is unavailable, FlightHome uses a CSS-tilted Leaflet view with the aircraft marker raised by its reported altitude; terrain and extruded buildings are unavailable in this fallback. Map rotation for the standard view uses the MIT-licensed [Leaflet Rotate](https://github.com/tomickigrzegorz/leaflet-rotate) plugin, loaded from a CDN.
+### Follow a flight by number
+
+Type `BA249`, `BAW249`, a registration such as `G-ZBJJ` or an ICAO address. Aircraft broadcast ICAO callsigns, so FlightHome translates about 120 IATA prefixes with a built-in table, trying up to three callsign prefixes where a group shares one code. Many short-haul flights use a callsign unrelated to the ticket number (`SHT13Y`, `EZY47QX`); no free source maps those, so search by registration instead.
+
+The flight view shows, in order:
+
+1. **Estimated time to arrival.** A straight line to the destination on file at the current speed, with a cruise speed assumed while climbing and a slower final 80 km. Winds, routing and holding are not modelled. The estimate is withheld, with the reason, when the route on file does not fit the aircraft's position or direction.
+2. **Closest pass to you**, or that the aircraft is moving away, or lands first. A dashed line joins the aircraft and **YOU**.
+3. Altitude, speed, heading, distance, position, and the source and age of the data. Everything else is under **All flight data**.
+
+A solid line is the observed track; a dotted line is the indicative route on file. A flight outside the live area is not polled separately: **Refresh position** asks the feed again.
+
+### Map light
+
+The palette follows the sun at the observer's location: day, sunset (also used at sunrise) or night. **Settings › Map light** pins one of them. Glass blur turns itself off if the device cannot keep aircraft moving at about 10 updates per second; Settings shows the measured rate.
+
+### Onboard view
+
+Follow a flight and choose **Onboard view** to look along its heading from its reported altitude, with your location marked **YOU** and a line to it. The view uses [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) with the [OpenFreeMap](https://openfreemap.org/) dark vector style and [Mapterhorn](https://mapterhorn.com/data-access/) terrain, and extrudes buildings where OpenStreetMap has heights. These services need no key or billing account and offer no availability guarantee. Position and altitude are feed estimates, not flight-grade data, and this is a vector map, not imagery. Without WebGL, FlightHome shows a tilted flat map instead.
 
 ### Flight tracks and estimates
 
-Selecting an aircraft requests its available track from the experimental OpenSky Tracks endpoint. If that is unavailable, FlightHome uses locally recorded ADS-B samples. An airport sequence associated with a callsign is an indicative route and does not prove the aircraft's actual path.
+Selecting an aircraft requests its track from the experimental OpenSky Tracks endpoint. If that is unavailable, FlightHome uses locally recorded samples. An airport sequence associated with a callsign is indicative and does not prove the actual path.
 
-OpenSky track access requires free OAuth client credentials. Set `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET` before starting FlightHome, for example:
+OpenSky access requires free OAuth client credentials. Set `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET` before starting FlightHome:
 
 ```bash
 export OPENSKY_CLIENT_ID='your-client-id'
@@ -81,15 +102,7 @@ export OPENSKY_CLIENT_SECRET='your-client-secret'
 python3 app.py --mappa
 ```
 
-The request is made when an aircraft is selected, and the response is cached in SQLite for five minutes.
-
-FlightHome estimates the closest point of approach (CPA) for up to 15 minutes using current position, speed, heading, and vertical rate. It is a linear projection: turns, changes in altitude, stale samples, and incomplete vectors can make the estimate inaccurate. No CPA is shown when the required vector data is missing.
-
-### Personal sky observatory
-
-The **YOUR SKY** card highlights the aircraft with the closest predicted pass when the telemetry supports a prediction. It shows the associated route, aircraft type, operator, and data freshness. Route metadata does not establish the actual route, and FlightHome does not detect or measure aircraft noise.
-
-The **HOME SKY** view turns local history into summaries: observed sessions and routes, busiest hours, unusual-activity signals, and Business Intelligence breakdowns. Counts depend on local sampling, ADS-B coverage, and available metadata; they do not explain operational causes.
+The closest point of approach (CPA) is estimated for up to 15 minutes from position, speed, heading and vertical rate. It is a linear projection: turns, altitude changes, stale samples and incomplete vectors make it inaccurate. No estimate is shown when speed or heading is missing. FlightHome does not detect aircraft noise.
 
 ## Persistent local history
 
@@ -102,7 +115,9 @@ python3 app.py --mappa --database ~/Documents/my-flight-history.sqlite3
 
 History starts when the application is run; no earlier data is backfilled. Existing databases are migrated additively. New fields are populated only by future samples. The database remains on the computer and is excluded from version control.
 
-The **HOME SKY** view includes sample, observation, and distinct-aircraft counts; hourly activity; altitude, type, callsign, and direction summaries; a timeline replay; and Business Intelligence summaries for observed sessions, routes, operators, and aircraft models. It also reports scan continuity, median and p90 cadence, long gaps, fresh-position share, metadata completeness, ADS-B/MLAT counts, and whether the sample meets a baseline for period comparisons. The quality score is the equal-weight mean of continuity, fresh positions, and route, operator, and model coverage; it is a diagnostic summary, not a guarantee that the sample represents all air traffic. Airports and known operators are normalized to stable codes/keys during ingestion, and additive startup migrations backfill existing local records. Original labels and raw feed payloads remain available for traceability. CSV and JSON exports include normalized dimensions. The **SHARE 7-DAY BI** control creates a local PNG recap with sampled activity, observed distance inside the seven-day window, top routes, busiest observed hour, and metadata coverage. Select an aircraft and choose **SHARE PASS** to preview and download a sky snapshot with its available track and flight details. The observer's coordinates are omitted unless **Include my location** is explicitly checked.
+**Home Sky** leads with the number of different aircraft observed in the last 24 hours, 7 days or 30 days, then hourly activity, sample quality and top routes. Totals, operators, models, altitudes, types, callsigns and directions are in expandable sections, with CSV and JSON exports. The quality score is the equal-weight mean of continuity, fresh positions, and route, operator and model coverage; it is a diagnostic summary, not a guarantee that the sample represents all traffic. Airports and known operators are normalized to stable codes during ingestion, and additive startup migrations backfill existing records.
+
+**Create recap** draws a PNG of the last seven days, and **Share** in the flight view draws one of the followed aircraft, both in the browser. Pictures never contain the observer's coordinates unless **Include my location** is switched on for that picture; the switch is off every time. The CSV and JSON archive exports are complete data files and do include observer coordinates.
 
 Observed distance is the sum of locally sampled position-to-position segments; it is not the aircraft's full-flight distance. Planned route distance is an orthodromic estimate between known airports. A session is split after more than three minutes without samples or when its callsign changes, so gaps are not treated as observed travel. Sample counts are repeated detections, not unique flights. Metadata may be missing or incomplete.
 
@@ -110,21 +125,28 @@ Monitoring continuity counts time between successful scans only when the interva
 
 Stop FlightHome with `Ctrl+C` before copying the SQLite database for a full backup; SQLite uses WAL mode. The database can be opened with standard SQLite tools.
 
-## Search and alerts
+## Alerts and location
 
-Search the live ADS-B feed by callsign, registration, or ICAO address from the header. Lookup uses the identifier directly and is independent of the current map viewport and nearby-flight radius. A single result centers the map on the aircraft; multiple matches are fitted in view and can be focused individually. Results remain subject to the aircraft having a current airborne ADS-B position.
+**Pass alerts** (in Settings and in the flight view) warn when an aircraft is predicted within the chosen distance and time. They appear inside the page and, where the browser supports and allows it, as system notifications. The page must stay open, and each aircraft alerts at most once every 30 minutes. Safari on iPhone does not offer system notifications to ordinary web pages, so alerts there appear inside the page only.
 
-Browser alerts can be enabled from **ALERTS** and configured by time and predicted distance in **SETTINGS**. They require browser notification permission and the page to remain open. Each aircraft can trigger at most one alert every 30 minutes. Alert settings are stored in the browser.
-
-The browser asks for permission when **USE GPS** is selected. The selected observer coordinates are sent to the local FlightHome process, which uses them for its nearby feed request.
+**Use my location** asks the browser for permission and sends the coordinates to the FlightHome server, which uses them for its feed request.
 
 ## Feed limits and data freshness
 
-The ADS-B feed is queried every 15 seconds by default; change this with `--intervallo`. The browser reads the local snapshot once per second and smoothly estimates position and altitude from the latest available speed, heading, and vertical rate. Estimated movement is described in flight details, stops after 90 seconds without a fresh sample, and is not written to history.
+The ADS-B feed is queried every 15 seconds by default; change this with `--intervallo`. The browser reads the local snapshot once per second and smoothly estimates position and altitude from the latest available speed, heading, and vertical rate. Estimated movement is labelled in the flight view, stops after 90 seconds without a fresh sample, and is not written to history.
 
-If adsb.lol returns HTTP 429, FlightHome honors `Retry-After` with a minimum wait of 30 seconds. Repeated rate limits increase the backoff and live polling interval up to five minutes. The interval returns to its configured value after 30 minutes without a new 429. Feed limits vary and have no fixed public threshold; multiple running instances can contribute to rate limiting.
+If adsb.lol returns HTTP 429, FlightHome honors `Retry-After` with a minimum wait of 30 seconds. Repeated rate limits increase the backoff and live polling interval up to five minutes. The interval returns to its configured value after 30 minutes without a new 429. Feed limits can change. On 28 December 2026 responses carried `x-ratelimit-limit: 500` per 86,400 seconds, while a 30-second interval alone makes 2,880 requests a day, so a FlightHome that runs all day should expect to be limited unless the interval is raised. Searches count too, one to four requests each. Multiple running instances can contribute to rate limiting.
 
 Aircraft on the ground, aircraft without a numeric altitude, and flights without both recognized airports are omitted from the nearby-flight list. Aircraft proximity does not mean the aircraft is directly overhead: FlightHome reports horizontal distance and reported altitude. Coverage and metadata depend on the public feeds.
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests   # search aliases and design-system rules
+python3 tools/ui_audit.py               # type sizes and spacing outside the system
+```
+
+The interface is `radar.html`: design tokens first, then layout, then behaviour. Spacing is a multiple of 8, text uses four sizes plus the hero number, and nothing is smaller than 12px. Evidence for the 2.0 redesign is in [docs/redesign-reel-ui](docs/redesign-reel-ui/REPORT.md).
 
 ## Data sources and acknowledgements
 

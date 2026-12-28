@@ -149,6 +149,23 @@ Status: **Core implemented — 6 November 2026**.
 
 **Outcome:** BI reports describe the collected local sample alongside its coverage and data quality. Normalization runs for future data and is backfilled for existing records; missing historical map centers remain explicitly identified as observer-coordinate proxies.
 
+## Phase 12 — Reel-style interface (2.0)
+
+Status: **Implemented on branch `redesign/reel-ui`, waiting for the iPhone test — 28 December 2026**.
+
+- [x] Design system: 8-point grid, four type sizes plus a hero number, one glass material, audited by `tools/ui_audit.py`.
+- [x] Sky, Map, Flight and Home Sky tabs over a full-screen live map; passes ordered by time; no distance rings.
+- [x] Flight search by IATA or ICAO number, with designed states for not found, not airborne, several matches and rate limits.
+- [x] Reel-style flight view: estimated arrival, closest pass, dashed line to the observer, source and freshness.
+- [x] Home Sky, replay, recap and flight pictures in the same system; location stays opt-in per picture.
+- [x] Day, sunset and night by the observer's sun, with an override.
+- [x] Onboard 3D camera repaired: MapLibre 5.6.2 returned an undefined roll and the view always fell back to CSS.
+- [x] Visible version badge.
+- [ ] Judged on Daniele's iPhone: Safari touch, real frame rate with blur, readability outdoors.
+- [ ] Match short-haul callsigns such as `SHT13Y` to ticket numbers; no free source found.
+- [ ] Reconcile the polling interval with the feed's observed limit of 500 requests a day.
+
+Supersedes from earlier phases: the sidebar, bottom detail panel and header search (Phases 4 and 10), colour by aircraft family (Phase 8; shape still shows the family) and the ring drawing in the flight picture (Phase 9).
 
 ## Deployment architecture — Render
 
@@ -166,7 +183,7 @@ Status: **Implemented for a single-instance Render service**.
 ## Future ideas
 
 - Favorites for callsign, registration, airline, and aircraft type.
-- Quiet/night mode, keyboard shortcuts, and a compact always-on display layout.
+- Keyboard shortcuts, and a compact always-on display layout.
 - Optional local ADS-B receiver input to improve coverage and latency.
 
 ## Risks and dependencies

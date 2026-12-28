@@ -22,6 +22,10 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+APP_VERSION = "2.0.0"
+# Render provides the deployed commit; it makes the badge prove the exact build.
+APP_COMMIT = re.sub(r"[^0-9a-f]", "", os.environ.get("RENDER_GIT_COMMIT", "").lower())[:7]
+APP_BUILD = f"{APP_VERSION} · {APP_COMMIT}" if APP_COMMIT else APP_VERSION
 API = "https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/{dist}"
 ROUTE_API = "https://hexdb.io/api/v2/routes/{callsign}"
 route_cache = {}
@@ -703,7 +707,7 @@ class RadarHandler(BaseHTTPRequestHandler):
         params = urllib.parse.parse_qs(parsed.query)
         attachment = None
         if parsed.path == "/health":
-            body = b'{"status":"ok"}'
+            body = json.dumps({"status": "ok", "version": APP_VERSION, "commit": APP_COMMIT or None}).encode("utf-8")
             content_type = "application/json; charset=utf-8"
         elif parsed.path == "/data":
             with location_lock:
@@ -769,7 +773,8 @@ class RadarHandler(BaseHTTPRequestHandler):
                 return
             content_type = "application/json; charset=utf-8"
         elif parsed.path in ("/", "/index.html"):
-            body = Path(__file__).with_name("radar.html").read_bytes()
+            html = Path(__file__).with_name("radar.html").read_text(encoding="utf-8")
+            body = html.replace("__FLIGHTHOME_BUILD__", APP_BUILD).encode("utf-8")
             content_type = "text/html; charset=utf-8"
         elif parsed.path == "/history/summary":
             days = max(1, min(365, int(params.get("days", ["7"])[0])))
