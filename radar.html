@@ -109,7 +109,7 @@
     /* Pass rows. */
     .group{padding:var(--s2) var(--s1) var(--s1);color:var(--muted);font-size:var(--t1);line-height:16px}.group:first-child{padding-top:0}
     .row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2);align-items:center;width:100%;min-height:64px;padding:var(--s1);border:0;border-radius:var(--r2);background:none;color:var(--ink);text-align:left;cursor:pointer}
-    .row:hover,.row.active{background:var(--raise)}.row .when{text-align:right}.row .when b{display:block;font-size:var(--t3);line-height:24px;font-variant-numeric:tabular-nums}
+    .row:active{background:var(--raise)}.row .when{text-align:right}.row .when b{display:block;font-size:var(--t3);line-height:24px;font-variant-numeric:tabular-nums}
     .row .when.near b{display:inline-block;padding:0 var(--s1);border-radius:var(--r1);background:var(--you);color:var(--on-you)}
     .note{padding:var(--s1);color:var(--muted)}
     /* Search. */
@@ -300,8 +300,8 @@
     body.ac .tabs button[aria-current="page"]{background:var(--ac-tint);color:var(--ac-accent);font-weight:750}
     body.ac .pill.you{background:var(--ac-tint);color:var(--ac-accent)}
     body.ac .row{border-radius:var(--ac-control-radius);transition:background-color var(--ac-fade) ease}
-    body.ac .row+.row{border-top:1px solid var(--ac-line)}
-    body.ac .row:hover,body.ac .row.active{background:var(--ac-tint)}
+    
+    @media(hover:hover){body.ac .row:hover{background:var(--ac-tint)}}
     body.ac .row .when.near b{background:var(--ac-tint);color:var(--ac-accent);border-radius:8px}
     body.ac .tile{border-radius:var(--ac-radius);background:var(--ac-well)}
     body.ac .card{border-radius:var(--ac-radius)}
@@ -319,13 +319,35 @@
     body.ac .status i{background:var(--ac-status)}body.ac .status.stale{color:var(--warn)}body.ac .status.stale i{background:var(--warn)}
     body.ac .hours i{background:var(--ac-bar)}body.ac .hours i.peak{background:var(--ac-accent)}
     body.ac .bar i{background:linear-gradient(90deg,var(--ac-accent) var(--w),var(--ac-well) var(--w))}
+    /* Contenuti lunghi: vanno a capo invece di perdere destinazione, operatore o tipo. */
+    body.ac .bar .clip,body.ac .row .clip,body.ac #sky-call{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+    body.ac .bar{align-items:end}
+    body.ac .chips .tile{padding:var(--ac-s2)}
+    body.ac .row+.row{border-top:0;position:relative}
+    body.ac .row+.row::before{content:'';position:absolute;left:var(--ac-s2);right:var(--ac-s2);top:0;height:1px;background:var(--ac-line)}
+    body.ac .sheet.expanded .group:first-child{padding-top:var(--ac-s2)}
+    body.ac #settings p a{display:inline;padding:var(--ac-s4) var(--ac-s1)}
+    body.ac .field #replay-toggle{flex:none}
+    /* Poco spazio tra riepilogo e foglio: niente comandi o etichette sovrapposti. */
+    body.ac[data-gap="small"] .mapctl{visibility:hidden}
+    body.ac[data-gap="small"] .you-marker::after{display:none}
+    @media(max-width:375px){body.ac .status{padding:0 var(--ac-s2)}#replay .sheet-head .t3{font-size:var(--t2);line-height:24px}
+      body.ac #sky-hero:not(.ask) .ident{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--ac-s2)}
+      body.ac #sky-hero:not(.ask) .ident>div{display:contents}
+      body.ac #sky-call,body.ac #sky-note{grid-column:1/-1}body.ac #sky-route{grid-row:2}body.ac #sky-follow{grid-row:2;grid-column:2}
+    }
+    @media(max-height:720px){#share-canvas{max-height:40dvh}}
     /* Desktop: contenuti collegati affiancati, Home Sky a due colonne. */
     @media(min-width:900px){
       body.ac .scrim{background:linear-gradient(90deg,var(--ac-bg) 0,var(--ac-bg) 400px,transparent 560px);opacity:.94}
       body.ac[data-view="home"] .view{width:min(920px,calc(100vw - 32px))}
       body.ac[data-view="home"] .scrim{background:linear-gradient(90deg,var(--ac-bg) 0,var(--ac-bg) 760px,transparent 100%)}
-      body.ac .page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+      body.ac .page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}
       body.ac .page>.hero,body.ac .page>#history-days{grid-column:1/-1}
+      /* Il replay ha bisogno della mappa: torna alla colonna stretta e alto quanto il contenuto. */
+      body.ac[data-replay][data-view="home"] .view{width:400px}
+      body.ac[data-replay][data-view="home"] .scrim{background:linear-gradient(90deg,var(--ac-bg) 0,var(--ac-bg) 400px,transparent 560px)}
+      body.ac #replay{flex:none}
     }
     @media(prefers-reduced-motion:reduce){body.ac *,body.ac *::before,body.ac *::after{transition:none!important;animation:none!important}}
   </style>
@@ -527,6 +549,7 @@
     function labelOf(p){const left=p.passAt==null||historyMode?null:(p.passAt-Date.now())/60000;return callOf(p)+(left==null||left<-.25?'':left<1?' · now':` · ${Math.round(left)} min`)}
     // Place the followed aircraft and nearby passes first. Lower priority traffic remains reachable in the list.
     function declutter(){
+      const gap=openArea(),small=!wide.matches&&gap.bottom-gap.top<56;if(small)document.body.dataset.gap='small';else delete document.body.dataset.gap;
       if(map._animatingZoom||perspective)return;
       const area=openArea(),boxes=[],focus=linkTarget()?.hex;
       const rank=p=>p.hex===focus?-1:p.passAt!=null&&p.cpa_distance_km<=NEAR_KM?p.passAt/1e13:1+(p.distance_km||0)/1e4;
@@ -589,7 +612,8 @@
     const calm=matchMedia('(prefers-reduced-motion:reduce)');
     function moveTo(latlng,zoom,animate=true){const target=centerFor(latlng,zoom);if(animate&&!calm.matches){moveTo.until=Date.now()+700;map.flyTo(target,zoom,{duration:.65})}else map.setView(target,zoom,{animate:false})}
     // Widest useful zoom: the feed follows the visible extent, so keep at least 75 km of approach in view.
-    function homeZoom(){const s=map.getSize(),half=Math.hypot(s.x,s.y)/2;return Math.max(6,Math.min(11,Math.floor(Math.log2(156543*Math.cos(center[0]*RAD)*half/75000))))}
+    function homeZoom(){return zoomFor(75,center[0])}
+    function zoomFor(km,lat){const s=map.getSize(),half=Math.hypot(s.x,s.y)/2;return Math.max(4,Math.min(11,Math.floor(Math.log2(156543*Math.cos(lat*RAD)*half/(km*1000)))))}
     function frameHome(animate=true){if(!located)return;map.setBearing(0);moveTo(center,homeZoom(),animate)}
     function frameFlight(animate=true){if(!active)return;const pos=activePosition(),far=!located||distance(center[0],center[1],pos.lat,pos.lon)>400;map.setBearing(0);if(far)return moveTo([pos.lat,pos.lon],7,animate);const a=openArea(),size=map.getSize(),bounds=L.latLngBounds([center,[pos.lat,pos.lon]]),room=L.point(size.x-(a.right-a.left)+160,size.y-(a.bottom-a.top)+80),zoom=Math.max(2,Math.min(12,map.getBoundsZoom(bounds,false,room)));moveTo(bounds.getCenter(),zoom,animate)}
 
@@ -705,7 +729,7 @@
         choose:()=>`${title(`${searchResults.length} aircraft match ${q}`)}<div>${searchResults.map(farRow).join('')}</div>`,
         noposition:()=>`${title(`${q} is not airborne yet`)}<p>The feed knows this aircraft but has no position in flight. It is probably on the ground, or no receiver nearby hears its position.</p>${again}${near}`,
         notfound:()=>`${title(`${q} is not on the live feed`)}<p>It may not have taken off, or be out of receiver range.${aliases}</p><p class="muted">Many short flights use a callsign that differs from the ticket number. The aircraft registration, shown in most airline apps, finds them anyway.</p>${again}${near}`,
-        error:()=>searchInfo.status===429?`${title('The flight feed is busy')}<p>${searchInfo.error==='budget'?'The backup search allowance is used until 00:00 UTC.':'The provider has paused searches.'} Try ${q} again ${searchInfo.retry?'in '+ageText(Math.max(0,searchInfo.retry-Date.now()/1000)):'later'}.</p>${again}`:searchInfo.status===400?`${title('That does not look like a flight')}<p>Use at least 3 letters or numbers, for example BA249, BAW249 or G-ZBJJ.</p>`:`${title('The flight feed did not answer')}<p>${q} was not checked. Try again in a moment.</p>${again}`
+        error:()=>searchInfo.status===429?`${title('The flight feed is busy')}<p>${searchInfo.error==='budget'?'The backup search allowance is used until 00:00 UTC.':'The provider has paused searches.'} Try ${q} again ${searchInfo.retry?'in '+ageText(Math.max(0,searchInfo.retry-Date.now()/1000)):'later'}.</p>${again}`:searchInfo.status===400?`${title('That does not look like a flight')}<p>Use at least 3 letters or numbers, for example BA249, BAW249 or <span style="white-space:nowrap">G-ZBJJ</span>.</p>`:`${title('The flight feed did not answer')}<p>${q} was not checked. Try again in a moment.</p>${again}`
       }[flightState]();renderPasses();
     }
     $('flight-state').addEventListener('click',e=>{if(e.target.closest('[data-again]'))runSearch(lastQuery)});
@@ -882,11 +906,11 @@
     function leaveHistory(){if(!historyMode)return;closeReplay();historyMode=false;clearHistoryMap();if(located)setObserver(...center);[markers,searchMarkers].forEach(set=>set.forEach(m=>m.addTo(map)));snapshotKey='';if(latestLiveData)ingest(latestLiveData)}
     /* Replay */
     function clearHistoryMap(){historyMarkers.forEach(m=>map.removeLayer(m));historyMarkers.clear();historyTrack=drop(historyTrack)}
-    function openReplay(){replaying=true;$('home-page').hidden=true;$('replay').hidden=false;document.body.style.setProperty('--scrim','16px');loadReplay(Number($('history-time').value),true)}
-    function closeReplay(){stopReplay();replaying=false;$('home-page').hidden=false;$('replay').hidden=true;clearHistoryMap();document.body.style.removeProperty('--scrim');if(located)youMarker?.setLatLng(center)}
+    function openReplay(){replaying=true;document.body.dataset.replay='';$('home-page').hidden=true;$('replay').hidden=false;document.body.style.setProperty('--scrim','16px');loadReplay(Number($('history-time').value),true)}
+    function closeReplay(){stopReplay();replaying=false;delete document.body.dataset.replay;$('home-page').hidden=false;$('replay').hidden=true;clearHistoryMap();document.body.style.removeProperty('--scrim');if(located)youMarker?.setLatLng(center)}
     function stopReplay(){clearInterval(replayTimer);replayTimer=null;setText($('replay-toggle'),'Play')}
     async function loadReplay(t,frame=false){if(!t)return;const request=++replayRequest;try{const r=await fetch(`/history/replay?at=${Math.round(t)}`,{cache:'no-store'}),snap=await r.json();if(request!==replayRequest||!snap||!replaying)return;clearHistoryMap();const scan=snap.scan;setText($('history-time-label'),formatTime(scan.captured_at));setText($('replay-note'),`${snap.aircraft.length} aircraft in this archived sample, not live. Tap one for its previous hour.`);youMarker?.setLatLng([scan.observer_lat,scan.observer_lon]);
-        if(frame)moveTo([Number(scan.view_lat??scan.observer_lat),Number(scan.view_lon??scan.observer_lon)],homeZoom());
+        if(frame){const lat=Number(scan.view_lat??scan.observer_lat);moveTo([lat,Number(scan.view_lon??scan.observer_lon)],zoomFor(Math.max(75,Number(scan.query_radius_km??scan.radius_km)||75),lat))}
         snap.aircraft.forEach(plane=>historyMarkers.set(plane.hex,makeMarker(plane,()=>showArchived(plane,scan))));declutter()}catch{setText($('replay-note'),'This moment could not be loaded.')}}
     async function showArchived(plane,scan){
       setText($('replay-note'),`${callOf(plane)}: ${plane.aircraft_model||plane.aircraft_type||'type N/A'}, ${ftText(num(plane.altitude_ft))}, ${ktText(plane.speed_kt)}. ${placeName(plane.origin)||'Origin N/A'} to ${placeName(plane.destination)||'destination N/A'} on file. ${plane.position_source}, recorded ${formatTime(scan.captured_at)}.`);
