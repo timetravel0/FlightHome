@@ -1,0 +1,95 @@
+{
+  "pass_vector": [
+    1.803239740820734,
+    2.2264000000000013,
+    9098.380129589634
+  ],
+  "plan": {
+    "BA0246": [
+      [
+        "callsign",
+        "BAW246"
+      ],
+      [
+        "callsign",
+        "SHT246"
+      ],
+      [
+        "callsign",
+        "CFE246"
+      ],
+      [
+        "hex",
+        "BA0246"
+      ]
+    ],
+    "AF1234": [
+      [
+        "callsign",
+        "AFR1234"
+      ],
+      [
+        "hex",
+        "AF1234"
+      ]
+    ],
+    "G-ABCD": [
+      [
+        "reg",
+        "G-ABCD"
+      ]
+    ],
+    "N123": [
+      [
+        "callsign",
+        "N123"
+      ],
+      [
+        "reg",
+        "N123"
+      ]
+    ],
+    "RYR003": [
+      [
+        "callsign",
+        "RYR003"
+      ],
+      [
+        "callsign",
+        "RYR3"
+      ]
+    ],
+    "AC123": [
+      [
+        "callsign",
+        "ACA123"
+      ],
+      [
+        "callsign",
+        "ROU123"
+      ]
+    ],
+    "U2123": [
+      [
+        "callsign",
+        "EZY123"
+      ],
+      [
+        "callsign",
+        "EJU123"
+      ],
+      [
+        "callsign",
+        "EZS123"
+      ]
+    ]
+  },
+  "budget": {
+    "primary": 0,
+    "backup": 350,
+    "limit": 400,
+    "remaining": 50,
+    "polls": 0,
+    "reset": 86400
+  }
+}

@@ -95,3 +95,13 @@ migration v1. radar.html bundled as Text for build substitution. dev.host
 pinned to loopback so Wrangler doesn't simulate production Access locally.
 Chromium 390×844 worker/start.jpg shows initial shell only (Leaflet CDN
 unreachable in first browser pass). Use proxy for M4. Next feed.
+
+### M2
+node --test 4/4. Python-derived aliases, budget and CPA. Arrival is in
+radar.html, so exercise its actual JS against independent slowdown maths.
+Wrangler dev alarm, public London example, six displayed adsb.fi flights.
+BA246 → BAW246 first try, usage 2 primary 0 backup. Direct workerd egress
+failed in this sandbox. A disposable copy used a loopback curl relay for
+live HTTPS to providers and HexDB (no stub data, no relay in deployment).
+Cold enrichment bounded to 44 per invocation, cache 500, five concurrent,
+so routes can appear progressively. Next SQLite archive and DO tests.
