@@ -320,8 +320,8 @@
     body.ac .hours i{background:var(--ac-bar)}body.ac .hours i.peak{background:var(--ac-accent)}
     body.ac .bar i{background:linear-gradient(90deg,var(--ac-accent) var(--w),var(--ac-well) var(--w))}
     /* Contenuti lunghi: vanno a capo invece di perdere destinazione, operatore o tipo. */
-    body.ac .bar .clip,body.ac .row .clip,body.ac #sky-call{white-space:normal;overflow:visible;overflow-wrap:anywhere}
-    body.ac .bar{align-items:end}
+    body.ac .bar .clip,body.ac .row .clip,body.ac #sky-call,body.ac #flight-model{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+    body.ac .bar{align-items:end}body.ac #flight-model{text-align:right}
     body.ac .chips .tile{padding:var(--ac-s2)}
     body.ac .row+.row{border-top:0;position:relative}
     body.ac .row+.row::before{content:'';position:absolute;left:var(--ac-s2);right:var(--ac-s2);top:0;height:1px;background:var(--ac-line)}
@@ -724,7 +724,7 @@
     function ensureActiveMarker(){if(!active)return;const{plane}=active,key=plane.hex;if(markers.has(key)){if(searchMarkers.has(key)){map.removeLayer(searchMarkers.get(key));searchMarkers.delete(key)}telemetryByKey.delete(`search:${key}`);return}if(!telemetryByKey.has(`search:${key}`))telemetryByKey.set(`search:${key}`,makeTelemetry(plane,active.updatedAt));if(!searchMarkers.has(key))searchMarkers.set(key,makeMarker(plane,()=>openFlight(plane,active?.updatedAt)))}
     function clearSearch(){searchMarkers.forEach((m,hex)=>{map.removeLayer(m);telemetryByKey.delete(`search:${hex}`)});searchMarkers.clear();searchResults=[]}
     function dropFlight(){active=null;clearSearch();clearTrack();linkLine=drop(linkLine);markers.forEach(m=>paintMarker(m,m.fh.plane))}
-    function newSearch(){dropFlight();flightState='empty';renderFlight();frameHome();$('flight-search').elements.q.focus()}
+    function newSearch(){dropFlight();flightState='empty';renderFlight();frameHome();$('flight-search').elements.q.focus();$('flight-search').elements.q.select()}
     const facts=rows=>rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v??'N/A')}</dd></div>`).join('');
     function renderFlight(){
       const found=flightState==='found'&&!!active;document.body.dataset.flight=found?'found':'none';$('flight-hero').hidden=$('flight-sheet').hidden=!found;$('flight-search').hidden=found;$('flight-state').hidden=found;all('[data-frame]').forEach(b=>b.hidden=!found);
