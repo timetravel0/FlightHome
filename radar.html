@@ -44,8 +44,6 @@
     /* Glass: the only surface material. */
     .glass{background:var(--glass);color:var(--ink);border:1px solid var(--hair);border-radius:var(--r3);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 8px 32px rgba(0,0,0,.24)}
     @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-solid)}}
-    /* Runtime guard: set when the blur would push marker updates below 10 per second. */
-    [data-glass="flat"] .glass{background:var(--glass-flat);-webkit-backdrop-filter:none;backdrop-filter:none}
     @media(prefers-reduced-transparency:reduce){.glass{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
     /* Type roles. */
     .t1{font-size:var(--t1);line-height:16px}.t2{font-size:var(--t2);line-height:24px}.t3{font-size:var(--t3);line-height:24px}.t4{font-size:var(--t4);line-height:32px}
@@ -249,7 +247,7 @@
       --ac-surface:#fff;--ac-bg:#f7f5ef;--ac-well:#f1f0eb;--ac-ink:#182c2b;--ac-muted:#626b68;
       --ac-line:#172d2b17;--ac-accent:#b93522;--ac-tint:#ffebe3;
       --ac-action:linear-gradient(170deg,#ef593f,#d83b29);--ac-on-action:#fff;
-      --ac-shade:0 3px 12px #28180d08,0 1px 3px #28180d08;--ac-halo:#ffe5cc;--ac-avatar:#ceded6;--ac-focus:#066fbb;
+      --ac-shade:0 3px 12px #28180d08,0 1px 3px #28180d08;--ac-halo:#ffe5cc;--ac-avatar:#ceded6;--ac-focus:#066fbb;--ac-bar:#234843;
       /* Rimappatura dei token FlightHome sul sistema Avorio e Corallo. */
       --ink:var(--ac-ink);--muted:var(--ac-muted);--accent:var(--ac-accent);--on-accent:var(--ac-on-action);
       --warn:#9a3c00;--glass:var(--ac-surface);--glass-solid:var(--ac-surface);--glass-flat:var(--ac-surface);
@@ -263,14 +261,14 @@
       --ac-surface:#192827;--ac-bg:#0d1717;--ac-well:#293937;--ac-ink:#fffaf0;--ac-muted:#bbc7c3;
       --ac-line:#ffffff17;--ac-accent:#ff947b;--ac-tint:#49312b;
       --ac-action:linear-gradient(170deg,#ff8269,#fa644c);--ac-on-action:#28120b;
-      --ac-shade:0 2px 8px #01080826;--ac-halo:#563328;--ac-avatar:#28524a;--ac-focus:#8ecfff;
+      --ac-shade:0 2px 8px #01080826;--ac-halo:#563328;--ac-avatar:#28524a;--ac-focus:#8ecfff;--ac-bar:#8fb8ae;
       --warn:#ffb38a;--plane:#fffaF0;--plane-edge:#0d1717;color-scheme:dark;
     }}
     body.ac[data-mode="dark"]{
       --ac-surface:#192827;--ac-bg:#0d1717;--ac-well:#293937;--ac-ink:#fffaf0;--ac-muted:#bbc7c3;
       --ac-line:#ffffff17;--ac-accent:#ff947b;--ac-tint:#49312b;
       --ac-action:linear-gradient(170deg,#ff8269,#fa644c);--ac-on-action:#28120b;
-      --ac-shade:0 2px 8px #01080826;--ac-halo:#563328;--ac-avatar:#28524a;--ac-focus:#8ecfff;
+      --ac-shade:0 2px 8px #01080826;--ac-halo:#563328;--ac-avatar:#28524a;--ac-focus:#8ecfff;--ac-bar:#8fb8ae;
       --warn:#ffb38a;--plane:#fffaf0;--plane-edge:#0d1717;color-scheme:dark;
     }
     body.ac[data-mode="light"]{color-scheme:light}
@@ -309,7 +307,7 @@
     body.ac .card{border-radius:var(--ac-radius)}
     body.ac .switch{border-radius:16px;background:var(--ac-well)}
     body.ac [aria-checked="true"] .switch{background:var(--ac-accent)}
-    body.ac .toast{background:var(--ac-toast);color:#fff;border-radius:var(--ac-control-radius)}
+    body.ac .toast{background:var(--ac-toast);color:#fff;border:1px solid #8fb8ae;border-radius:var(--ac-control-radius);box-shadow:0 8px 24px rgba(0,0,0,.4)}
     body.ac dialog{border-radius:var(--ac-radius)}
     body.ac dialog::backdrop{background:rgba(13,23,23,.55)}
     body.ac .credits{background:var(--ac-surface);color:var(--ac-muted)}
@@ -318,8 +316,8 @@
     body.ac #leaflet-view{transition:transform var(--ac-fade) ease}
     body.ac .plane span{background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-line)}
     body.ac .plane.near span,body.ac .plane.selected span{background:var(--ac-accent);color:var(--ac-on-action);border-color:transparent}
-    body.ac .status i{background:var(--ac-status)}
-    body.ac .hours i{background:#234843}body.ac .hours i.peak{background:var(--ac-accent)}
+    body.ac .status i{background:var(--ac-status)}body.ac .status.stale{color:var(--warn)}body.ac .status.stale i{background:var(--warn)}
+    body.ac .hours i{background:var(--ac-bar)}body.ac .hours i.peak{background:var(--ac-accent)}
     body.ac .bar i{background:linear-gradient(90deg,var(--ac-accent) var(--w),var(--ac-well) var(--w))}
     /* Desktop: contenuti collegati affiancati, Home Sky a due colonne. */
     @media(min-width:900px){
@@ -766,9 +764,9 @@
     addEventListener('keydown',e=>{if(e.key==='Escape'&&perspective)setPerspective(false)});
 
     /* ---------- Motion: 10 marker updates per second, paused while hidden ---------- */
-    let lastFrame=0,lastTick=0,lastLabels=0,rateStart=0,rateTicks=0,slowWindows=0,updateRate=null;
-    // Blur is kept only while the device sustains the 10 per second target; otherwise glass turns flat.
-    function measureRate(frame){if(!markers.size||historyMode||perspective||frame-lastFrame>1000){rateStart=0;return}if(!rateStart){rateStart=frame;rateTicks=0;return}rateTicks++;if(frame-rateStart<3000)return;updateRate=rateTicks/(frame-rateStart)*1000;rateStart=0;slowWindows=updateRate<10?slowWindows+1:0;if(slowWindows>=2)document.body.dataset.glass='flat'}
+    let lastFrame=0,lastTick=0,lastLabels=0,rateStart=0,rateTicks=0,updateRate=null;
+    // Measured rate, shown in Settings. The target is 10 per second.
+    function measureRate(frame){if(!markers.size||historyMode||perspective||frame-lastFrame>1000){rateStart=0;return}if(!rateStart){rateStart=frame;rateTicks=0;return}rateTicks++;if(frame-rateStart<3000)return;updateRate=rateTicks/(frame-rateStart)*1000;rateStart=0}
     function animate(frame){requestAnimationFrame(animate);if(document.hidden||frame-lastFrame<82)return;measureRate(frame);lastFrame=frame;const now=Date.now();
       if(!historyMode){telemetryByKey.forEach((t,key)=>{const marker=key.startsWith('search:')?searchMarkers.get(t.hex):markers.get(key);if(!marker)return;const p=projectedPosition(t,now);marker.setLatLng([p.lat,p.lon]);const faded=p.age>90;if(marker.fh.faded!==faded){marker.fh.faded=faded;marker.setOpacity(faded?.55:1)}});updateLink(now);
         if(perspective&&active&&now-lastFollow>500){lastFollow=now;const pos=activePosition(now);if(!vectorActive)map.panTo([pos.lat,pos.lon],{animate:false});updateVector(active.plane,pos);updateFallback(active.plane,pos);updatePerspectiveStatus(active.plane,pos)}}
@@ -803,7 +801,7 @@
       const quota=u?[`Today (UTC) · adsb.fi ${u.primary} requests`,`adsb.lol ${u.backup} / ${u.limit} · ${u.remaining} left`,
         !u.remaining?'Backup allowance used. Resets at 00:00 UTC.':!u.polls?'Backup reserved for searches until 00:00 UTC.':`${u.polls} available for updates. Last 50 for searches only.`]:[];
       setText($('quota'),quota.join('\n'));
-      setText($('render-detail'),updateRate?`Aircraft move ${updateRate.toFixed(1)} times per second here, glass blur ${document.body.dataset.glass==='flat'?'off to keep the map fluid':'on'}.`:'');
+      setText($('render-detail'),updateRate?`Aircraft move ${updateRate.toFixed(1)} times per second here.`:'');
     }
     function setObserver(lat,lon){center=[lat,lon];if(!youMarker)youMarker=L.marker(center,{icon:L.divIcon({className:'',html:'<div class="you-marker" title="Your location"></div>',iconSize:[48,48],iconAnchor:[24,24]}),keyboard:false,interactive:false,zIndexOffset:500}).addTo(map);else youMarker.setLatLng(center)}
     function ingest(data){
@@ -832,12 +830,12 @@
     // Solar elevation in degrees (low-precision almanac formula, good to a fraction of a degree).
     function sunElevation(lat,lon,ms){const d=ms/86400000-10957.5,g=(357.529+.98560028*d)*RAD,l=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l)),hour=((18.697374558+24.06570982441908*d)*15+lon)*RAD-ra;return Math.asin(Math.sin(lat*RAD)*Math.sin(dec)+Math.cos(lat*RAD)*Math.cos(dec)*Math.cos(hour))/RAD}
     let appearance=store.get('fh-appearance','system');
-    function paintAppearance(){if(appearance==='system')delete document.body.dataset.mode;else document.body.dataset.mode=appearance;all('[data-appearance]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.appearance===appearance)))}
+    function paintAppearance(){if(appearance==='system')delete document.body.dataset.mode;else document.body.dataset.mode=appearance;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--ac-bg').trim();all('[data-appearance]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.appearance===appearance)))}
     all('[data-appearance]').forEach(b=>b.onclick=()=>{appearance=b.dataset.appearance;store.set('fh-appearance',appearance);paintAppearance()});
-    paintAppearance();
+    paintAppearance();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paintAppearance);
     let light=store.get('fh-light','auto');
     function lightNow(){if(light!=='auto')return light;let height;if(located)height=sunElevation(center[0],center[1],Date.now());else{const h=new Date().getHours()+new Date().getMinutes()/60;height=h>=8&&h<17?20:h>=7&&h<19?0:-20}return height>6?'day':height>-6?'sunset':'night'}
-    function paintLight(){const now=lightNow();if(document.body.dataset.ambient!==now){document.body.dataset.ambient=now;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--ac-bg').trim()}all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Automatic follows the sun ${located?'at your location':'by this device clock'}. Now: ${now==='sunset'?'sunrise or sunset':now}.`:'Fixed until you choose Automatic.')}
+    function paintLight(){const now=lightNow();document.body.dataset.ambient=now;all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Automatic follows the sun ${located?'at your location':'by this device clock'}. Now: ${now==='sunset'?'sunrise or sunset':now}.`:'Fixed until you choose Automatic.')}
     all('[data-light]').forEach(b=>b.onclick=()=>{light=b.dataset.light;store.set('fh-light',light);paintLight()});
     paintLight();setInterval(paintLight,60000);
 
