@@ -2,7 +2,7 @@ import { authorized } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
-const version = "2.3.0";
+const version = "2.3.1";
 // Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
   .replace(
@@ -18,13 +18,22 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     if (!(await authorized(req, env)))
-      return new Response(null, { status: 403 });
+      return new Response(
+        "FlightHome: Access check failed inside the Worker. " +
+          "Check the ACCESS_TEAM_DOMAIN and ACCESS_AUD runtime secrets " +
+          "(Settings > Variables and Secrets, not build variables), " +
+          "then save and deploy.",
+        { status: 403, headers: { "Content-Type": "text/plain;charset=utf-8" } },
+      );
     if (
       req.method === "POST" &&
       req.headers.has("Origin") &&
       new URL(req.headers.get("Origin")).hostname !== u.hostname
     )
-      return new Response(null, { status: 403 });
+      return new Response("FlightHome: cross-origin request refused.", {
+        status: 403,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+      });
     const r =
       req.method === "GET" && ["/", "/index.html"].includes(u.pathname)
         ? new Response(page, {
