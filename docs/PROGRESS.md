@@ -88,3 +88,10 @@ scans, observations, flight_sessions (180s split), app_migrations only for
 legacy backfill. /history/{summary,business,replay,track,export,sessions-export}
 411–706 and Handler, external_tracks /track/full 887. Redact export centers
 including view proxy and correct Worker-only export warning. Next M1.
+
+### M1
+Wrangler 4.177 dry-run passed. Local /health 200 version 2.3.0, SQLite
+migration v1. radar.html bundled as Text for build substitution. dev.host
+pinned to loopback so Wrangler doesn't simulate production Access locally.
+Chromium 390×844 worker/start.jpg shows initial shell only (Leaflet CDN
+unreachable in first browser pass). Use proxy for M4. Next feed.

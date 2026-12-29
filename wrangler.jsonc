@@ -1,0 +1,15 @@
+{
+  "dev": { "host": "127.0.0.1" },
+  "name": "flighthome",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "flighthome.hiddenbytes.dev", "custom_domain": true },
+  ],
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "durable_objects": { "bindings": [{ "name": "SKY", "class_name": "Sky" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sky"] }],
+  "observability": { "enabled": false },
+}

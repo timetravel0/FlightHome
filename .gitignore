@@ -2,3 +2,8 @@ flighthome.sqlite3
 flighthome.sqlite3-shm
 flighthome.sqlite3-wal
 __pycache__/
+
+node_modules
+.wrangler/
+.dev.vars*
+.env*
