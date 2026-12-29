@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a1222">
+  <meta name="theme-color" content="#f7f5ef">
   <title>FlightHome</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -233,9 +233,105 @@
       .mapctl{bottom:56px}
     }
     .maplibregl-ctrl-bottom-right{bottom:calc(env(safe-area-inset-bottom) + 48px)!important}
+
+    /* ===== Avorio e Corallo (kit di Daniele, avorio.css incorporato e adattato) =====
+       Token --ac-* dal kit; data-contrast="high": azione primaria piena.
+       Il tema UI (chiaro/scuro/sistema) è indipendente dalla luce della mappa
+       (data-ambient: auto/giorno/tramonto/notte), che governa solo tile e cielo. */
+    body.ac{
+      --ac-radius:20px;--ac-font:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI",sans-serif;
+      --ac-hero:linear-gradient(120deg,#234843,#132f2d);--ac-hero-muted:#c7dcd6;
+      --ac-status:#32ad80;--ac-toast:#193a34;--ac-button-shadow:0 5px 14px #da3e261c;
+      --ac-press:60ms;--ac-fade:170ms;--ac-control-radius:15px;--ac-action-radius:18px;
+      --ac-target:44px;--ac-cta:54px;
+      --ac-s1:4px;--ac-s2:8px;--ac-s3:12px;--ac-s4:16px;--ac-s5:20px;--ac-s6:24px;
+      --ac-surface:#fff;--ac-bg:#f7f5ef;--ac-well:#f1f0eb;--ac-ink:#182c2b;--ac-muted:#626b68;
+      --ac-line:#172d2b17;--ac-accent:#b93522;--ac-tint:#ffebe3;
+      --ac-action:linear-gradient(170deg,#ef593f,#d83b29);--ac-on-action:#fff;
+      --ac-shade:0 3px 12px #28180d08,0 1px 3px #28180d08;--ac-halo:#ffe5cc;--ac-avatar:#ceded6;--ac-focus:#066fbb;
+      /* Rimappatura dei token FlightHome sul sistema Avorio e Corallo. */
+      --ink:var(--ac-ink);--muted:var(--ac-muted);--accent:var(--ac-accent);--on-accent:var(--ac-on-action);
+      --warn:#9a3c00;--glass:var(--ac-surface);--glass-solid:var(--ac-surface);--glass-flat:var(--ac-surface);
+      --raise:var(--ac-well);--hair:var(--ac-line);--you:var(--ac-accent);--on-you:var(--ac-on-action);
+      --track:var(--ac-accent);--plane:#234843;--plane-edge:#fff;
+      --t1:14px;--t2:16px;--t3:24px;--t4:28px;--touch:44px;--r1:12px;--r2:16px;--r3:20px;
+      --sans:var(--ac-font);color-scheme:light;background:var(--ac-bg);color:var(--ac-ink);
+      accent-color:var(--ac-accent);letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+    }
+    @media(prefers-color-scheme:dark){body.ac:not([data-mode="light"]){
+      --ac-surface:#192827;--ac-bg:#0d1717;--ac-well:#293937;--ac-ink:#fffaf0;--ac-muted:#bbc7c3;
+      --ac-line:#ffffff17;--ac-accent:#ff947b;--ac-tint:#49312b;
+      --ac-action:linear-gradient(170deg,#ff8269,#fa644c);--ac-on-action:#28120b;
+      --ac-shade:0 2px 8px #01080826;--ac-halo:#563328;--ac-avatar:#28524a;--ac-focus:#8ecfff;
+      --warn:#ffb38a;--plane:#fffaF0;--plane-edge:#0d1717;color-scheme:dark;
+    }}
+    body.ac[data-mode="dark"]{
+      --ac-surface:#192827;--ac-bg:#0d1717;--ac-well:#293937;--ac-ink:#fffaf0;--ac-muted:#bbc7c3;
+      --ac-line:#ffffff17;--ac-accent:#ff947b;--ac-tint:#49312b;
+      --ac-action:linear-gradient(170deg,#ff8269,#fa644c);--ac-on-action:#28120b;
+      --ac-shade:0 2px 8px #01080826;--ac-halo:#563328;--ac-avatar:#28524a;--ac-focus:#8ecfff;
+      --warn:#ffb38a;--plane:#fffaf0;--plane-edge:#0d1717;color-scheme:dark;
+    }
+    body.ac[data-mode="light"]{color-scheme:light}
+    /* Superfici: pannelli bianchi/scuri raggio 20, ombre leggere, niente vetro. */
+    body.ac .glass{background:var(--ac-surface);border:1px solid var(--ac-line);border-radius:var(--ac-radius);box-shadow:var(--ac-shade);-webkit-backdrop-filter:none;backdrop-filter:none}
+    body.ac .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) var(--scrim,320px),transparent calc(var(--scrim,320px) + 16px));opacity:.94}
+    body.ac[data-view="map"] .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,transparent 96px);opacity:.9}
+    body.ac .t1{line-height:20px}body.ac .t2{line-height:24px}body.ac .t3{line-height:28px;letter-spacing:-.05em}body.ac .t4{line-height:32px;letter-spacing:-.05em}
+    body.ac .mono{font-variant-numeric:tabular-nums}
+    /* Riepilogo dominante: gradiente verde riservato all'hero di ogni schermata. */
+    body.ac .hero{background:var(--ac-hero);color:#fff;border-radius:var(--ac-radius);box-shadow:var(--ac-shade);margin:0 var(--ac-s2);padding:var(--ac-s4);gap:var(--ac-s2);pointer-events:auto}
+    body.ac .hero .muted,body.ac .hero #sky-note,body.ac .hero #flight-basis,body.ac .hero #history-period{color:var(--ac-hero-muted)}
+    body.ac .hero .tile{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:var(--ac-radius);color:#fff}
+    body.ac .hero .tile span{color:var(--ac-hero-muted)}
+    body.ac .hero .route .base{stroke:rgba(255,255,255,.35)}body.ac .hero .route .done{stroke:#fff}body.ac .hero .arc .craft{fill:#fff}
+    body.ac .page .hero{margin:0;padding:var(--ac-s4)}
+    /* Azioni: una dominante corallo a contrasto elevato, controlli da 44px. */
+    body.ac .btn{min-height:var(--ac-target);border-radius:var(--ac-control-radius);background:var(--ac-well);border:1px solid var(--ac-line);color:var(--ac-ink);transition:transform var(--ac-press) ease,background-color var(--ac-fade) ease}
+    body.ac .btn.primary{background:var(--ac-action);color:var(--ac-on-action);border:0;box-shadow:var(--ac-button-shadow);min-height:var(--ac-cta);border-radius:var(--ac-action-radius);font-size:17px}
+    body.ac[data-contrast="high"] .btn.primary{background:var(--ac-accent)}
+    body.ac .btn:active{transform:scale(.98)}
+    body.ac .search{border-radius:var(--ac-radius);padding:var(--ac-s2)}
+    body.ac .search input{height:var(--ac-cta);background:var(--ac-well);border:1px solid var(--ac-muted);border-radius:var(--ac-control-radius);padding:0 var(--ac-s3)}
+    body.ac .seg{background:var(--ac-well);border-radius:var(--ac-control-radius);padding:var(--ac-s1);gap:var(--ac-s1)}
+    body.ac .seg button{min-height:var(--ac-target);border-radius:12px;color:var(--ac-muted);font-size:14px;transition:background-color var(--ac-fade) ease,color var(--ac-fade) ease}
+    body.ac .seg button[aria-pressed="true"]{background:var(--ac-tint);color:var(--ac-accent);font-weight:750}
+    body.ac .tabs{height:64px;padding:var(--ac-s1);gap:var(--ac-s1);border-radius:32px}
+    body.ac .tabs button{min-height:49px;border-radius:26px;color:var(--ac-muted);font-size:14px;transition:background-color var(--ac-fade) ease,color var(--ac-fade) ease}
+    body.ac .tabs button[aria-current="page"]{background:var(--ac-tint);color:var(--ac-accent);font-weight:750}
+    body.ac .pill.you{background:var(--ac-tint);color:var(--ac-accent)}
+    body.ac .row{border-radius:var(--ac-control-radius);transition:background-color var(--ac-fade) ease}
+    body.ac .row+.row{border-top:1px solid var(--ac-line)}
+    body.ac .row:hover,body.ac .row.active{background:var(--ac-tint)}
+    body.ac .row .when.near b{background:var(--ac-tint);color:var(--ac-accent);border-radius:8px}
+    body.ac .tile{border-radius:var(--ac-radius);background:var(--ac-well)}
+    body.ac .card{border-radius:var(--ac-radius)}
+    body.ac .switch{border-radius:16px;background:var(--ac-well)}
+    body.ac [aria-checked="true"] .switch{background:var(--ac-accent)}
+    body.ac .toast{background:var(--ac-toast);color:#fff;border-radius:var(--ac-control-radius)}
+    body.ac dialog{border-radius:var(--ac-radius)}
+    body.ac dialog::backdrop{background:rgba(13,23,23,.55)}
+    body.ac .credits{background:var(--ac-surface);color:var(--ac-muted)}
+    body.ac .credits a{color:var(--ac-muted)}
+    body.ac :focus-visible{outline:3px solid var(--ac-focus);outline-offset:1px}
+    body.ac #leaflet-view{transition:transform var(--ac-fade) ease}
+    body.ac .plane span{background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-line)}
+    body.ac .plane.near span,body.ac .plane.selected span{background:var(--ac-accent);color:var(--ac-on-action);border-color:transparent}
+    body.ac .status i{background:var(--ac-status)}
+    body.ac .hours i{background:#234843}body.ac .hours i.peak{background:var(--ac-accent)}
+    body.ac .bar i{background:linear-gradient(90deg,var(--ac-accent) var(--w),var(--ac-well) var(--w))}
+    /* Desktop: contenuti collegati affiancati, Home Sky a due colonne. */
+    @media(min-width:900px){
+      body.ac .scrim{background:linear-gradient(90deg,var(--ac-bg) 0,var(--ac-bg) 400px,transparent 560px);opacity:.94}
+      body.ac[data-view="home"] .view{width:min(920px,calc(100vw - 32px))}
+      body.ac[data-view="home"] .scrim{background:linear-gradient(90deg,var(--ac-bg) 0,var(--ac-bg) 760px,transparent 100%)}
+      body.ac .page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+      body.ac .page>.hero,body.ac .page>#history-days{grid-column:1/-1}
+    }
+    @media(prefers-reduced-motion:reduce){body.ac *,body.ac *::before,body.ac *::after{transition:none!important;animation:none!important}}
   </style>
 </head>
-<body data-view="sky" data-ambient="night" data-flight="none">
+<body class="ac" data-contrast="high" data-view="sky" data-ambient="night" data-flight="none">
   <div id="map"><div id="leaflet-view"><div id="leaflet-map"></div></div><div id="vector-onboard-map" hidden></div></div>
   <div class="scrim" aria-hidden="true"></div>
   <header class="topbar">
@@ -329,6 +425,7 @@
     <div class="dialog-head"><h2 id="settings-title" class="t3 strong">Settings</h2><button class="btn" data-close>Done</button></div>
     <div class="block"><h3>Live feed</h3><p id="feed-detail" class="t1 muted"></p><p id="quota" class="t1"></p><p id="render-detail" class="t1 muted"></p></div>
     <div class="block"><h3>Location</h3><p id="location-note" class="t1 muted">Your browser asks first. On a shared FlightHome this moves the observer for everyone using it.</p><button class="btn" data-locate>Use my location</button></div>
+    <div class="block"><h3>Appearance</h3><div class="seg" role="group" aria-label="Appearance"><button data-appearance="system">System</button><button data-appearance="light">Light</button><button data-appearance="dark">Dark</button></div><p class="t1 muted">Colours of panels and text. Map light below only changes the map.</p></div>
     <div class="block"><h3>Map light</h3><div class="seg" role="group" aria-label="Map light"><button data-light="auto">Auto</button><button data-light="day">Day</button><button data-light="sunset">Sunset</button><button data-light="night">Night</button></div><p id="light-note" class="t1 muted"></p></div>
     <div class="block"><h3>Pass alerts</h3>
       <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Alert me</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
@@ -646,7 +743,7 @@
     let perspective=false,vectorMap=null,vectorLoading=null,vectorActive=false,cssFallback=false,vectorPlane=null,vectorYou=null,fallbackMarker=null,vectorNote='',lastFollow=0;
     async function loadVectorMap(){if(vectorMap)return vectorMap;if(vectorLoading)return vectorLoading;vectorLoading=(async()=>{if(!window.maplibregl)await new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css';document.head.append(css);const script=document.createElement('script');script.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js';const timer=setTimeout(()=>reject(new Error('MapLibre CDN timed out.')),15000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);reject(new Error('Could not load MapLibre.'))};document.head.append(script)});
         const map3d=new maplibregl.Map({container:$('vector-onboard-map'),style:'https://tiles.openfreemap.org/styles/dark',center:[center[1],center[0]],zoom:13,pitch:62,maxPitch:85,bearing:0,antialias:true,attributionControl:{compact:false}});vectorMap=map3d;await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('OpenFreeMap style did not load within 15 seconds.')),15000);map3d.once('load',()=>{clearTimeout(timer);resolve()});map3d.on('error',event=>{if(event.error)console.warn('Onboard map resource:',event.error.message||event.error)})});return map3d})();try{return await vectorLoading}catch(error){if(vectorMap){try{vectorMap.remove()}catch{}vectorMap=null}vectorLoading=null;throw error}}
-    function addVectorDetails(m){try{if(!m.getSource('fh-terrain-dem'))m.addSource('fh-terrain-dem',{type:'raster-dem',url:'https://tiles.mapterhorn.com/tilejson.json',tileSize:512,encoding:'terrarium'});m.setTerrain({source:'fh-terrain-dem',exaggeration:1.15});const label=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])?.id;if(!m.getLayer('fh-terrain-shade'))m.addLayer({id:'fh-terrain-shade',type:'hillshade',source:'fh-terrain-dem',paint:{'hillshade-exaggeration':.22,'hillshade-shadow-color':'#07131b','hillshade-highlight-color':'#628087'}},label);if(!m.getLayer('fh-3d-buildings'))m.addLayer({id:'fh-3d-buildings',source:'openmaptiles','source-layer':'building',filter:['!=',['get','hide_3d'],true],type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':'#24434b','fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,['coalesce',['get','render_height'],['get','height'],12]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.82}},label);if(!m.getSource('fh-link')){m.addSource('fh-link',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]},properties:{}}});m.addLayer({id:'fh-link-line',type:'line',source:'fh-link',paint:{'line-color':'#ffc72c','line-width':3,'line-dasharray':[1,2]}})}return''}catch(error){console.warn('Onboard terrain or buildings unavailable:',error);return'Terrain or buildings unavailable. '}}
+    function addVectorDetails(m){try{if(!m.getSource('fh-terrain-dem'))m.addSource('fh-terrain-dem',{type:'raster-dem',url:'https://tiles.mapterhorn.com/tilejson.json',tileSize:512,encoding:'terrarium'});m.setTerrain({source:'fh-terrain-dem',exaggeration:1.15});const label=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])?.id;if(!m.getLayer('fh-terrain-shade'))m.addLayer({id:'fh-terrain-shade',type:'hillshade',source:'fh-terrain-dem',paint:{'hillshade-exaggeration':.22,'hillshade-shadow-color':'#07131b','hillshade-highlight-color':'#628087'}},label);if(!m.getLayer('fh-3d-buildings'))m.addLayer({id:'fh-3d-buildings',source:'openmaptiles','source-layer':'building',filter:['!=',['get','hide_3d'],true],type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':'#24434b','fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,['coalesce',['get','render_height'],['get','height'],12]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.82}},label);if(!m.getSource('fh-link')){m.addSource('fh-link',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]},properties:{}}});m.addLayer({id:'fh-link-line',type:'line',source:'fh-link',paint:{'line-color':'#b93522','line-width':3,'line-dasharray':[1,2]}})}return''}catch(error){console.warn('Onboard terrain or buildings unavailable:',error);return'Terrain or buildings unavailable. '}}
     const altitudeMetres=(plane,pos)=>{const ft=num(pos.altitude??plane.altitude_ft);return ft>0?ft*.3048:1200};
     function updateVector(plane,pos,jump=false){if(!vectorActive||!vectorMap)return;const altitude=altitudeMetres(plane,pos),camera=vectorMap.calculateCameraOptionsFromCameraLngLatAltRotation([pos.lon,pos.lat],altitude,num(plane.heading_deg)||0,82);
       camera.roll=0;// MapLibre 5.6.2 returns an undefined roll, and moving the camera with it throws.
@@ -733,9 +830,13 @@
     /* ---------- Ambient light: follows the sun at the observer ---------- */
     // Solar elevation in degrees (low-precision almanac formula, good to a fraction of a degree).
     function sunElevation(lat,lon,ms){const d=ms/86400000-10957.5,g=(357.529+.98560028*d)*RAD,l=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-3.6e-7*d)*RAD,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l)),hour=((18.697374558+24.06570982441908*d)*15+lon)*RAD-ra;return Math.asin(Math.sin(lat*RAD)*Math.sin(dec)+Math.cos(lat*RAD)*Math.cos(dec)*Math.cos(hour))/RAD}
+    let appearance=store.get('fh-appearance','system');
+    function paintAppearance(){if(appearance==='system')delete document.body.dataset.mode;else document.body.dataset.mode=appearance;all('[data-appearance]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.appearance===appearance)))}
+    all('[data-appearance]').forEach(b=>b.onclick=()=>{appearance=b.dataset.appearance;store.set('fh-appearance',appearance);paintAppearance()});
+    paintAppearance();
     let light=store.get('fh-light','auto');
     function lightNow(){if(light!=='auto')return light;let height;if(located)height=sunElevation(center[0],center[1],Date.now());else{const h=new Date().getHours()+new Date().getMinutes()/60;height=h>=8&&h<17?20:h>=7&&h<19?0:-20}return height>6?'day':height>-6?'sunset':'night'}
-    function paintLight(){const now=lightNow();if(document.body.dataset.ambient!==now){document.body.dataset.ambient=now;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--sky').trim()}all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Automatic follows the sun ${located?'at your location':'by this device clock'}. Now: ${now==='sunset'?'sunrise or sunset':now}.`:'Fixed until you choose Automatic.')}
+    function paintLight(){const now=lightNow();if(document.body.dataset.ambient!==now){document.body.dataset.ambient=now;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.body).getPropertyValue('--ac-bg').trim()}all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Automatic follows the sun ${located?'at your location':'by this device clock'}. Now: ${now==='sunset'?'sunrise or sunset':now}.`:'Fixed until you choose Automatic.')}
     all('[data-light]').forEach(b=>b.onclick=()=>{light=b.dataset.light;store.set('fh-light',light);paintLight()});
     paintLight();setInterval(paintLight,60000);
 
@@ -798,7 +899,7 @@
 
     /* ---------- Share pictures, drawn locally ---------- */
     let shareName='flighthome.png',shareDraw=()=>{},shareWithLocation=false;
-    const ink={bg0:'#0a1222',bg1:'#1b3a5c',text:'#eef4fb',muted:'#b3c1d1',accent:'#8fc7ff',you:'#ffc72c',onYou:'#14202b',raise:'rgba(160,195,235,.14)'};
+    const ink={bg0:'#234843',bg1:'#132f2d',text:'#ffffff',muted:'#c7dcd6',accent:'#ff947b',you:'#ff947b',onYou:'#28120b',raise:'rgba(255,255,255,.12)'};
     // The picture uses the interface type scale at 2.5x.
     const size={t1:30,t2:40,t3:50,t4:70,hero:220},SANS='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif',MONO='ui-monospace,Menlo,Consolas,monospace';
     function pen(){const canvas=$('share-canvas'),ctx=canvas.getContext('2d');canvas.width=1080;canvas.height=1352;const g=ctx.createLinearGradient(0,0,0,1352);g.addColorStop(0,ink.bg0);g.addColorStop(1,ink.bg1);ctx.fillStyle=g;ctx.fillRect(0,0,1080,1352);

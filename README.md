@@ -59,7 +59,7 @@ python3 app.py --lat 45.4642 --lon 9.1900 --raggio 150 --intervallo 10 --mappa
 
 ## The interface
 
-FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels are glass sheets over the map; on wide screens they form one column on the left. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.1.0`, followed on Render by the deployed commit; `/health` reports the same values.
+FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels follow the Avorio e Corallo visual language (ivory background, white or dark-green surfaces, a dark-green gradient reserved for the dominant summary on each screen, coral for the one primary action) over the live map; on wide screens they form one column on the left, and Home Sky spreads over two columns. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.2.0`, followed on Render by the deployed commit; `/health` reports the same values.
 
 - **Sky** answers "which aircraft passes near me, and when". The large number counts down to the closest pass predicted within 10 km. If nothing is due that close, it shows the best pass farther out and says so. The list below is ordered by pass time.
 - **Map** shows aircraft with their callsign and the minutes to their closest pass. Crowded markers and labels yield to the selected flight and approaching aircraft. Zoom in or use the list to find the others. Silhouettes show the aircraft family; yellow marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
@@ -84,7 +84,7 @@ A solid line is the observed track; a dotted line is the indicative route on fil
 
 ### Map light
 
-The palette follows the sun at the observer's location: day, sunset (also used at sunrise) or night. **Settings › Map light** pins one of them. Glass blur turns itself off if the device cannot keep aircraft moving at about 10 updates per second; Settings shows the measured rate.
+**Settings › Appearance** chooses System, Light or Dark for panels and text, remembered on the device. Separately, the map light follows the sun at the observer's location: day, sunset (also used at sunrise) or night, and **Settings › Map light** pins one of them; it changes only the map tiles and sky, never the panel theme. Settings shows the measured marker update rate.
 
 ### Onboard view
 
@@ -150,7 +150,7 @@ python3 -m unittest discover -s tests   # providers, quota, search and UI checks
 python3 tools/ui_audit.py               # type sizes and spacing outside the system
 ```
 
-The interface is `radar.html`: design tokens first, then layout, then behaviour. Spacing is a multiple of 8, text uses four sizes plus the hero number, and nothing is smaller than 12px. [v2.1 report and phone test](docs/v21/REPORT.md). Evidence for the 2.0 redesign is in [docs/redesign-reel-ui](docs/redesign-reel-ui/REPORT.md).
+The interface is `radar.html`: Avorio e Corallo tokens (`--ac-*`, high-contrast primary action) first, then layout, then behaviour. Spacing is a multiple of 4, text is 16px with 14px notes and 24-31px titles plus the hero number. [Avorio e Corallo report](docs/avorio-corallo/REPORT.md); [v2.1 report and phone test](docs/v21/REPORT.md). Evidence for the 2.0 redesign is in [docs/redesign-reel-ui](docs/redesign-reel-ui/REPORT.md).
 
 ## Data sources and acknowledgements
 
