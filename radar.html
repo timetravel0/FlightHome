@@ -349,6 +349,26 @@
       body.ac[data-replay][data-view="home"] .scrim{background:linear-gradient(90deg,var(--ac-bg) 0,var(--ac-bg) 400px,transparent 560px)}
       body.ac #replay{flex:none}
     }
+    /* Testo ingrandito e viewport basse: le barre crescono e fitChrome() ne misura l'altezza. */
+    body.ac .topbar{flex-wrap:wrap}
+    body.ac .tabs{height:auto;min-height:64px}body.ac .tabs button{white-space:normal}
+    body.ac .credits{flex-wrap:wrap;column-gap:var(--ac-s4);row-gap:0}
+    body.ac .hero-num{white-space:normal}
+    body.ac .sheet-head{height:auto}
+    body.ac .seg{display:flex;flex-wrap:wrap}body.ac .seg button{flex:1 1 0;min-width:max-content}
+    body.ac[data-fit="scroll"] .view{overflow:auto;pointer-events:auto;overscroll-behavior:contain}
+    body.ac[data-fit="scroll"] .view>*{flex:none}
+    body.ac[data-fit="scroll"] .view .sheet{position:relative;top:auto;margin-top:var(--ac-s2);max-height:none}
+    body.ac[data-fit="scroll"] .view:has(.expanded)>*{visibility:visible}
+    body.ac[data-fit="scroll"] .mapctl{display:none}
+    body.ac[data-fit="scroll"] #view-home{overflow:hidden}body.ac[data-fit="scroll"] #home-page{flex:1}
+    @media(orientation:landscape) and (max-height:520px) and (max-width:899px){
+      body.ac .view{width:min(400px,100vw - 16px);left:0}body.ac .tabs{width:min(384px,100vw - 16px);left:8px}body.ac .topbar{width:min(416px,100vw)}
+    }
+    /* Crediti e schede non stanno affiancati: i crediti prendono la riga in basso. */
+    @media(orientation:landscape) and (max-height:520px) and (max-width:719px){
+      body.ac .credits{left:0}body.ac .credits a{min-height:24px}body.ac .tabs{bottom:calc(env(safe-area-inset-bottom) + 28px);min-height:48px}body.ac .tabs button{min-height:40px}
+    }
     body.ac #flight-state:focus{outline:none}
     @media(prefers-reduced-motion:reduce){body.ac *,body.ac *::before,body.ac *::after{transition:none!important;animation:none!important}}
   </style>
@@ -630,18 +650,33 @@
     function setView(next,{frame=true}={}){
       if(next!=='home'&&historyMode)leaveHistory();const previous=view;view=next;document.body.dataset.view=next;collapseSheets();
       all('[data-tab]').forEach(b=>b.dataset.tab===next?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-      if(next==='home')enterHistory();if(next==='flight')renderFlight();if(next==='sky')tickSky();if(next==='map')renderPasses(true);syncScrim();
+      if(next==='home')enterHistory();if(next==='flight')renderFlight();if(next==='sky')tickSky();if(next==='map')renderPasses(true);fitChrome();
       markers.forEach(m=>paintMarker(m,m.fh.plane));syncTrackLayers();updateLink(Date.now());
       if(frame&&next==='sky')frameHome();if(frame&&next==='flight'&&flightState==='found')frameFlight();if(frame&&next==='map')frameHome();
       declutter();
     }
     function syncScrim(){$('leaflet-map').tabIndex=view==='home'&&!replaying?-1:0;const hero=view==='sky'?$('sky-hero'):view==='flight'&&!$('flight-hero').hidden?$('flight-hero'):null;if(hero)document.body.style.setProperty('--scrim',`${Math.round(hero.getBoundingClientRect().bottom)}px`);else if(view==='flight')document.body.style.setProperty('--scrim','100%');else document.body.style.removeProperty('--scrim')}
+    // Bars may grow with the reader's text size, so the space for content is measured, never assumed.
+    function fitChrome(){
+      const body=document.body,credits=document.querySelector('.credits'),tabs=document.querySelector('.tabs'),short=innerHeight<=520&&innerWidth<=719&&innerWidth>innerHeight;
+      if(!body.classList.contains('onboard')){
+        if(!wide.matches||short)tabs.style.bottom=`${credits.offsetHeight+4}px`;else tabs.style.bottom='';
+        body.style.setProperty('--top',`${Math.max(64,document.querySelector('.topbar').offsetHeight+8)}px`);
+        body.style.setProperty('--tabs',`${Math.ceil(innerHeight-tabs.getBoundingClientRect().top)}px`);
+        // When summary and list cannot share the height, the whole view scrolls.
+        delete body.dataset.fit;const section=$(`view-${view}`),height=all('.hero,.search,.state',section).filter(n=>n.offsetHeight&&!n.closest('.page')).reduce((h,n)=>h+(n.classList.contains('state')?120:n.offsetHeight),0);
+        if(view!=='home'&&section.clientHeight-height<(all('.sheet',section).some(n=>!n.hidden)?112:0))body.dataset.fit='scroll';
+      }
+      syncScrim();
+    }
+    fitChrome.observer=new ResizeObserver(()=>fitChrome());fitChrome.observer.observe(document.querySelector('.topbar'));
+    [document.querySelector('.tabs'),document.querySelector('.credits'),$('sky-hero'),$('flight-hero')].forEach(n=>fitChrome.observer.observe(n));
     function collapseSheets(){all('.sheet.expanded').forEach(s=>toggleSheet(s,false))}
     function toggleSheet(sheet,open=!sheet.classList.contains('expanded')){sheet.classList.toggle('expanded',open);sheet.querySelector('.sheet-head')?.setAttribute('aria-expanded',String(open));if(sheet.closest('.view').id===`view-${view}`){if(view==='flight')frameFlight(false);else frameHome(false);declutter()}}
     all('.sheet button.sheet-head').forEach(head=>head.onclick=()=>toggleSheet(head.parentElement));
     all('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab===view){collapseSheets();if(view==='flight'&&flightState!=='empty')return newSearch();if(view!=='home')view==='flight'?0:frameHome();return}setView(b.dataset.tab)});
     all('[data-zoom]').forEach(b=>b.onclick=()=>map.setZoom(map.getZoom()+Number(b.dataset.zoom)));all('[data-recenter]').forEach(b=>b.onclick=()=>frameHome());all('[data-frame]').forEach(b=>b.onclick=()=>frameFlight());
-    addEventListener('resize',()=>{syncScrim();clearTimeout(setView.timer);setView.timer=setTimeout(()=>{map.invalidateSize();if(view==='sky')frameHome(false);else if(view==='flight')frameFlight(false)},250)});
+    addEventListener('resize',()=>{fitChrome();clearTimeout(setView.timer);setView.timer=setTimeout(()=>{map.invalidateSize();if(view==='sky')frameHome(false);else if(view==='flight')frameFlight(false)},250)});
     let toastTimer=null;function toast(text,ms=8000){$('toast').firstElementChild.textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}$('toast').lastElementChild.onclick=()=>$('toast').hidden=true;
     $('settings-toggle').onclick=$('feed-status').onclick=()=>{$('settings').showModal();updateFreshness();$('settings').scrollTop=0};
     all('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
