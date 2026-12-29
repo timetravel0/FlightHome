@@ -848,7 +848,7 @@
       const source=data.provider||'Feed',fresh=snapshotAt?ageText(age)+' ago':'waiting';
       const retry=ageText(Math.max(0,(retryAt||0)-now));
       const warning=feedError==='reserve'?'Search only':feedError==='budget'?'Backup used':feedError?'Retry '+retry:data.fallback?'Backup':data.slow?'Slow':stale?'Stale':'';
-      const text=historyMode?'Archive, not live':offline?'Offline\n'+fresh:!latestLiveData?'Waiting for data':!located?'No location set':source+(warning?' · '+warning:'')+'\n'+(stale&&snapshotAt&&warning!=='Stale'?'Stale · ':'')+fresh;
+      const text=historyMode?'Archive, not live':offline?'Offline\n'+fresh:!latestLiveData?'Waiting for data':!located?'No location set':!snapshotAt&&!feedError?'Waiting for data':source+(warning?' · '+warning:'')+'\n'+(stale&&snapshotAt&&warning!=='Stale'?'Stale · ':'')+fresh;
       const following=view==='flight'&&flightState==='found'&&active?.plane.provider;
       const flightAge=following?activePosition().age:0;
       const flightStale=flightAge>90;
