@@ -440,7 +440,7 @@
 
     <section id="view-home" class="view" aria-label="Home Sky">
       <div class="page" id="home-page">
-        <div class="hero"><p id="home-kicker" class="t2 strong">Over your sky</p><p id="home-number" class="hero-num">–</p><p id="home-caption" class="t2"></p><p id="history-period" class="t1 muted">Loading local history…</p></div>
+        <div class="hero"><p id="home-kicker" class="t2 strong">Over your sky</p><p id="home-number" class="hero-num">–</p><p id="home-caption" class="t2"></p><p id="history-period" class="t1 muted">Loading local history…</p><button id="history-retry" class="btn" hidden>Try again</button></div>
         <div class="seg" id="history-days" role="group" aria-label="Period"><button data-days="1" aria-pressed="false">24 hours</button><button data-days="7" aria-pressed="true">7 days</button><button data-days="30" aria-pressed="false">30 days</button></div>
         <div class="card glass"><h2 class="t3 strong">When it is busy</h2><div id="history-hours" class="hours" role="img"></div><div class="hours-axis"><span>00</span><span>06</span><span>12</span><span>18</span></div><p id="hours-note" class="t1 muted"></p><div id="history-peaks"></div></div>
         <div class="card glass"><h2 class="t3 strong">How good is the sample</h2><div class="grid"><div class="tile"><span>Sample quality</span><b id="bi-quality">–</b></div><div class="tile"><span>Time covered</span><b id="bi-continuity">–</b></div><div class="tile"><span>Median interval</span><b id="bi-cadence">–</b></div><div class="tile"><span>Gaps over 3 min</span><b id="bi-gaps">–</b></div></div><details><summary>How this is measured</summary><p id="bi-reliability-note" class="note t1"></p><p id="bi-coverage" class="note t1"></p></details></div>
@@ -688,7 +688,8 @@
     const telemetryOf=hex=>telemetryByKey.get(hex)||telemetryByKey.get(`search:${hex}`);
     function tickSky(){
       const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;$('sky-number').hidden=!located&&!!latestLiveData;$('sky-hero').classList.toggle('ask',!located);
-      if(!located){if(latestLiveData){setText($('sky-kicker'),'Where is your sky?');setText($('sky-call'),'');setText($('sky-route'),'Set a location to see which aircraft pass near you, and when.');setText($('sky-note'),'On a shared FlightHome the location changes for everyone using it.')}return}
+      all('[data-recenter]').forEach(b=>b.hidden=!located);
+      if(!located){if(!latestLiveData){setText($('sky-call'),offline?'FlightHome is not answering':'Waiting for the first sample');setText($('sky-note'),offline?'Trying again every second.':'')}else{setText($('sky-kicker'),'Where is your sky?');setText($('sky-call'),'');setText($('sky-route'),'Set a location to see which aircraft pass near you, and when.');setText($('sky-note'),'On a shared FlightHome the location changes for everyone using it.')}return}
       if(!p){const waiting=!skySnapshotAt;setText($('sky-kicker'),waiting?'Reading your sky':'Closest pass');setText($('sky-number'),'—');setText($('sky-call'),waiting?'Waiting for the first sample':'Nothing on its way');setText($('sky-route'),'');setText($('sky-note'),waiting?`The feed answers every ${pollInterval} s.`:`No aircraft with a known route is predicted to pass in the next ${HORIZON_MIN} minutes. Coverage depends on local receivers.`);return}
       const near=p.cpa_distance_km<=NEAR_KM,left=p.passAt-now;setText($('sky-kicker'),near?'Closest pass in':`Nothing within ${NEAR_KM} km. Best pass in`);const hero=left<=0?'Now':clock(left,true);if($('sky-number').innerHTML!==hero)$('sky-number').innerHTML=hero;
       const call=`<span class="mono strong">${esc(callOf(p))}</span> ${esc(p.company||'')}`;if($('sky-call').dataset.html!==call){$('sky-call').dataset.html=call;$('sky-call').innerHTML=call}
@@ -700,9 +701,9 @@
     const farRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="t1 muted">${located?`${kmText(p.distance_km)} away`:''}</span></button>`;
     let passSignature='';
     function renderPasses(force=false){
-      const list=orderedPasses(),near=list.filter(p=>p.cpa_distance_km<=NEAR_KM),far=list.filter(p=>p.cpa_distance_km>NEAR_KM),signature=[snapshotKey,located,list.map(p=>p.hex).join()].join('|');
+      const list=orderedPasses(),near=list.filter(p=>p.cpa_distance_km<=NEAR_KM),far=list.filter(p=>p.cpa_distance_km>NEAR_KM),signature=[snapshotKey,located,!!latestLiveData,!!skySnapshotAt,list.map(p=>p.hex).join()].join('|');
       if(force||signature!==passSignature){passSignature=signature;const held=document.activeElement?.closest('.row[data-hex]'),heldRoot=held?.closest('#sky-passes,#map-passes')?.id;
-        const groups=(near.length?`<p class="group">Within ${NEAR_KM} km of you</p>${near.map(passRow).join('')}`:'')+(far.length?`<p class="group">Farther out</p>${far.map(passRow).join('')}`:''),empty=`<p class="note">${located?'No predicted passes right now.':'Set a location to see passes.'}</p>`;
+        const groups=(near.length?`<p class="group">Within ${NEAR_KM} km of you</p>${near.map(passRow).join('')}`:'')+(far.length?`<p class="group">Farther out</p>${far.map(passRow).join('')}`:''),empty=`<p class="note">${located?skySnapshotAt?'No predicted passes right now.':'Waiting for the first sample.':latestLiveData?'Set a location to see passes.':'Waiting for FlightHome to answer.'}</p>`;
         $('sky-passes').innerHTML=groups||empty;const others=flights.filter(p=>p.passAt==null).sort((a,b)=>a.distance_km-b.distance_km);
         $('map-passes').innerHTML=(groups||empty)+(others.length?`<p class="group">On the map, no pass predicted</p>${others.map(farRow).join('')}`:'');
         setText($('sky-passes').parentElement.querySelector('[data-count]'),located?`${near.length} near, ${far.length} farther`:'');setText($('map-passes').parentElement.querySelector('[data-count]'),located?`${list.length} incoming, ${flights.length} in area`:'');
@@ -923,9 +924,9 @@
     const count=n=>Number(n||0).toLocaleString('en-GB');
     const placeName=label=>String(label||'').replace(/^\w{3,4} \([^)]*\)\s*/,'')||label;
     const routeLabel=label=>String(label).split(' → ').map(s=>{const code=/^\w{3,4}/.exec(s)?.[0];return code?`${code} ${placeName(s)}`:s}).join(' → ');
-    function renderHours(rows){const max=Math.max(1,...rows.map(r=>r.value)),peak=rows.reduce((a,b)=>b.value>a.value?b:a,{value:0});$('history-hours').innerHTML=rows.map(r=>`<i class="${r===peak&&r.value?'peak':''}" title="${esc(r.label)}: ${r.value} observations" style="height:${r.value?Math.max(4,r.value/max*100):0}%"></i>`).join('');const text=peak.value?`Busiest hour ${peak.label}, ${count(peak.value)} observations. Local server time.`:'No observations in this period yet.';setText($('hours-note'),text);$('history-hours').setAttribute('aria-label',`Observations per hour of day. ${text}`)}
+    function renderHours(rows){$('history-hours').hidden=document.querySelector('.hours-axis').hidden=!rows.some(r=>r.value);const max=Math.max(1,...rows.map(r=>r.value)),peak=rows.reduce((a,b)=>b.value>a.value?b:a,{value:0});$('history-hours').innerHTML=rows.map(r=>`<i class="${r===peak&&r.value?'peak':''}" title="${esc(r.label)}: ${r.value} observations" style="height:${r.value?Math.max(4,r.value/max*100):0}%"></i>`).join('');const text=peak.value?`Busiest hour ${peak.label}, ${count(peak.value)} observations. Local server time.`:'No observations in this period yet.';setText($('hours-note'),text);$('history-hours').setAttribute('aria-label',`Observations per hour of day. ${text}`)}
     async function loadHistory(){
-      const request=++historyRequest;setText($('history-period'),'Reading the local archive…');
+      const request=++historyRequest;setText($('history-period'),'Reading the local archive…');$('history-retry').hidden=true;
       try{const [a,b]=await Promise.all([fetch(`/history/summary?days=${days}`,{cache:'no-store'}),fetch(`/history/business?days=${days}`,{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error('archive');const s=await a.json(),x=await b.json();if(request!==historyRequest)return;
         setText($('home-kicker'),`Over your sky, last ${days===1?'24 hours':`${days} days`}`);setText($('home-number'),count(s.aircraft_count));setText($('home-caption'),`different aircraft on ${count(x.flight_sessions)} observed flights`);
         setText($('history-period'),s.first_scan?`${formatTime(s.first_scan)} to ${formatTime(s.last_scan)}. Local samples only, not all traffic.`:'Nothing recorded yet. FlightHome saves samples while it runs.');
@@ -936,9 +937,10 @@
         bars('bi-routes',(x.routes||[]).slice(0,5).map(r=>({...r,label:routeLabel(r.label)})),'flights');bars('bi-companies',x.companies||[],'flights');bars('bi-models',x.models||[],'flights');bars('history-altitudes',s.altitude_bands,'observations');bars('history-types',s.types,'observations');bars('history-callsigns',s.callsigns,'observations');bars('history-directions',s.directions,'observations');
         setText($('scan-count'),count(s.scan_count));setText($('observation-count'),count(s.observation_count));setText($('bi-sessions'),count(x.flight_sessions));setText($('bi-observed'),x.mean_observed_distance_km==null?'–':kmText(x.mean_observed_distance_km));setText($('bi-planned'),x.mean_planned_route_km==null?'–':kmText(x.mean_planned_route_km));
         const slider=$('history-time');slider.min=s.first_scan||0;slider.max=s.last_scan||0;slider.value=s.last_scan||0;$('replay-open').disabled=!s.last_scan;
-      }catch{if(request===historyRequest)setText($('history-period'),'The local archive could not be read. Try again in a moment.')}
+      }catch{if(request===historyRequest){setText($('history-period'),'The local archive could not be read.');$('history-retry').hidden=false}}
     }
     all('[data-days]').forEach(b=>b.onclick=()=>{days=Number(b.dataset.days);all('[data-days]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));loadHistory()});
+    $('history-retry').onclick=loadHistory;
     all('[data-export]').forEach(b=>b.onclick=()=>{const[path,format]=b.dataset.export.split('|');location.href=`${path}?days=${days}&format=${format}`});
     function enterHistory(){if(historyMode)return;historyMode=true;linkLine=drop(linkLine);[markers,searchMarkers].forEach(set=>set.forEach(m=>map.removeLayer(m)));updateFreshness();loadHistory()}
     function leaveHistory(){if(!historyMode)return;closeReplay();historyMode=false;clearHistoryMap();if(located)setObserver(...center);[markers,searchMarkers].forEach(set=>set.forEach(m=>m.addTo(map)));snapshotKey='';if(latestLiveData)ingest(latestLiveData)}
@@ -989,7 +991,7 @@
       p.text(withLocation&&located?`Observer location: ${center[0].toFixed(5)}, ${center[1].toFixed(5)}`:'Observer location not included',80,1312,{s:'t1',color:withLocation&&located?ink.you:ink.muted});
     }
     const shareBlob=()=>new Promise(resolve=>$('share-canvas').toBlob(resolve,'image/png'));
-    function openShare(title,name,draw,offerLocation){setText($('share-title'),title);shareName=name;shareDraw=draw;shareWithLocation=false;$('share-location').hidden=!offerLocation;$('share-location').setAttribute('aria-checked','false');draw(false);let can=false;try{can=!!navigator.canShare?.({files:[new File([''],'x.png',{type:'image/png'})]})}catch{}$('share-send').hidden=!can;$('share').showModal()}
+    function openShare(title,name,draw,offerLocation){setText($('share-title'),title);shareName=name;shareDraw=draw;shareWithLocation=false;$('share-location').hidden=!offerLocation;$('share-location').setAttribute('aria-checked','false');draw(false);let can=false;try{can=!!navigator.canShare?.({files:[new File([''],'x.png',{type:'image/png'})]})}catch{}$('share-send').hidden=!can;$('share-save').classList.toggle('primary',!can);$('share').showModal()}
     $('share-location').onclick=()=>{shareWithLocation=!shareWithLocation;$('share-location').setAttribute('aria-checked',String(shareWithLocation));shareDraw(shareWithLocation)};
     $('share-save').onclick=async()=>{const blob=await shareBlob();if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=shareName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
     $('share-send').onclick=async()=>{const blob=await shareBlob();if(blob)try{await navigator.share({files:[new File([blob],shareName,{type:'image/png'})]})}catch{}};
