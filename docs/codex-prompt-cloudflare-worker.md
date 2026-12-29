@@ -74,7 +74,7 @@ Behaviour, as shipped in v2.1.0:
   observer coordinates by default.
 - UI: the v2.1.0 screens, states, design system, attribution and source/
   quota line, unchanged in look and wording except the version badge,
-  which becomes **v2.2.0** in badge, Settings and `/health`.
+  which becomes **v2.3.0** in badge, Settings and `/health`.
 - Privacy: no observer coordinates in the repo, fixtures, logs or exports.
   Coordinates arrive only as Worker secrets set by Daniele
   (`FLIGHTHOME_LAT`, `FLIGHTHOME_LON`, optional `OPENSKY_CLIENT_ID` /
@@ -144,7 +144,7 @@ README documents both routes and says which is which.
   application for `flighthome.hiddenbytes.dev` with a policy for his email
   only **before** the domain serves anything public, set the secrets, then
   verify signed-out requests get the Access redirect and the badge reads
-  v2.2.0. Include the request/CPU maths against free-plan limits, what
+  v2.3.0. Include the request/CPU maths against free-plan limits, what
   happens at each limit, and the rollback (Render blueprint untouched).
   Update README and `docs/PROGRESS.md`; report residuals and a three-minute
   iPhone test script.
