@@ -352,7 +352,8 @@
       body.ac #replay{flex:none}
     }
     /* Testo ingrandito e viewport basse: le barre crescono e fitChrome() ne misura l'altezza. */
-    body.ac .topbar{flex-wrap:wrap}@media(min-width:360px) and (max-width:899px){body.ac .status{max-width:calc(100% - 200px)}}
+    body.ac .topbar{flex-wrap:wrap}@media(min-width:360px) and (max-width:899px){body.ac .status{max-width:calc(100% - 208px)}}
+    @media(min-width:900px){body.ac .status{max-width:calc(100% - 228px)}body.ac[data-view="map"] .brand,body.ac[data-view="map"] .topbar .btn{padding:0 var(--ac-s3)}}
     body.ac .tabs{height:auto;min-height:64px}body.ac .tabs button{white-space:normal}
     body.ac .credits{flex-wrap:wrap;column-gap:var(--ac-s4);row-gap:0}
     body.ac .hero-num{white-space:normal}
