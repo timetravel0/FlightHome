@@ -60,3 +60,31 @@ reports zero exceptions. Version unchanged at 2.2.0.
 
 Next: Daniele's iPhone test, then renumber the Cloudflare prompt. Evidence and
 residuals: [report](avorio-corallo/REPORT.md).
+
+## Worker v2.3.0 M0 • 29 December 2026
+
+Base main f9b152d includes v2.2 Appearance. Keep Python + Render intact.
+Checked https://developers.cloudflare.com/workers/platform/limits/ and
+https://developers.cloudflare.com/durable-objects/{platform/limits,platform/pricing,api/alarms}/
+Free Worker 100k/day, 10ms CPU, 50 subrequests, six simultaneous connections.
+DO 100k/day including alarms, 13000 GB-s/day, 30s default CPU per request/alarm,
+one outstanding alarm per object, at least once. SQLite 5M reads and 100k writes/day,
+1 GB/object, 5 GB/account. One continuous viewer ≤86400 data calls plus 2880 alarms
+(288 idle), 10800 GB-s even if resident. Two continuous tabs exceed Free.
+v21 reported 63 airborne, 45 displayed, no CPU measurement. At 60s history
+90720 observations/day before session writes and indexes. Batch compressed
+scans with observations, derive sessions from ordered points, coalesce heartbeat
+writes, keep /data as precomputed text. Public London probe 13/32 and 148/205
+airborne with positions at 54 and 250 NM. Repeating normalized gzip-sized
+samples 43200 times projects ~53/419 MB before metadata, not a peak guarantee.
+Measure CPU locally later. Bound cold HexDB work per invocation.
+
+Inventory app.py Handler 708–877: / and /index.html shared radar (arrival,
+slowdown, route checks, credits, themes), /health build, /data watch,
+GET /view and POST /location shared center, /search four attempts. Feed
+963–1074 + usage.feed_usage UTC reserve, cadence, breaker. prepare_flights
+1241 and map_feed_loop 1377 CPA, filtering and wide cap. save_history 291
+scans, observations, flight_sessions (180s split), app_migrations only for
+legacy backfill. /history/{summary,business,replay,track,export,sessions-export}
+411–706 and Handler, external_tracks /track/full 887. Redact export centers
+including view proxy and correct Worker-only export warning. Next M1.
