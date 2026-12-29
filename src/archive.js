@@ -89,12 +89,11 @@ export class Archive {
     );
   }
   prune(t) {
-    this.sql("DELETE FROM flight_sessions WHERE t<?",t-180)
+    this.sql("DELETE FROM flight_sessions WHERE t<?", t - 180);
     this.sql("DELETE FROM scans WHERE t<?", t - 30 * day);
     this.sql("DELETE FROM external_tracks WHERE t<?", t - 300);
   }
   save(rows, o, v, cache, t) {
-    this.prune(t);
     let prev = this.sql(
       "SELECT t,active FROM flight_sessions WHERE id=1",
     ).toArray()[0];

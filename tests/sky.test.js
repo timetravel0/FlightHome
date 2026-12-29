@@ -1,3 +1,4 @@
+import { buildSync } from "esbuild";
 import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,22 +7,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 test("alarm charges fallback once across restart", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sky-"));
+  const contents = buildSync({
+    entryPoints: ["src/index.js"],
+    format: "esm",
+    bundle: true,
+    write: false,
+    loader: { ".html": "text" },
+    external: ["node:*"],
+  }).outputFiles[0].text;
   const open = () =>
     new Miniflare({
       ...convertV4MiniflareOptions({
         name: "flight",
-        modules: [
-          ...[
-            "index",
-            "archive",
-            "reports",
-            "tracks",
-            "feed",
-            "flights",
-            "codes",
-          ].map((name) => ({ type: "ESModule", path: "src/" + name + ".js" })),
-          { type: "Text", path: "radar.html" },
-        ],
+        modules: [{ type: "ESModule", path: "index.js", contents }],
         compatibilityDate: "2026-12-17",
         compatibilityFlags: ["nodejs_compat"],
         durableObjects: { SKY: { className: "Sky", useSQLite: true } },
@@ -42,6 +40,10 @@ test("alarm charges fallback once across restart", async () => {
         .status,
       403,
     );
+    const page = await (await mf.dispatchFetch("http://localhost/")).text();
+    assert.ok(page.includes("X-Map-View"));
+    assert.ok(!page.includes("/view?lat="));
+    assert.ok(page.includes("v2.3.0"));
     await read();
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 100));
@@ -53,6 +55,19 @@ test("alarm charges fallback once across restart", async () => {
     const data = await read();
     assert.equal(data.usage.backup, 1);
     assert.equal(data.provider, "adsb.lol");
+    const view = await mf.dispatchFetch("http://localhost/view", {
+      headers: { "X-Map-View": "radius=700" },
+    });
+    assert.equal((await view.json()).radius, 463);
+    assert.equal(
+      (
+        await mf.dispatchFetch("http://localhost/location", {
+          method: "POST",
+          body: "{}",
+        })
+      ).status,
+      400,
+    );
   } finally {
     await mf.dispose();
     rmSync(dir, { recursive: true, force: true });

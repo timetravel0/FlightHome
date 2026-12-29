@@ -119,3 +119,21 @@ duplicate session and metrics blobs. Same raw 54/250 NM samples now project
 overhead. This is a stress projection, not a bound. History uses UTC.
 Very dense continuous use and full-month computation still need monitoring.
 Next Chromium walk.
+
+### M4
+Chromium, 390×844 and 320×690. Inspected [live 390](worker/live-390.jpg)
+and [live 320](worker/live-320.jpg) against [v2.1](v21/after-390.jpg).
+Retained v2.2 ivory/coral, Settings Light/Dark, Sky, Map, Home Sky, replay,
+Flight BA246, expandable lists, share previews, onboard loading and 3D.
+Last three tiles include deliberately blocked MapLibre for tilted fallback,
+successful Exit and weekly share. Full 3D rendered but Playwright Exit clicks
+timed out at 40s on software GL on both sizes. Verify on device.
+[States 390](worker/states-390.jpg) and [320](worker/states-320.jpg) use
+controlled responses over live samples for choice, no position, busy, failed,
+missing, backup, reserve, stale, empty, unconfigured and offline. Synthetic
+stale timestamp intentionally extreme. Static audit 0, Python 24/24.
+Worker-only UI now moves map parameters into a header to avoid URL logs,
+retaining GET compatibility. Added fail-closed JOSE verification of Access
+issuer, audience, expiry and email presence in addition to the edge policy.
+Runtime needs team issuer URL and app AUD identifiers. Node 6/6, including
+local badge and protected-host denial. Next dashboard handover.

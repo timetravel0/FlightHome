@@ -1,8 +1,14 @@
+import { authorized } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
 const version = "2.3.0";
+// Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
+  .replace(
+    /fetch\(`\/view\?[^`]+`,\{cache:'no-store'\}\)/,
+    "fetch('/view',{cache:'no-store',headers:{'X-Map-View':new URLSearchParams({lat:c.lat.toFixed(5),lon:c.lng.toFixed(5),radius:km.toFixed(1)}).toString()}})",
+  )
   .replaceAll("__FLIGHTHOME_BUILD__", version)
   .replace(
     "include the observer coordinates",
@@ -11,12 +17,7 @@ const page = html
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (
-      u.hostname !== "localhost" &&
-      u.hostname !== "127.0.0.1" &&
-      (u.hostname !== "flighthome.hiddenbytes.dev" ||
-        !req.headers.get("Cf-Access-Jwt-Assertion"))
-    )
+    if (!(await authorized(req, env)))
       return new Response(null, { status: 403 });
     if (
       req.method === "POST" &&
@@ -61,6 +62,15 @@ export class Sky {
     this.o = this.kv.get("gps") ?? (valid(o) ? o : null);
     this.v = this.kv.get("view") ?? { ...this.o, radius: 100 };
     this.snapshot = this.kv.get("snapshot") ?? this.empty();
+    if (
+      this.snapshot.location_configured !== !!this.o ||
+      (this.o &&
+        (this.snapshot.lat !== this.o.lat || this.snapshot.lon !== this.o.lon))
+    ) {
+      this.v = { ...this.o, radius: 100 };
+      this.kv.put("view", this.v);
+      this.publish(this.empty());
+    }
     this.text = JSON.stringify(this.snapshot);
     this.stats = this.kv.get("usage") ?? {};
     this.feed = new Feed(this.stats, () => {
@@ -150,7 +160,11 @@ export class Sky {
         error: null,
         retry_at: null,
       });
-      this.archive.save(rows, o, v, this.cache, now());
+      try {
+        this.archive.save(rows, o, v, this.cache, now());
+      } catch {
+        console.error("FlightHome archive write failed");
+      }
     } catch (e) {
       this.publish({
         ...this.snapshot,
@@ -179,9 +193,12 @@ export class Sky {
       return json(this.o);
     }
     if (path === "/view") {
-      let lat = +(q.get("lat") ?? this.v.lat),
-        lon = +(q.get("lon") ?? this.v.lon),
-        radius = +(q.get("radius") ?? this.v.radius);
+      const view = req.headers.has("X-Map-View")
+        ? new URLSearchParams(req.headers.get("X-Map-View"))
+        : q;
+      let lat = +(view.get("lat") ?? this.v.lat),
+        lon = +(view.get("lon") ?? this.v.lon),
+        radius = +(view.get("radius") ?? this.v.radius);
       if (!valid({ lat, lon }) || !Number.isFinite(radius) || radius <= 0)
         return bad();
       radius = Math.min(463, Math.max(5, radius));
