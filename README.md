@@ -62,7 +62,7 @@ python3 app.py --lat 45.4642 --lon 9.1900 --raggio 150 --intervallo 10 --mappa
 FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels follow the Avorio e Corallo visual language (ivory background, white or dark-green surfaces, a dark-green gradient reserved for the dominant summary on each screen, coral for the one primary action) over the live map; on wide screens they form one column on the left, and Home Sky spreads over two columns. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.2.0`, followed on Render by the deployed commit; `/health` reports the same values.
 
 - **Sky** answers "which aircraft passes near me, and when". The large number counts down to the closest pass predicted within 10 km. If nothing is due that close, it shows the best pass farther out and says so. The list below is ordered by pass time.
-- **Map** shows aircraft with their callsign and the minutes to their closest pass. Crowded markers and labels yield to the selected flight and approaching aircraft. Zoom in or use the list to find the others. Silhouettes show the aircraft family; yellow marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
+- **Map** shows aircraft with their callsign and the minutes to their closest pass. Crowded markers and labels yield to the selected flight and approaching aircraft. Zoom in or use the list to find the others. Silhouettes show the aircraft family; coral marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
 - **Flight** follows one aircraft, from a tap on the map, a row in a list or a search.
 - **Home Sky** summarises the local archive and replays it on the map.
 
@@ -84,7 +84,7 @@ A solid line is the observed track; a dotted line is the indicative route on fil
 
 ### Map light
 
-**Settings › Appearance** chooses System, Light or Dark for panels and text, remembered on the device. Separately, the map light follows the sun at the observer's location: day, sunset (also used at sunrise) or night, and **Settings › Map light** pins one of them; it changes only the map tiles and sky, never the panel theme. Settings shows the measured marker update rate.
+**Settings › Appearance** chooses System, Light or Dark for panels and text, remembered on the device. Separately, the map light follows the sun at the observer's location: day, sunset (also used at sunrise) or night, and **Settings › Map light** pins one of them; it changes only the map (tiles, sky, aircraft and lines), never the panel theme. Settings shows the measured marker update rate.
 
 ### Onboard view
 

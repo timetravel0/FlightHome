@@ -47,3 +47,16 @@ screen's dominant summary, coral primary action, Appearance
 note the Cloudflare prompt also targeted v2.2.0 and must be renumbered.
 Evidence and residuals: `docs/avorio-corallo/REPORT.md`. Ready for
 Daniele's iPhone test; no merge, PR or deployment.
+
+## Avorio e Corallo, verification on main • 29 December 2026
+
+Ran the app with live London traffic and checked Sky, Map, Flight, Home Sky
+and Settings at 320, 390, 768 and 1280px in both themes: 256 captures, no
+automatic findings left. Also keyboard, enlarged text, WebKit, and empty,
+loading, success and error states. Fixed by class: map marks, status colours,
+clipping and overlap, keyboard focus, enlarged text, repeated search, state
+wording. 24 tests pass (5 new on the live colour tokens), `tools/ui_audit.py`
+reports zero exceptions. Version unchanged at 2.2.0.
+
+Next: Daniele's iPhone test, then renumber the Cloudflare prompt. Evidence and
+residuals: [report](avorio-corallo/REPORT.md).
