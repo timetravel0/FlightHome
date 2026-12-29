@@ -1,10 +1,13 @@
-# FlightHome v2.2 — Cloudflare Worker + Durable Object port
+# FlightHome v2.3 — Cloudflare Worker + Durable Object port
 
 ## Autonomy prompt for GPT Astra 6.3 (Codex), written 29 Dec 2026
 
 Work in `timetravel0/FlightHome`. Create branch `cloudflare/worker-do` from
-current `main` (v2.1.0, `fa819a4` when this prompt was written; verify the
-live head first and continue from whatever it is, never regressing it).
+current `main` (v2.1.0, `fa819a4` when this prompt was written; the Avorio e
+Corallo theme took v2.2.0 on branch `design/avorio-corallo` — if that branch
+has been merged when you start, parity includes the theme and its Appearance
+choice; verify the live head first and continue from whatever it is, never
+regressing it).
 Read `docs/PROGRESS.md`, `docs/v21/REPORT.md` and the README before starting.
 
 ### Why
@@ -119,7 +122,7 @@ README documents both routes and says which is which.
   silently dropped; anything you propose dropping goes through the cut
   order, declared.
 - **M1 — Skeleton.** `wrangler.jsonc` (closed by default as above), Worker
-  serving the UI and `/health` with v2.2.0, DO class with migration,
+  serving the UI and `/health` with v2.3.0, DO class with migration,
   dry-run deploy green, local dev screenshot at iPhone viewport.
 - **M2 — Feed.** Providers, budget guard, spacing/backoff/circuit breaker,
   alarm polling with adaptive intervals, `/data`, `/view`, `POST /location`,
@@ -154,4 +157,4 @@ nothing is public before Access; exact dashboard steps written for Daniele;
 free-plan maths measured, not assumed; Python route intact as fallback;
 residuals declared, including anything cut. Final word: **ready for
 Daniele's iPhone test** once he has connected, protected and deployed it —
-with the exact version, v2.2.0.
+with the exact version, v2.3.0.
