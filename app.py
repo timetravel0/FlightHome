@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from usage import Cadence, Usage
 from providers import FI, LOL, normalize
 
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.2.0"
 # Render provides the deployed commit; it makes the badge prove the exact build.
 APP_COMMIT = re.sub(r"[^0-9a-f]", "", os.environ.get("RENDER_GIT_COMMIT", "").lower())[:7]
 APP_BUILD = f"{APP_VERSION} · {APP_COMMIT}" if APP_COMMIT else APP_VERSION

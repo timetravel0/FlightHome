@@ -36,3 +36,14 @@ Reproduced NameError first_seen with mocked OpenSky responses. Cache key now use
 ## M6b
 
 A real nonempty terminal rendering failed with NameError shutil. Restored the import. Full unittest discovery passes 19 tests, including map and table output, and tools/ui_audit.py reports zero exceptions. No milestone cut. Ready for Daniele’s iPhone test on v2.1.0. No PR, merge, deployment or visibility change.
+
+## Avorio e Corallo • 29 December 2026
+
+Branch `design/avorio-corallo` from main `02132df`. Visual language only:
+flows, data and functions unchanged. Kit tokens embedded in `radar.html`
+(`--ac-*`, `data-contrast="high"`), green gradient reserved for each
+screen's dominant summary, coral primary action, Appearance
+(System/Light/Dark, persisted) separate from Map light. Version v2.2.0;
+note the Cloudflare prompt also targeted v2.2.0 and must be renumbered.
+Evidence and residuals: `docs/avorio-corallo/REPORT.md`. Ready for
+Daniele's iPhone test; no merge, PR or deployment.

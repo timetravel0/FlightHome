@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Static audit of the design system inside radar.html (standard library only).
+"""Static audit of the Avorio e Corallo design system inside radar.html.
 
-Every font-size must be a type token, and every padding, margin, gap and radius
-must be a spacing token, a literal multiple of 8, zero, auto or 50%.
-The 4px token --s05 is allowed only next to a comment containing "optical".
+Every font-size must be a type token or a size from the Avorio scale
+(14 notes, 16 text, 17 action, 24-31 titles, hero numeral), and every
+padding, margin, gap and radius must be a spacing token, a literal multiple
+of 4, zero, auto or 50%.
 """
 import re
 import sys
 from pathlib import Path
 
-TYPE = re.compile(r"^(var\(--(t1|t2|t3|t4|hero)\)|0|inherit)$")
+TYPE = re.compile(r"^(var\(--(t1|t2|t3|t4|hero)\)|14px|16px|17px|24px|28px|31px|0|inherit)$")
 SPACE_PROPS = r"(?:padding|margin|gap|row-gap|column-gap|border-radius)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:left|right|start|end))?(?:-radius)?)?"
 
 
@@ -22,10 +23,12 @@ def system_css(html):
 
 def space_ok(token):
     token = token.lstrip("-") if token.startswith("-") else token
-    if token in {"0", "auto", "50%", "inherit"} or re.fullmatch(r"var\(--(s[1-8]|r[1-3]|touch)\)", token):
+    if token in {"0", "auto", "50%", "inherit"} or re.fullmatch(r"var\(--(s[1-8]|r[1-3]|touch|ac-s[1-6]|ac-radius|ac-control-radius|ac-action-radius)\)", token):
         return True
+    if token in {"15px", "18px", "19px", "20px", "26px", "32px"}:
+        return True  # Avorio e Corallo radii: control, action, group, panel, nav
     match = re.fullmatch(r"(\d+)px", token)
-    return bool(match) and int(match.group(1)) % 8 == 0
+    return bool(match) and int(match.group(1)) % 4 == 0
 
 
 def split_value(value):
