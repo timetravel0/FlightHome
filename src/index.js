@@ -1,3 +1,5 @@
+import { Archive } from "./archive.js";
+import { track } from "./tracks.js";
 import html from "../radar.html";
 const version = "2.3.0";
 const page = html
@@ -49,6 +51,7 @@ const bad = () => new Response(null, { status: 400 });
 export class Sky {
   constructor(ctx, env) {
     this.db = ctx.storage;
+    this.archive = new Archive(this.db);
     this.kv = this.db.kv;
     this.env = env;
     let o = {
@@ -125,6 +128,7 @@ export class Sky {
     if (!o) return;
     if (now() - this.last < 10) return this.schedule();
     this.last = now();
+    this.archive.prune(this.last);
     this.kv.put("last", this.last);
     try {
       let { rows, provider, fallback } = await this.feed.run(v),
@@ -146,6 +150,7 @@ export class Sky {
         error: null,
         retry_at: null,
       });
+      this.archive.save(rows, o, v, this.cache, now());
     } catch (e) {
       this.publish({
         ...this.snapshot,
@@ -250,6 +255,13 @@ export class Sky {
         );
       }
     }
-    return new Response(null, { status: 404 });
+    if (path === "/track/full")
+      return track(
+        this.archive.sql,
+        this.env,
+        (q.get("hex") || "").toLowerCase(),
+        now(),
+      );
+    return this.archive.handle(path, q, now());
   }
 }

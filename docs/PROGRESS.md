@@ -105,3 +105,17 @@ failed in this sandbox. A disposable copy used a loopback curl relay for
 live HTTPS to providers and HexDB (no stub data, no relay in deployment).
 Cold enrichment bounded to 44 per invocation, cache 500, five concurrent,
 so routes can appear progressively. Next SQLite archive and DO tests.
+
+### M3
+Six tests pass including Python-generated summary/business equality, SQLite
+redaction and pruning, Miniflare alarm fallback and persisted counter across
+runtime restart. Live local dev produced 22 archived aircraft, reports,
+replay and both CSV files. OpenSky optional, no credentials used. Scans
+store compressed observation tuples with session ids and running totals,
+one active session checkpoint and cached 5-minute external tracks.
+First prototype projected 1.41 GB at constant 148 airborne, so eliminated
+duplicate session and metrics blobs. Same raw 54/250 NM samples now project
+75/563 MB over 30 fully watched days excluding enrichment and SQLite
+overhead. This is a stress projection, not a bound. History uses UTC.
+Very dense continuous use and full-month computation still need monitoring.
+Next Chromium walk.

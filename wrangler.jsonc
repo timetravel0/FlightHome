@@ -1,4 +1,5 @@
 {
+  "compatibility_flags": ["nodejs_compat"],
   "dev": { "host": "127.0.0.1" },
   "name": "flighthome",
   "main": "src/index.js",
