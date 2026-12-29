@@ -90,3 +90,21 @@ test("shipped radar arrival and wrong route", () => {
   );
   assert.ok(estimate(p, { lat: 10, lon: 4 }).doubt);
 });
+test("four actual dispatches even when aliases fail over", async () => {
+  const calls = [];
+  const f = new Feed(
+    {},
+    () => {},
+    (url) => {
+      calls.push({ url, at: Date.now() });
+      return calls.length === 1
+        ? new Response(null, { status: 503 })
+        : Response.json({ ac: [] });
+    },
+  );
+  let result = await f.run("BA123");
+  assert.equal(calls.length, 4);
+  assert.equal(result.fallback, true);
+  assert.deepEqual(result.tried, ["BAW123", "SHT123", "CFE123"]);
+  for (let i = 2; i < 4; i++) assert.ok(calls[i].at - calls[i - 1].at >= 1050);
+});

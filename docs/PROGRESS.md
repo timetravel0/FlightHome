@@ -137,3 +137,21 @@ retaining GET compatibility. Added fail-closed JOSE verification of Access
 issuer, audience, expiry and email presence in addition to the edge policy.
 Runtime needs team issuer URL and app AUD identifiers. Node 6/6, including
 local badge and protected-host denial. Next dashboard handover.
+
+### M5 • 29 December 2026
+[Dashboard handover, quotas, rollback and three-minute test](cloudflare.md).
+Production branch main is still Python, so test the private candidate first.
+Added a runtime pause switch to stop scheduled provider traffic on rollback.
+Rechecked real provider dispatch spacing after persistence and four attempts
+including fallback. Final node --test 7/7, Python 24/24, UI audit zero,
+npx wrangler deploy --dry-run 208.09 KiB (62.04 KiB gzip). Local dev after
+JWT changes returned 25 displayed adsb.fi flights, six saved scans, 161
+observations and 39 aircraft. Both CSV routes, summary, business and replay
+returned 200. Wrangler local dev needed a temporary loopback interface
+shim for sandbox OS restrictions. No production egress or account checks.
+No endpoint cut. Remaining differences include progressive cold enrichment,
+UTC reports, windowed session point counts and ordering of ties. Access and
+OpenSky account paths, sustained Free usage and physical Safari remain
+unverified. Full 3D Exit is a specific phone test gate. No merge, PR, deploy,
+visibility change or Cloudflare provisioning. Once connected, protected
+and deployed, v2.3.0 is ready for Daniele's iPhone test.

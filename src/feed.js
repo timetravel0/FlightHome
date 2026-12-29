@@ -83,7 +83,9 @@ export class Feed {
         (state.last || 0) + 1050,
         search ? 0 : (state.poll || 0) + 10000,
       ) - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    const due = Date.now() + wait;
+    while (Date.now() < due)
+      await new Promise((r) => setTimeout(r, due - Date.now()));
     const now = Date.now(),
       u = usage(this.s, now);
     if (backup && !(search ? u.remaining : u.polls))
@@ -92,6 +94,8 @@ export class Feed {
     state.last = now;
     if (!search) state.poll = now;
     await this.save();
+    state.last = Date.now();
+    if (!search) state.poll = state.last;
     let response;
     try {
       response = await this.request(

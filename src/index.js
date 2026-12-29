@@ -105,6 +105,7 @@ export class Sky {
     return now() - this.seen > 120 ? 300 : 30;
   }
   async schedule() {
+    if (this.env.FLIGHTHOME_PAUSED === "1") return;
     if (!this.o) return;
     const due = Math.max(Date.now() + 50, (this.last + this.period()) * 1000);
     const alarm = await this.db.getAlarm();
@@ -133,6 +134,7 @@ export class Sky {
       .filter((f) => !v || (f.origin !== "N/A" && f.destination !== "N/A"));
   }
   async alarm() {
+    if (this.env.FLIGHTHOME_PAUSED === "1") return;
     let v = this.v,
       o = this.o;
     if (!o) return;
@@ -181,6 +183,8 @@ export class Sky {
       return new Response(null, { status: 405 });
     if (path === "/health")
       return json({ status: "ok", version, commit: null });
+    if (this.env.FLIGHTHOME_PAUSED === "1")
+      return new Response("Paused", { status: 503 });
     if (path === "/location") {
       const p = await req.json().catch(() => null);
       if (!p || !valid(p)) return bad();

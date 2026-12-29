@@ -4,7 +4,30 @@ FlightHome is a personal ADS-B flight observatory. It shows aircraft near a chos
 
 Flight positions come from [adsb.fi](https://adsb.fi/) with [adsb.lol](https://www.adsb.lol/) as backup; route and aircraft metadata are enriched with [HexDB](https://hexdb.io/) when available. No API keys or third-party Python packages are required for the basic app.
 
-## Requirements
+## Choose a runtime
+
+- **Cloudflare v2.3.0** is the private Worker + SQLite Durable Object candidate.
+  Start with the [Access, deployment, rollback and iPhone guide](docs/cloudflare.md).
+  Set up Access before the custom domain. Use one live tab. History expires
+  after 30 days and exports omit observer and view coordinates.
+- **Python v2.2.0** remains the local, terminal and Render route. The Python
+  setup and history details below apply to that separate database. Its
+  exports can include your location. No history is copied between runtimes.
+
+### Worker development
+
+Use Node 24 in the repository root. Run `npm install`, `node --test`,
+`npx wrangler deploy --dry-run` and `npx wrangler dev --ip 127.0.0.1`.
+Open the loopback HTTP address only. Local development skips Access on
+loopback. Use browser GPS or set FLIGHTHOME_LAT and FLIGHTHOME_LON in
+an ignored .dev.vars file. Never commit that file or expose the dev server.
+Regenerate Python parity data with
+`TZ=UTC PYTHONPATH=. python3 tests/worker_golden.py`.
+The shared radar HTML contains the original arrival logic. Worker tests
+exercise that function directly. Python supplies CPA, search, budget and
+Home Sky reference results.
+
+## Python requirements
 
 - Python 3.9 or later
 - Internet access for ADS-B and metadata feeds, map tiles, and browser libraries
