@@ -275,7 +275,7 @@
     /* Superfici: pannelli bianchi/scuri raggio 20, ombre leggere, niente vetro. */
     body.ac .glass{background:var(--ac-surface);border:1px solid var(--ac-line);border-radius:var(--ac-radius);box-shadow:var(--ac-shade);-webkit-backdrop-filter:none;backdrop-filter:none}
     body.ac .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) var(--scrim,320px),transparent calc(var(--scrim,320px) + 16px));opacity:.94}
-    body.ac[data-view="map"] .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) calc(var(--top) - 8px),transparent calc(var(--top) + 32px));opacity:.94}
+    body.ac[data-view="map"] .scrim,body.ac[data-replay][data-view="home"] .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) calc(var(--top) - 8px),transparent calc(var(--top) + 32px));opacity:.94}
     body.ac .t1{line-height:20px}body.ac .t2{line-height:24px}body.ac .t3{line-height:28px;letter-spacing:-.05em}body.ac .t4{line-height:32px;letter-spacing:-.05em}
     body.ac .mono{font-variant-numeric:tabular-nums}
     /* Riepilogo dominante: gradiente verde riservato all'hero di ogni schermata. */
@@ -316,6 +316,8 @@
     body.ac #leaflet-view{transition:transform var(--ac-fade) ease}
     body.ac .plane span{background:var(--ac-surface);color:var(--ac-ink);border:1px solid var(--ac-line)}
     body.ac .plane.near span,body.ac .plane.selected span{background:var(--ac-accent);color:var(--ac-on-action);border-color:transparent}
+    /* Gli aerei seguono la luce della mappa, come le linee. */
+    body.ac[data-ambient]{--plane:#fffaf0;--plane-edge:#0d1717}body.ac[data-ambient="day"]{--plane:#234843;--plane-edge:#fff}
     body.ac .status i{background:var(--ac-status)}body.ac .status.stale{color:var(--warn)}body.ac .status.stale i{background:var(--warn)}
     body.ac .hours i{background:var(--ac-bar)}body.ac .hours i.peak{background:var(--ac-accent)}
     body.ac .bar i{background:linear-gradient(90deg,var(--ac-accent) var(--w),var(--ac-well) var(--w))}
@@ -350,7 +352,7 @@
       body.ac #replay{flex:none}
     }
     /* Testo ingrandito e viewport basse: le barre crescono e fitChrome() ne misura l'altezza. */
-    body.ac .topbar{flex-wrap:wrap}
+    body.ac .topbar{flex-wrap:wrap}@media(min-width:360px) and (max-width:899px){body.ac .status{max-width:calc(100% - 200px)}}
     body.ac .tabs{height:auto;min-height:64px}body.ac .tabs button{white-space:normal}
     body.ac .credits{flex-wrap:wrap;column-gap:var(--ac-s4);row-gap:0}
     body.ac .hero-num{white-space:normal}
