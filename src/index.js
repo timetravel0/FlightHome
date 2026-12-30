@@ -2,7 +2,7 @@ import { authorization } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
-const version = "2.6.0";
+const version = "2.7.0";
 // Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
   .replace(
@@ -126,13 +126,14 @@ export class Sky {
     this.text = JSON.stringify(s);
     this.kv.put("snapshot", s);
   }
-  period() {
-    return now() - this.seen > 120 ? 300 : 30;
+  // The providers are asked only while somebody has the app on screen.
+  watched() {
+    return now() - this.seen < 45;
   }
   async schedule() {
     if (this.env.FLIGHTHOME_PAUSED === "1") return;
-    if (!this.o) return;
-    const due = Math.max(Date.now() + 50, (this.last + this.period()) * 1000);
+    if (!this.o || !this.watched()) return;
+    const due = Math.max(Date.now() + 50, (this.last + 30) * 1000);
     const alarm = await this.db.getAlarm();
     if (!alarm || alarm > due) await this.db.setAlarm(due);
   }
@@ -162,7 +163,7 @@ export class Sky {
     if (this.env.FLIGHTHOME_PAUSED === "1") return;
     let v = this.v,
       o = this.o;
-    if (!o) return;
+    if (!o || !this.watched()) return;
     if (now() - this.last < 10) return this.schedule();
     this.last = now();
     this.archive.prune(this.last);
@@ -213,6 +214,13 @@ export class Sky {
     if (path === "/location") {
       const p = await req.json().catch(() => null);
       if (!p || !valid(p)) return bad();
+      this.seen = now();
+      this.kv.put("seen", this.seen);
+      // GPS jitter must not wipe the sample on screen.
+      if (this.o && distance(this.o, p) < 0.5) {
+        await this.schedule();
+        return json(this.o);
+      }
       this.o = { lat: p.lat, lon: p.lon };
       this.kv.put("gps", this.o);
       this.v = { ...this.o, radius: this.v.radius };
@@ -255,8 +263,8 @@ export class Sky {
       }
       await this.schedule();
       let extra = {
-        poll_interval: this.period(),
-        slow: this.period() === 300,
+        poll_interval: 30,
+        slow: false,
         primary_enabled: true,
         primary_name: primaryName(this.env.FLYITALYADSB_API_KEY),
         primary_retry: this.stats.primaryState?.retry || 0,

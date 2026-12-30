@@ -180,3 +180,11 @@ Daniele found the screen confusing and approved: Sky and Map merged into
 Cielo; one small card (tap to follow) that is always the first of one
 time-ordered list, closed by default; interface in Italian. Server report
 labels and the terminal program stay as they were.
+
+## v2.7.0 - poll only when open, centred on you (30 December 2026)
+
+Asked by Daniele. The page locates itself each time it comes to the screen
+and polls only while visible; the Worker stops its alarm 45 s after the last
+visible page, so the archive now records only while the app is open. Position
+changes under 500 m keep the current sample. The Python program still samples
+on its own.

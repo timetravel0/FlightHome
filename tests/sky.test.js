@@ -43,7 +43,7 @@ test("alarm charges fallback once across restart", async () => {
     const page = await (await mf.dispatchFetch("http://localhost/")).text();
     assert.ok(page.includes("X-Map-View"));
     assert.ok(!page.includes("/view?lat="));
-    assert.ok(page.includes("v2.6.0"));
+    assert.ok(page.includes("v2.7.0"));
     await read();
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 100));
@@ -100,6 +100,39 @@ test("with the key the page credits the provider in use", async () => {
     assert.ok(!page.includes("test-key"));
     const data = await (await mf.dispatchFetch("http://localhost/data")).json();
     assert.equal(data.primary_name, "FlyItalyADSB");
+  } finally {
+    await mf.dispose();
+  }
+});
+test("nothing is polled unless the app is on screen", async () => {
+  const contents = buildSync({
+    entryPoints: ["src/index.js"],
+    format: "esm",
+    bundle: true,
+    write: false,
+    loader: { ".html": "text" },
+    external: ["node:*"],
+  }).outputFiles[0].text;
+  let calls = 0;
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      name: "flight",
+      modules: [{ type: "ESModule", path: "index.js", contents }],
+      compatibilityDate: "2026-12-17",
+      compatibilityFlags: ["nodejs_compat"],
+      durableObjects: { SKY: { className: "Sky", useSQLite: true } },
+      bindings: { FLIGHTHOME_LAT: "0", FLIGHTHOME_LON: "0" },
+      outboundService: () => (calls++, Response.json({ ac: [] })),
+    }),
+  );
+  const wait = () => new Promise((r) => setTimeout(r, 600));
+  try {
+    await mf.dispatchFetch("http://localhost/data");
+    await wait();
+    assert.equal(calls, 0);
+    await mf.dispatchFetch("http://localhost/data?watch=1");
+    await wait();
+    assert.equal(calls, 1);
   } finally {
     await mf.dispose();
   }

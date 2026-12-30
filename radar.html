@@ -511,7 +511,7 @@
       <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Avvisami</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
       <label class="field">Entro <select id="alert-radius"><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
       <label class="field">Nei prossimi <select id="alert-minutes"><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
-      <p class="t1 muted">Sono stime in linea retta e serve la pagina aperta. Un avviso per aereo ogni 30 minuti.</p></div>
+      <p class="t1 muted">Sono stime in linea retta e serve l'app aperta sullo schermo. Un avviso per aereo ogni 30 minuti.</p></div>
 
     <div class="block"><h3>Leggere la mappa</h3><div class="legend t1" id="legend"></div></div>
     <div class="block"><p class="t1 muted">Posizioni: <a href="https://adsb.fi/">adsb.fi</a> e <a href="https://www.adsb.lol/">adsb.lol</a>. Rotte e aerei: HexDB. Mappa: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p><p class="t1 muted">FlightHome v__FLIGHTHOME_BUILD__</p></div>
@@ -935,7 +935,7 @@
         else if(live)telemetryByKey.set(live.hex,makeTelemetry(active.plane,active.updatedAt));ensureActiveMarker();if(view==='flight'){renderFlight();keepInFrame()}if(live&&Date.now()-(ingest.trackAt||0)>60000){ingest.trackAt=Date.now();loadTrack(live)}}
       renderPasses();if(view==='sky'){tickSky();syncScrim();if(initial)frameHome(false)}declutter();checkAlerts();
     }
-    async function refresh(){const epoch=locationEpoch;try{const r=await fetch(document.hidden?'/data':'/data?watch=1',{cache:'no-store'});if(r.ok){const data=await r.json();offline=false;if(epoch===locationEpoch)ingest(data)}}catch(error){offline=!(error instanceof ReferenceError);if(!offline)console.error(error)}setTimeout(refresh,1000)}
+    async function refresh(){const epoch=locationEpoch;if(document.hidden)return void setTimeout(refresh,1000);try{const r=await fetch(locating?'/data':'/data?watch=1',{cache:'no-store'});if(r.ok){const data=await r.json();offline=false;if(epoch===locationEpoch)ingest(data)}}catch(error){offline=!(error instanceof ReferenceError);if(!offline)console.error(error)}setTimeout(refresh,1000)}
     // The live query follows the visible map extent, as before.
     let viewTimer=null,lastView=null,viewSequence=0;
     function requestView(){if(!located||!mapReady||historyMode||perspective)return;const b=map.getBounds(),c=map.getCenter().wrap(),corners=[b.getNorthWest(),b.getNorthEast(),b.getSouthWest(),b.getSouthEast()],km=Math.max(5,Math.min(463,Math.max(...corners.map(p=>distance(c.lat,c.lng,p.lat,p.lng)))*1.05));if(lastView&&distance(c.lat,c.lng,lastView.lat,lastView.lon)<2&&Math.abs(km-lastView.radius)<Math.max(5,lastView.radius*.12))return;const sequence=++viewSequence;fetch(`/view?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}&radius=${km.toFixed(1)}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>{if(r&&sequence===viewSequence)lastView=r}).catch(()=>{})}
@@ -955,10 +955,18 @@
     paintLight();setInterval(paintLight,60000);
 
     /* ---------- Location ---------- */
-    all('[data-locate]').forEach(button=>button.onclick=()=>{
-      if(!navigator.geolocation)return toast('Questo browser non ha la geolocalizzazione.');const buttons=all('[data-locate]'),done=()=>buttons.forEach(b=>{b.disabled=false;b.textContent='Usa la mia posizione'});buttons.forEach(b=>{b.disabled=true;b.textContent='Ti cerco…'});
-      navigator.geolocation.getCurrentPosition(async pos=>{try{const r=await fetch('/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude})});if(!r.ok)throw new Error('rejected');const loc=await r.json();locationEpoch++;dropFlight();flightState='empty';skyPasses=[];skySnapshotAt=0;snapshotKey='';lastView=null;mapReady=false;$('settings').close();if(view!=='sky')setView('sky',{frame:false});ingest({lat:loc.lat,lon:loc.lon,view_lat:loc.lat,view_lon:loc.lon,radius,flights:[],updated:null,location_configured:true,poll_interval:pollInterval});toast('Posizione impostata. I dati arrivano tra poco.')}catch{toast('Non riesco a salvare la posizione.')}finally{done()}},
-      error=>{toast({1:'Permesso di posizione negato. Abilitalo nelle impostazioni del browser.',2:'Posizione non disponibile al momento.',3:'Ci sta mettendo troppo. Riprova.'}[error.code]||'Posizione non riuscita.');done()},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})});
+    // Every time the app comes to the screen it centres on where you are now. Until then nothing is polled.
+    let locating=false;
+    function locate(asked){
+      if(!navigator.geolocation){if(asked)toast('Questo browser non ha la geolocalizzazione.');return}
+      if(locating)return;locating=true;
+      const buttons=all('[data-locate]'),done=()=>{locating=false;buttons.forEach(b=>{b.disabled=false;b.textContent='Usa la mia posizione'})};buttons.forEach(b=>{b.disabled=true;b.textContent='Ti cerco…'});
+      navigator.geolocation.getCurrentPosition(async pos=>{try{const r=await fetch('/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude})});if(!r.ok)throw new Error('rejected');const loc=await r.json(),moved=!located||distance(center[0],center[1],loc.lat,loc.lon)>=.5;
+          if(moved){locationEpoch++;skyPasses=[];skySnapshotAt=0;snapshotKey='';lastView=null;mapReady=false;if(asked){dropFlight();flightState='empty';if(view!=='sky')setView('sky',{frame:false})}ingest({lat:loc.lat,lon:loc.lon,view_lat:loc.lat,view_lon:loc.lon,radius,flights:[],updated:null,location_configured:true,poll_interval:pollInterval})}
+          if(view==='sky')frameHome(false);if(asked){$('settings').close();toast('Posizione impostata. I dati arrivano tra poco.')}}catch{toast('Non riesco a salvare la posizione.')}finally{done()}},
+      error=>{toast({1:'Posizione negata: uso l\'ultima salvata. Abilitala nelle impostazioni del browser.',2:'Posizione non disponibile: uso l\'ultima salvata.',3:'Non ti trovo: uso l\'ultima posizione salvata.'}[error.code]||'Posizione non riuscita.');done()},{enableHighAccuracy:asked,timeout:asked?20000:10000,maximumAge:asked?5000:60000})}
+    all('[data-locate]').forEach(button=>button.onclick=()=>locate(true));
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!historyMode)locate(false)});
 
     /* ---------- Alerts ---------- */
     let alertsOn=store.get('fh-alerts','off')==='on',alertHistory={};try{alertHistory=JSON.parse(store.get('fh-alert-history','{}'))||{}}catch{}
@@ -981,7 +989,7 @@
       const request=++historyRequest,page=$('home-page');page.dataset.state='loading';setText($('history-period'),'Leggo l\'archivio…');$('history-retry').hidden=true;
       try{const [a,b]=await Promise.all([fetch(`/history/summary?days=${days}`,{cache:'no-store'}),fetch(`/history/business?days=${days}`,{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error('archive');const s=await a.json(),x=await b.json();if(request!==historyRequest)return;
         setText($('home-kicker'),`Sopra di te: ${days===1?'ultime 24 ore':`ultimi ${days} giorni`}`);setText($('home-number'),count(s.aircraft_count));setText($('home-caption'),`aerei diversi in ${count(x.flight_sessions)} passaggi`);
-        setText($('history-period'),s.aircraft_count?`Da ${formatTime(s.first_scan)} a ${formatTime(s.last_scan)}. Solo ciò che FlightHome ha letto.`:'Ancora niente. FlightHome salva i dati mentre è in funzione.');
+        setText($('history-period'),s.aircraft_count?`Da ${formatTime(s.first_scan)} a ${formatTime(s.last_scan)}. Solo ciò che FlightHome ha letto.`:'Ancora niente. FlightHome salva i dati mentre l\'app è aperta.');
         page.dataset.state=s.aircraft_count?'ready':'empty';
         renderHours(s.by_hour);$('history-peaks').innerHTML=(s.unusual_peaks||[]).map(p=>`<p class="t1">Insolito: ${esc(p.day)} alle ${String(p.hour).padStart(2,'0')}:00, ${p.current} osservazioni contro ${p.baseline} dei giorni prima.</p>`).join('');
         setText($('bi-quality'),`${{Good:'Buona',Fair:'Discreta',Limited:'Limitata'}[x.quality_grade]||x.quality_grade}, ${x.quality_score}%`);setText($('bi-continuity'),`${x.coverage_pct}%`);setText($('bi-cadence'),x.median_scan_interval_seconds==null?'–':`${x.median_scan_interval_seconds} s`);setText($('bi-gaps'),count(x.long_gaps));
@@ -1050,7 +1058,7 @@
     $('share-send').onclick=async()=>{const blob=await shareBlob();if(blob)try{await navigator.share({files:[new File([blob],shareName,{type:'image/png'})]})}catch{}};
     $('share-flight').onclick=()=>{if(!active)return;const{plane}=active;openShare('Condividi il volo',`flighthome-${callOf(plane).replace(/[^a-z0-9_-]/gi,'-')}.png`,on=>drawFlight(plane,on),located)};
     $('share-weekly').onclick=async()=>{const button=$('share-weekly');button.disabled=true;try{const[a,b]=await Promise.all([fetch('/history/summary?days=7',{cache:'no-store'}),fetch('/history/business?days=7',{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error();const s=await a.json(),x=await b.json();openShare('I tuoi ultimi 7 giorni',`flighthome-7-days-${new Date().toLocaleDateString('en-CA')}.png`,()=>drawWeekly(x,s),false)}catch{toast('Non riesco a creare il riepilogo. Riprova.')}finally{button.disabled=false}};
-    refresh();requestAnimationFrame(animate);
+    locate(false);refresh();requestAnimationFrame(animate);
   </script>
 </body>
 </html>
