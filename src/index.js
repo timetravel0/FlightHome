@@ -2,7 +2,7 @@ import { authorization } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
-const version = "2.4.0";
+const version = "2.5.0";
 // Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
   .replace(
@@ -13,6 +13,16 @@ const page = html
   .replace(
     "include the observer coordinates",
     "exclude observer and map coordinates",
+  );
+// Same page with the credits of the provider actually in use (CC BY-SA 4.0).
+const keyedPage = page
+  .replace(
+    '<a href="https://adsb.fi/" target="_blank" rel="noopener">adsb.fi</a>',
+    '<a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>',
+  )
+  .replace(
+    'Positions: <a href="https://adsb.fi/">adsb.fi</a>',
+    'Positions: <a href="https://flyitalyadsb.com/">FlyItalyADSB</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)',
   );
 export default {
   async fetch(req, env) {
@@ -37,7 +47,7 @@ export default {
       });
     const r =
       req.method === "GET" && ["/", "/index.html"].includes(u.pathname)
-        ? new Response(page, {
+        ? new Response(env.FLYITALYADSB_API_KEY ? keyedPage : page, {
             headers: { "Content-Type": "text/html;charset=utf-8" },
           })
         : await env.SKY.getByName("home").fetch(req);
@@ -53,7 +63,7 @@ export default {
     return out;
   },
 };
-import { Feed, usage, problems } from "./feed.js";
+import { Feed, usage, problems, primaryName } from "./feed.js";
 import { valid, distance, enrich, flight } from "./flights.js";
 import { IATA_TO_ICAO } from "./codes.js";
 const now = () => Math.floor(Date.now() / 1000),
@@ -83,10 +93,15 @@ export class Sky {
     }
     this.text = JSON.stringify(this.snapshot);
     this.stats = this.kv.get("usage") ?? {};
-    this.feed = new Feed(this.stats, () => {
-      this.kv.put("usage", this.stats);
-      return this.db.sync();
-    });
+    this.feed = new Feed(
+      this.stats,
+      () => {
+        this.kv.put("usage", this.stats);
+        return this.db.sync();
+      },
+      undefined,
+      env.FLYITALYADSB_API_KEY,
+    );
     this.seen = this.kv.get("seen") || 0;
     this.last = this.kv.get("last") || 0;
     this.cache = this.kv.get("metadata") || {};
@@ -243,6 +258,7 @@ export class Sky {
         poll_interval: this.period(),
         slow: this.period() === 300,
         primary_enabled: true,
+        primary_name: primaryName(this.env.FLYITALYADSB_API_KEY),
         primary_retry: this.stats.primaryState?.retry || 0,
         usage: usage(this.stats, Date.now()),
         problems: problems(this.stats),

@@ -43,7 +43,7 @@ test("alarm charges fallback once across restart", async () => {
     const page = await (await mf.dispatchFetch("http://localhost/")).text();
     assert.ok(page.includes("X-Map-View"));
     assert.ok(!page.includes("/view?lat="));
-    assert.ok(page.includes("v2.4.0"));
+    assert.ok(page.includes("v2.5.0"));
     await read();
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 100));
@@ -72,5 +72,35 @@ test("alarm charges fallback once across restart", async () => {
   } finally {
     await mf.dispose();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("with the key the page credits the provider in use", async () => {
+  const contents = buildSync({
+    entryPoints: ["src/index.js"],
+    format: "esm",
+    bundle: true,
+    write: false,
+    loader: { ".html": "text" },
+    external: ["node:*"],
+  }).outputFiles[0].text;
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      name: "flight",
+      modules: [{ type: "ESModule", path: "index.js", contents }],
+      compatibilityDate: "2026-12-17",
+      compatibilityFlags: ["nodejs_compat"],
+      durableObjects: { SKY: { className: "Sky", useSQLite: true } },
+      bindings: { FLYITALYADSB_API_KEY: "test-key" },
+    }),
+  );
+  try {
+    const page = await (await mf.dispatchFetch("http://localhost/")).text();
+    assert.ok(!page.includes('href="https://adsb.fi/"'));
+    assert.equal(page.split('href="https://flyitalyadsb.com/"').length, 3);
+    assert.ok(!page.includes("test-key"));
+    const data = await (await mf.dispatchFetch("http://localhost/data")).json();
+    assert.equal(data.primary_name, "FlyItalyADSB");
+  } finally {
+    await mf.dispose();
   }
 });

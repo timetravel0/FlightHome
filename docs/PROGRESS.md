@@ -165,3 +165,11 @@ panels, one-phrase feed state, smaller YOU, compact Home Sky.
 Open, needs Daniele: the hosted feed is refused (adsb.fi 403, adsb.lol 429 from
 Cloudflare). Choose a data route before expecting aircraft on the hosted app.
 Then Daniele's iPhone judgement.
+
+## v2.5.0 - a feed that accepts Cloudflare (30 December 2026)
+
+adsb.fi (403) and adsb.lol (429) refuse the Worker. With the secret
+`FLYITALYADSB_API_KEY` the Worker polls FlyItalyADSB first (`/v2`, radius in
+km, `X-Api-Key`, lookups in list form) and keeps adsb.lol as backup under the
+same budget. Without the secret behaviour is unchanged. Daniele chose this on
+30 December. Coverage over his area still to be judged on the live app.

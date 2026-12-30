@@ -108,3 +108,25 @@ test("four actual dispatches even when aliases fail over", async () => {
   assert.deepEqual(result.tried, ["BAW123", "SHT123", "CFE123"]);
   for (let i = 2; i < 4; i++) assert.ok(calls[i].at - calls[i - 1].at >= 1050);
 });
+test("keyed primary: FlyItalyADSB in km, key never sent to the backup", async () => {
+  const calls = [];
+  const s = { primaryState: { retry: Date.now() / 1000 + 300, errors: 4 } };
+  const f = new Feed(
+    s,
+    () => {},
+    (url, headers) => {
+      calls.push({ url, headers });
+      return url.includes("flyitalyadsb") && url.includes("/lat/")
+        ? new Response(null, { status: 429 })
+        : Response.json({ ac: [{ hex: "ABC123" }] });
+    },
+    "test-key",
+  );
+  assert.equal((await f.run("4CA7B5")).provider, "FlyItalyADSB");
+  assert.equal(calls[0].url, "https://api.flyitalyadsb.com/v2/icao/4CA7B5,");
+  assert.deepEqual(calls[0].headers, { "X-Api-Key": "test-key" });
+  assert.equal((await f.run({ lat: 1, lon: 2, radius: 100 })).provider, "adsb.lol");
+  assert.equal(calls[1].url, "https://api.flyitalyadsb.com/v2/lat/1/lon/2/dist/100");
+  assert.equal(calls[2].url, "https://api.adsb.lol/v2/lat/1/lon/2/dist/54");
+  assert.equal(calls[2].headers, undefined);
+});

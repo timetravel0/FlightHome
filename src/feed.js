@@ -60,18 +60,28 @@ function normalize(body) {
     return p;
   });
 }
-export const get = (url) =>
+export const get = (url, headers = {}) =>
   fetch(url, {
     redirect: "manual",
     signal: AbortSignal.timeout(7500),
     headers: {
       "User-Agent":
-        "FlightHome/2.4.0 (+https://github.com/timetravel0/FlightHome)",
+        "FlightHome/2.5.0 (+https://github.com/timetravel0/FlightHome)",
+      ...headers,
     },
   });
+// The primary is FlyItalyADSB when its key is set: adsb.fi refuses Cloudflare.
+export const primaryName = (key) => (key ? "FlyItalyADSB" : "adsb.fi");
 export class Feed {
-  constructor(s, save, request = get) {
-    Object.assign(this, { s, save, request });
+  constructor(s, save, request = get, apiKey = "") {
+    Object.assign(this, { s, save, request, apiKey });
+    this.primary = primaryName(apiKey);
+    // A back-off earned by one provider must not hold back its replacement.
+    if ((s.primaryName || "adsb.fi") !== this.primary) {
+      delete s.primaryState;
+      s.primary = 0;
+    }
+    s.primaryName = this.primary;
     this.queue = Promise.resolve();
   }
   run(input) {
@@ -103,9 +113,14 @@ export class Feed {
     if (!search) state.poll = state.last;
     let response;
     try {
+      const keyed = !backup && this.apiKey;
       response = await this.request(
-        (backup ? "https://api.adsb.lol" : "https://opendata.adsb.fi/api") +
-          suffix,
+        (backup
+          ? "https://api.adsb.lol"
+          : keyed
+            ? "https://api.flyitalyadsb.com"
+            : "https://opendata.adsb.fi/api") + suffix,
+        keyed ? { "X-Api-Key": this.apiKey } : undefined,
       );
       if (!response.ok && !(search && response.status === 404)) throw Error();
       let rows = response.ok ? normalize(await response.json()) : [];
@@ -142,19 +157,22 @@ export class Feed {
       if (search) tried.push(id);
       while (true) {
         count++;
+        const keyed = !backup && this.apiKey;
+        // FlyItalyADSB: "icao" not "hex", a trailing comma asks for the list
+        // form ({ac: []}), and the radius is in km rather than NM.
         const suffix = search
           ? "/v2/" +
-            (kind === "reg" && !backup ? "registration" : kind) +
-            "/" +
-            id
+            (keyed
+              ? (kind === "hex" ? "icao" : kind) + "/" + id + ","
+              : (kind === "reg" && !backup ? "registration" : kind) + "/" + id)
           : "/v" +
-            (backup ? 2 : 3) +
+            (backup || keyed ? 2 : 3) +
             "/lat/" +
             input.lat +
             "/lon/" +
             input.lon +
             "/dist/" +
-            Math.ceil(input.radius / 1.852);
+            Math.ceil(keyed ? input.radius : input.radius / 1.852);
         try {
           const rows = await this.attempt(backup, suffix, search);
           if (
@@ -167,7 +185,7 @@ export class Feed {
           return {
             rows,
             tried,
-            provider: backup ? "adsb.lol" : "adsb.fi",
+            provider: backup ? "adsb.lol" : this.primary,
             fallback: backup,
           };
         } catch (e) {

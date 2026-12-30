@@ -732,7 +732,7 @@
     const telemetryOf=hex=>telemetryByKey.get(hex)||telemetryByKey.get(`search:${hex}`);
     const retryText=()=>{const s=(retryAt||0)-Date.now()/1000;return s>1?`Next try in ${ageText(s)}.`:'Trying again now.'};
     const oneProblem=(name,p)=>!p?'':p.status===403?`${name} refused the request (403).`:p.status===429?`${name} rate limit reached (429).`:p.status>=400?`${name} failed (HTTP ${p.status}).`:`${name} did not answer.`;
-    function problemText(){const x=latestLiveData?.problems||{};return[oneProblem('adsb.fi',x.primary),oneProblem('adsb.lol',x.backup)].filter(Boolean).join(' ')||(feedError==='budget'||feedError==='reserve'?'The backup allowance for updates is used until 00:00 UTC.':'The aircraft data providers did not answer.')}
+    function problemText(){const x=latestLiveData?.problems||{};return[oneProblem(latestLiveData?.primary_name||'adsb.fi',x.primary),oneProblem('adsb.lol',x.backup)].filter(Boolean).join(' ')||(feedError==='budget'||feedError==='reserve'?'The backup allowance for updates is used until 00:00 UTC.':'The aircraft data providers did not answer.')}
     function tickSky(){
       const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;$('sky-hero').classList.toggle('ask',!located);$('sky-hero').classList.toggle('quiet',!has);
       all('[data-recenter]').forEach(b=>b.hidden=!located);
@@ -911,13 +911,13 @@
       if(!$('settings').open)return;
       const lines=[snapshotAt?`Map · ${source} · ${stale?'Last known positions, ':''}${fresh}`:'Waiting for the first positions.'];
       if(following)lines.unshift(`Flight · ${following} · ${flightText}`);
-      if(data.fallback&&!feedError)lines.push('Using the backup while adsb.fi is unavailable.');
+      if(data.fallback&&!feedError)lines.push(`Using the backup while ${data.primary_name||'adsb.fi'} is unavailable.`);
       if(feedError)lines.push(`Updates paused. ${problemText()} ${retryText()}`);
       if(data.slow)lines.push('Every 5 min while nobody is watching. Return to the map to resume.');
       else lines.push(`Every ${ageText(pollInterval)} while this page is visible.`);
       if(feedLimited)lines.push('Showing the 120 nearest aircraft to the map centre.');
       setText($('feed-detail'),lines.join('\n'));
-      const quota=u?[`Today (UTC) · adsb.fi ${u.primary} requests`,`adsb.lol ${u.backup} / ${u.limit} · ${u.remaining} left`,
+      const quota=u?[`Today (UTC) · ${data.primary_name||'adsb.fi'} ${u.primary} requests`,`adsb.lol ${u.backup} / ${u.limit} · ${u.remaining} left`,
         !u.remaining?'Backup allowance used. Resets at 00:00 UTC.':!u.polls?'Backup reserved for searches until 00:00 UTC.':`${u.polls} available for updates. Last 50 for searches only.`]:[];
       setText($('quota'),quota.join('\n'));
       setText($('render-detail'),updateRate?`Aircraft move ${updateRate.toFixed(1)} times per second here.`:'');

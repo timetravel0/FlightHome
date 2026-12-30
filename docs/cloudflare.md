@@ -56,7 +56,8 @@ this port. Use the protected hostname for the trial. There is no preview URL.
    | ACCESS_AUD | Application AUD from step 3 |
    | FLIGHTHOME_LAT | Latitude in decimal degrees |
    | FLIGHTHOME_LON | Longitude in decimal degrees |
-   | OPENSKY_CLIENT_ID and OPENSKY_CLIENT_SECRET | Optional pair for full tracks only |
+   | FLYITALYADSB_API_KEY | Free key from flyitalyadsb.com. Makes it the primary feed; without it adsb.fi, which refuses Workers |
+  | OPENSKY_CLIENT_ID and OPENSKY_CLIENT_SECRET | Optional pair for full tracks only |
 
    Omit both location values for GPS-only operation. A browser location
    persists in the shared object and overrides configured coordinates.
@@ -109,7 +110,7 @@ Account quotas include other projects. Check available headroom before use.
 | CPU | Worker 10 ms per request. DO default 30 s per request or alarm. Overruns can abort the invocation. Network waiting is separate. Local Node CPU per stored JSON response was 0.36 ms for 21,892 characters over 10,000 iterations. Archive inserts averaged 3.9/23.9 ms for 13/148 airborne, 100 scans each. These measure components, excluding edge JWT verification and provider I/O. Check real CPU and errors under Metrics after deployment. |
 | Subrequests | 50 per Free invocation, six simultaneous connections. Up to four feed attempts plus 44 HexDB requests, five concurrent enrichments. Cold metadata fills over subsequent polls. Missing routes hide map entries. Search can display unknown routes. |
 | SQLite | 5M row reads and 100k writes/day, 1 GB/object, 5 GB/account. One compressed row per successful history sample, at most 1,440/day watched or 288 idle. At steady state two archive writes plus one eviction per sample, roughly six other writes per normal alarm and ≤2,880 persisted viewer checkpoints give roughly 24,480 writes before extra requests, retries, indexes and storage bookkeeping. A 30-day report reads up to 43,200 scans, a sessions download up to twice that. Repeated long reports can exhaust reads or CPU. At a daily limit operations may fail until UTC reset. Full storage prevents writes until space is freed. Monitor storage and reduce the map radius early. |
-| Provider | adsb.fi first. Failures back off and permit a labelled adsb.lol fallback. The shared backup stops polls at 350 total uses and searches at 400, resets 00:00 UTC. Failed dispatches count. Primary probes continue. Do not operate two installations as a way to extend provider quotas. |
+| Provider | FlyItalyADSB first when its key is set (300,000 requests a month), otherwise adsb.fi. Failures back off and permit a labelled adsb.lol fallback. The shared backup stops polls at 350 total uses and searches at 400, resets 00:00 UTC. Failed dispatches count. Primary probes continue. Do not operate two installations as a way to extend provider quotas. |
 
 Six local live scans contained 161 observations of 39 aircraft. Mean compressed
 payload plus metadata was 4,897 bytes, around 212 MB for 43,200 such scans.

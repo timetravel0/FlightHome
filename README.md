@@ -6,11 +6,11 @@ Flight positions come from [adsb.fi](https://adsb.fi/) with [adsb.lol](https://w
 
 ## Choose a runtime
 
-- **Cloudflare v2.4.0** is the private Worker + SQLite Durable Object candidate.
+- **Cloudflare v2.5.0** is the private Worker + SQLite Durable Object candidate.
   Start with the [Access, deployment, rollback and iPhone guide](docs/cloudflare.md).
   Set up Access before the custom domain. Use one live tab. History expires
   after 30 days and exports omit observer and view coordinates.
-- **Python v2.4.0** remains the local, terminal and Render route. The Python
+- **Python v2.5.0** remains the local, terminal and Render route. The Python
   setup and history details below apply to that separate database. Its
   exports can include your location. No history is copied between runtimes.
 
@@ -82,7 +82,7 @@ python3 app.py --lat 45.4642 --lon 9.1900 --raggio 150 --intervallo 10 --mappa
 
 ## The interface
 
-FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels follow the Avorio e Corallo visual language (ivory background, white or dark-green surfaces, a dark-green gradient reserved for the dominant summary on each screen, coral for the one primary action) over the live map; on wide screens they form one column on the left, and Home Sky spreads over two columns. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.4.0`, followed on Render by the deployed commit; `/health` reports the same values.
+FlightHome opens on a full-screen live map with four tabs: **Sky**, **Map**, **Flight** and **Home Sky**. Panels follow the Avorio e Corallo visual language (ivory background, white or dark-green surfaces, a dark-green gradient reserved for the dominant summary on each screen, coral for the one primary action) over the live map; on wide screens they form one column on the left, and Home Sky spreads over two columns. Tap a sheet's title to expand or collapse it. The build you are looking at is under the name, for example `v2.5.0`, followed on Render by the deployed commit; `/health` reports the same values.
 
 - **Sky** answers "which aircraft passes near me, and when". The large number counts down to the closest pass predicted within 10 km. If nothing is due that close, it shows the best pass farther out and says so. The list below is ordered by pass time.
 - **Map** shows aircraft with their callsign and the minutes to their closest pass. Crowded markers and labels yield to the selected flight and approaching aircraft. Zoom in or use the list to find the others. Silhouettes show the aircraft family; coral marks you, aircraft predicted within 10 km and the flight you follow. There are no distance rings.
@@ -160,6 +160,7 @@ One server poll serves all viewers. A visible page reads the local snapshot once
 
 Checked 28 December 2026 for **personal, non-commercial use**.
 
+- The Cloudflare Worker uses [FlyItalyADSB](https://flyitalyadsb.com/data/api/) as primary when the `FLYITALYADSB_API_KEY` secret is set, because adsb.fi refuses requests from Workers. Free key: 30 requests a minute, 300,000 a month, 500 km radius; data CC BY-SA 4.0 with credit. Checked 30 December 2026. The Python app keeps adsb.fi.
 - [adsb.fi terms](https://github.com/adsbfi/opendata) require credit and a [homepage link](https://adsb.fi/). No licensing, resale or rental. As-is service, one public request per second, no daily cap published. Invalid requests count. Area polls and searches share a lock and spacing of at least 1.05 seconds between attempts.
 - [adsb.lol](https://www.adsb.lol/docs/open-data/api) publishes under ODbL 1.0. Per IP without key 500/day, adhoc 1,000/day, feeders 7,200/day with a 2 GB cap. FlightHome uses no key and charges every attempt before sending. SQLite limits this installation to 400 per UTC day, with the last 50 for searches only. Each query uses at most four attempts across providers. Other installations sharing an IP can consume the upstream allowance independently.
 - Timeout, invalid response, rate limit or server failure triggers labelled fallback. A valid empty answer stays empty. Retries back off independently up to five minutes, with at least a minute before retrying the primary. A longer upstream `Retry-After` takes precedence over the local schedule. Set `FLIGHTHOME_PRIMARY=off` only to test fallback. Remove it to resume normal operation.
@@ -177,7 +178,8 @@ The interface is `radar.html`: Avorio e Corallo tokens (`--ac-*`, high-contrast 
 
 ## Data sources and acknowledgements
 
-- [adsb.fi](https://adsb.fi/) — primary live positions and search
+- [FlyItalyADSB](https://flyitalyadsb.com/) — primary live positions and search on Cloudflare (CC BY-SA 4.0)
+- [adsb.fi](https://adsb.fi/) — primary live positions and search for the Python app
 - [adsb.lol](https://www.adsb.lol/docs/open-data/api) — backup positions and search
 - [HexDB](https://hexdb.io/) — aircraft and route metadata when available
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) — map tiles
