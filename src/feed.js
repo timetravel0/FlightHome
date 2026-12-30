@@ -66,7 +66,7 @@ export const get = (url, headers = {}) =>
     signal: AbortSignal.timeout(7500),
     headers: {
       "User-Agent":
-        "FlightHome/2.5.0 (+https://github.com/timetravel0/FlightHome)",
+        "FlightHome/2.6.0 (+https://github.com/timetravel0/FlightHome)",
       ...headers,
     },
   });

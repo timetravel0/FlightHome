@@ -2,7 +2,7 @@ import { authorization } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
-const version = "2.5.0";
+const version = "2.6.0";
 // Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
   .replace(
@@ -11,8 +11,8 @@ const page = html
   )
   .replaceAll("__FLIGHTHOME_BUILD__", version)
   .replace(
-    "include the observer coordinates",
-    "exclude observer and map coordinates",
+    "includono le coordinate dell'osservatore",
+    "non includono le coordinate dell'osservatore né della mappa",
   );
 // Same page with the credits of the provider actually in use (CC BY-SA 4.0).
 const keyedPage = page
@@ -21,8 +21,8 @@ const keyedPage = page
     '<a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a>',
   )
   .replace(
-    'Positions: <a href="https://adsb.fi/">adsb.fi</a>',
-    'Positions: <a href="https://flyitalyadsb.com/">FlyItalyADSB</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)',
+    'Posizioni: <a href="https://adsb.fi/">adsb.fi</a>',
+    'Posizioni: <a href="https://flyitalyadsb.com/">FlyItalyADSB</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)',
   );
 export default {
   async fetch(req, env) {

@@ -173,3 +173,10 @@ adsb.fi (403) and adsb.lol (429) refuse the Worker. With the secret
 km, `X-Api-Key`, lookups in list form) and keeps adsb.lol as backup under the
 same budget. Without the secret behaviour is unchanged. Daniele chose this on
 30 December. Coverage over his area still to be judged on the live app.
+
+## v2.6.0 - three tabs, one card, Italian (30 December 2026)
+
+Daniele found the screen confusing and approved: Sky and Map merged into
+Cielo; one small card (tap to follow) that is always the first of one
+time-ordered list, closed by default; interface in Italian. Server report
+labels and the terminal program stay as they were.

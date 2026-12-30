@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -91,7 +91,7 @@
     .view{position:fixed;z-index:3;top:var(--top);bottom:var(--tabs);left:0;right:0;display:none;flex-direction:column;pointer-events:none}
     .view>*{pointer-events:auto}
     [data-view="sky"] #view-sky,[data-view="map"] #view-map,[data-view="flight"] #view-flight,[data-view="home"] #view-home{display:flex}
-    .tabs{position:fixed;z-index:4;left:var(--s1);right:var(--s1);bottom:calc(env(safe-area-inset-bottom) + var(--s1));display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;height:56px}
+    .tabs{position:fixed;z-index:4;left:var(--s1);right:var(--s1);bottom:calc(env(safe-area-inset-bottom) + var(--s1));display:grid;grid-template-columns:repeat(3,1fr);height:56px}
     .tabs button{min-width:0;padding:0;border:0;border-radius:var(--r3);background:none;color:var(--muted);font-weight:600;white-space:nowrap;cursor:pointer}
     .tabs button[aria-current="page"]{color:var(--ink);background:var(--raise)}
     /* Hero blocks. */
@@ -161,7 +161,7 @@
     .plane.label span{visibility:visible}
     .plane.near span,.plane.selected span{background:var(--you);color:var(--on-you)}
     .you-marker{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;background:var(--you);border:3px solid var(--on-you)}
-    .you-marker::after,.onboard-you{content:'YOU';padding:0 var(--s1);border-radius:var(--r1);background:var(--you);color:var(--on-you);font-size:var(--t1);line-height:24px;font-weight:800}
+    .you-marker::after,.onboard-you{content:'TU';padding:0 var(--s1);border-radius:var(--r1);background:var(--you);color:var(--on-you);font-size:var(--t1);line-height:24px;font-weight:800}
     .you-marker::after{position:absolute;left:50%;top:16px;transform:translateX(-50%)}
     .you-marker.above::after{top:-32px}
     /* Lines sit on the tiles, so they follow the map light and not the panel theme. */
@@ -414,6 +414,14 @@
       body.ac .credits{left:0}body.ac .credits a{min-height:24px}body.ac .tabs{bottom:calc(env(safe-area-inset-bottom) + 28px);min-height:48px}body.ac .tabs button{min-height:40px}
     }
     body.ac #flight-state:focus{outline:none}
+    /* ===== v2.6.0: Cielo, una scheda piccola e la mappa libera ===== */
+    body.ac #sky-hero{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:0;font-family:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;flex:none}
+    body.ac #sky-hero:disabled{cursor:default}
+    body.ac #sky-hero .hero-num{--hero:40px;margin:0}
+    body.ac #sky-hero>span:empty{display:none}
+    body.ac #view-sky .sheet:not(.expanded){flex:none;margin-top:0}
+    body.ac #view-sky .sheet:not(.expanded) .sheet-body{display:none}
+    body.ac #view-sky .mapctl{margin-top:auto}
     @media(prefers-reduced-motion:reduce){body.ac *,body.ac *::before,body.ac *::after{transition:none!important;animation:none!important}}
   </style>
 </head>
@@ -422,41 +430,29 @@
   <div class="scrim" aria-hidden="true"></div>
   <header class="topbar">
     <div class="brand"><h1 class="t2 strong">FlightHome</h1><p class="t1 muted" id="version">v__FLIGHTHOME_BUILD__</p></div>
-    <button id="new-search" class="btn">Search</button>
-    <button id="feed-status" class="btn status stale" title="Feed status and settings"><i></i><span id="feed-freshness">Waiting for data</span></button>
-    <button id="settings-toggle" class="btn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button id="new-search" class="btn">Cerca</button>
+    <button id="feed-status" class="btn status stale" title="Stato dei dati e impostazioni"><i></i><span id="feed-freshness">In attesa dei dati</span></button>
+    <button id="settings-toggle" class="btn" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </header>
 
   <main>
-    <section id="view-sky" class="view" aria-label="Sky">
-      <div class="hero" id="sky-hero">
-        <p id="sky-kicker" class="t2 strong">Reading your sky</p>
-        <p id="sky-number" class="hero-num" role="timer">—</p>
-        <div class="ident">
-          <div><p id="sky-call" class="t3 clip"></p><p id="sky-route" class="t2 clip"></p><p id="sky-note" class="t1 muted"></p></div>
-        </div>
-        <div id="sky-chips" class="chips" hidden>
-          <div class="tile"><span>Altitude</span><b id="sky-alt"></b></div><div class="tile"><span>Speed</span><b id="sky-speed"></b></div><div class="tile"><span>From you</span><b id="sky-dist"></b></div>
-        </div>
-      </div>
-      <div class="skyact"><button id="sky-follow" class="btn primary" hidden>Follow</button><button id="sky-locate" class="btn primary" data-locate hidden>Use my location</button></div>
+    <section id="view-sky" class="view" aria-label="Cielo">
+      <button type="button" class="hero" id="sky-hero">
+        <span id="sky-kicker" class="t2 strong">Leggo il tuo cielo</span>
+        <span id="sky-number" class="hero-num" role="timer">—</span>
+        <span id="sky-call" class="t2"></span>
+        <span id="sky-note" class="t1 muted"></span>
+      </button>
+      <div class="skyact"><button id="sky-locate" class="btn primary" data-locate hidden>Usa la mia posizione</button></div>
+      <div class="mapctl"><button class="btn zoom" data-zoom="1" aria-label="Ingrandisci">+</button><button class="btn zoom" data-zoom="-1" aria-label="Riduci">−</button><button class="btn" data-recenter>Centra</button></div>
       <div class="sheet glass" id="sky-sheet" hidden>
-        <button class="sheet-head" aria-expanded="false"><span class="t3 strong">Next passes</span><span class="t1 muted" data-count></span></button>
+        <button class="sheet-head" aria-expanded="false"><span class="t3 strong">Aerei in arrivo</span><span class="t1 muted" data-count></span></button>
         <div class="sheet-body" id="sky-passes"></div>
       </div>
     </section>
 
-    <section id="view-map" class="view" aria-label="Map">
-      <form class="search glass" role="search"><input type="search" name="q" maxlength="14" placeholder="Flight no. or callsign" aria-label="Flight number, callsign, registration or ICAO address" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="btn primary" type="submit">Find</button></form>
-      <div class="mapctl"><button class="btn zoom" data-zoom="1" aria-label="Zoom in">+</button><button class="btn zoom" data-zoom="-1" aria-label="Zoom out">−</button><button class="btn" data-recenter>My sky</button></div>
-      <div class="sheet glass" id="map-sheet" hidden>
-        <button class="sheet-head" aria-expanded="false"><span class="t3 strong">Incoming</span><span class="t1 muted" data-count></span></button>
-        <div class="sheet-body" id="map-passes"></div>
-      </div>
-    </section>
-
-    <section id="view-flight" class="view" aria-label="Flight">
-      <form class="search glass" id="flight-search" role="search"><input type="search" name="q" maxlength="14" placeholder="Flight no. or callsign" aria-label="Flight number, callsign, registration or ICAO address" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="btn primary" type="submit">Find</button></form>
+    <section id="view-flight" class="view" aria-label="Cerca">
+      <form class="search glass" id="flight-search" role="search"><input type="search" name="q" maxlength="14" placeholder="Volo o callsign" aria-label="Numero di volo, callsign, marche o indirizzo ICAO" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="btn primary" type="submit">Trova</button></form>
       <div id="flight-state" class="state glass" aria-live="polite" tabindex="-1"></div>
       <div id="flight-hero" class="hero" hidden>
         <div id="flight-route" class="route"><div><p id="route-from" class="t4 strong"></p></div><div class="arc" aria-hidden="true"><svg viewBox="0 0 160 56" preserveAspectRatio="none"><path class="base" d="M0 56Q80 -40 160 56" vector-effect="non-scaling-stroke"/><path class="done" vector-effect="non-scaling-stroke"/></svg><svg class="craft" viewBox="0 0 32 40"></svg></div><div><p id="route-to" class="t4 strong"></p></div></div>
@@ -464,67 +460,67 @@
         <p id="flight-number" class="hero-num"></p>
         <p id="flight-basis" class="t1 muted"></p>
       </div>
-      <div class="mapctl"><button class="btn zoom" data-zoom="1" aria-label="Zoom in">+</button><button class="btn zoom" data-zoom="-1" aria-label="Zoom out">−</button><button class="btn" data-frame hidden>Recenter</button></div>
+      <div class="mapctl"><button class="btn zoom" data-zoom="1" aria-label="Ingrandisci">+</button><button class="btn zoom" data-zoom="-1" aria-label="Riduci">−</button><button class="btn" data-frame hidden>Centra</button></div>
       <div id="flight-sheet" class="sheet glass" hidden>
         <button class="sheet-head" aria-expanded="false"><span id="flight-title" class="t3 strong mono clip"></span><span id="flight-model" class="t1 muted clip"></span></button>
         <div class="sheet-body">
           <p id="flight-pass" class="pill"></p>
           <div class="grid">
-            <div class="tile"><span>Altitude</span><b id="f-alt"></b></div><div class="tile"><span>Speed</span><b id="f-speed"></b></div>
-            <div class="tile"><span>Heading</span><b id="f-heading"></b></div><div class="tile"><span>Distance from you</span><b id="f-dist"></b></div>
-            <div class="tile"><span>Position, estimated between samples</span><b id="f-pos"></b></div><div class="tile"><span>Source and freshness</span><b id="f-source"></b></div>
+            <div class="tile"><span>Quota</span><b id="f-alt"></b></div><div class="tile"><span>Velocità</span><b id="f-speed"></b></div>
+            <div class="tile"><span>Direzione</span><b id="f-heading"></b></div><div class="tile"><span>Distanza da te</span><b id="f-dist"></b></div>
+            <div class="tile"><span>Posizione stimata tra un dato e l'altro</span><b id="f-pos"></b></div><div class="tile"><span>Fonte ed età</span><b id="f-source"></b></div>
           </div>
-          <div class="actions"><button id="onboard" class="btn">Onboard view</button><button id="share-flight" class="btn">Share</button><button id="refresh-flight" class="btn" hidden>Refresh position</button></div>
-          <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Pass alerts</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
-          <details><summary>All flight data</summary><p id="route-summary" class="note t1"></p><dl id="flight-facts" class="facts"></dl></details>
+          <div class="actions"><button id="onboard" class="btn">Vista di bordo</button><button id="share-flight" class="btn">Condividi</button><button id="refresh-flight" class="btn" hidden>Aggiorna posizione</button></div>
+          <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Avvisi di passaggio</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
+          <details><summary>Tutti i dati del volo</summary><p id="route-summary" class="note t1"></p><dl id="flight-facts" class="facts"></dl></details>
         </div>
       </div>
     </section>
 
-    <section id="view-home" class="view" aria-label="Home Sky">
+    <section id="view-home" class="view" aria-label="Archivio">
       <div class="page" id="home-page" data-state="loading">
-        <div class="hero"><p id="home-kicker" class="t2 strong">Over your sky</p><p id="home-number" class="hero-num">–</p><p id="home-caption" class="t2"></p><p id="history-period" class="t1 muted">Loading local history…</p><button id="history-retry" class="btn" hidden>Try again</button></div>
-        <div class="seg" id="history-days" role="group" aria-label="Period"><button data-days="1" aria-pressed="false">24 hours</button><button data-days="7" aria-pressed="true">7 days</button><button data-days="30" aria-pressed="false">30 days</button></div>
-        <div class="actions" id="home-actions"><button id="share-weekly" class="btn primary">Recap of the last 7 days</button><button id="replay-open" class="btn">Open replay</button></div>
-        <div class="card glass"><h2 class="t3 strong">When it is busy</h2><div id="history-hours" class="hours" role="img"></div><div class="hours-axis"><span>00</span><span>06</span><span>12</span><span>18</span></div><p id="hours-note" class="t1 muted"></p><div id="history-peaks"></div></div>
-        <div class="card glass"><h2 class="t3 strong">How good is the sample</h2><div class="grid"><div class="tile"><span>Sample quality</span><b id="bi-quality">–</b></div><div class="tile"><span>Time covered</span><b id="bi-continuity">–</b></div><div class="tile"><span>Median interval</span><b id="bi-cadence">–</b></div><div class="tile"><span>Gaps over 3 min</span><b id="bi-gaps">–</b></div></div><details><summary>How this is measured</summary><p id="bi-reliability-note" class="note t1"></p><p id="bi-coverage" class="note t1"></p></details></div>
-        <div class="card glass"><h2 class="t3 strong">Top routes</h2><div id="bi-routes"></div></div>
-        <div class="card glass"><details><summary>Totals</summary><div class="grid"><div class="tile"><span>Samples</span><b id="scan-count">–</b></div><div class="tile"><span>Observations</span><b id="observation-count">–</b></div><div class="tile"><span>Sessions</span><b id="bi-sessions">–</b></div><div class="tile"><span>Mean observed</span><b id="bi-observed">–</b></div><div class="tile"><span>Mean route</span><b id="bi-planned">–</b></div></div></details>
-          <details><summary>Airlines and operators</summary><div id="bi-companies"></div></details><details><summary>Aircraft models</summary><div id="bi-models"></div></details><details><summary>Altitudes</summary><div id="history-altitudes"></div></details><details><summary>Aircraft types</summary><div id="history-types"></div></details><details><summary>Callsigns</summary><div id="history-callsigns"></div></details><details><summary>Flight direction</summary><div id="history-directions"></div></details>
-          <details><summary>Export the archive</summary><p class="note t1">Exports are full data files and include the observer coordinates.</p><div class="actions"><button class="btn" data-export="/history/export|csv">Samples CSV</button><button class="btn" data-export="/history/export|json">Samples JSON</button><button class="btn" data-export="/history/sessions-export|csv">Flights CSV</button></div></details></div>
+        <div class="hero"><p id="home-kicker" class="t2 strong">Sopra di te</p><p id="home-number" class="hero-num">–</p><p id="home-caption" class="t2"></p><p id="history-period" class="t1 muted">Carico lo storico…</p><button id="history-retry" class="btn" hidden>Riprova</button></div>
+        <div class="seg" id="history-days" role="group" aria-label="Periodo"><button data-days="1" aria-pressed="false">24 ore</button><button data-days="7" aria-pressed="true">7 giorni</button><button data-days="30" aria-pressed="false">30 giorni</button></div>
+        <div class="actions" id="home-actions"><button id="share-weekly" class="btn primary">Riepilogo di 7 giorni</button><button id="replay-open" class="btn">Rivedi i passaggi</button></div>
+        <div class="card glass"><h2 class="t3 strong">Quando c'è traffico</h2><div id="history-hours" class="hours" role="img"></div><div class="hours-axis"><span>00</span><span>06</span><span>12</span><span>18</span></div><p id="hours-note" class="t1 muted"></p><div id="history-peaks"></div></div>
+        <div class="card glass"><h2 class="t3 strong">Quanto è completo</h2><div class="grid"><div class="tile"><span>Qualità</span><b id="bi-quality">–</b></div><div class="tile"><span>Tempo coperto</span><b id="bi-continuity">–</b></div><div class="tile"><span>Intervallo mediano</span><b id="bi-cadence">–</b></div><div class="tile"><span>Buchi oltre 3 min</span><b id="bi-gaps">–</b></div></div><details><summary>Come è misurato</summary><p id="bi-reliability-note" class="note t1"></p><p id="bi-coverage" class="note t1"></p></details></div>
+        <div class="card glass"><h2 class="t3 strong">Rotte più frequenti</h2><div id="bi-routes"></div></div>
+        <div class="card glass"><details><summary>Totali</summary><div class="grid"><div class="tile"><span>Letture</span><b id="scan-count">–</b></div><div class="tile"><span>Osservazioni</span><b id="observation-count">–</b></div><div class="tile"><span>Passaggi</span><b id="bi-sessions">–</b></div><div class="tile"><span>Tratta vista media</span><b id="bi-observed">–</b></div><div class="tile"><span>Rotta media</span><b id="bi-planned">–</b></div></div></details>
+          <details><summary>Compagnie e operatori</summary><div id="bi-companies"></div></details><details><summary>Modelli</summary><div id="bi-models"></div></details><details><summary>Quote</summary><div id="history-altitudes"></div></details><details><summary>Tipi di aereo</summary><div id="history-types"></div></details><details><summary>Callsign</summary><div id="history-callsigns"></div></details><details><summary>Direzione di volo</summary><div id="history-directions"></div></details>
+          <details><summary>Esporta l'archivio</summary><p class="note t1">I file esportati includono le coordinate dell'osservatore.</p><div class="actions"><button class="btn" data-export="/history/export|csv">Letture CSV</button><button class="btn" data-export="/history/export|json">Letture JSON</button><button class="btn" data-export="/history/sessions-export|csv">Voli CSV</button></div></details></div>
       </div>
       <div id="replay" class="sheet glass" hidden>
-        <div class="sheet-head"><time id="history-time-label" class="t3 strong">No samples</time><button id="replay-close" class="btn" style="margin-left:auto">Close</button></div>
-        <div class="sheet-body"><div class="field"><button id="replay-toggle" class="btn primary">Play</button><input id="history-time" type="range" min="0" max="0" value="0" step="60" aria-label="Replay time"></div><p id="replay-note" class="note t1">Archived positions, not live. Tap an aircraft for its previous hour.</p></div>
+        <div class="sheet-head"><time id="history-time-label" class="t3 strong">Nessuna lettura</time><button id="replay-close" class="btn" style="margin-left:auto">Chiudi</button></div>
+        <div class="sheet-body"><div class="field"><button id="replay-toggle" class="btn primary">Avvia</button><input id="history-time" type="range" min="0" max="0" value="0" step="60" aria-label="Momento da rivedere"></div><p id="replay-note" class="note t1">Posizioni d'archivio, non in diretta. Tocca un aereo per la sua ultima ora.</p></div>
       </div>
     </section>
   </main>
 
   <footer class="credits t1"><a href="https://adsb.fi/" target="_blank" rel="noopener">adsb.fi</a><a href="https://www.adsb.lol/" target="_blank" rel="noopener">adsb.lol</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></footer>
-  <nav class="tabs glass" aria-label="Main"><button data-tab="sky" aria-current="page">Sky</button><button data-tab="map">Map</button><button data-tab="flight">Flight</button><button data-tab="home">Home Sky</button></nav>
-  <div id="onboard-card" class="onboard-card glass" hidden><div id="perspective-status"></div><button id="onboard-exit" class="btn primary">Exit</button></div>
-  <div id="toast" class="toast" role="status" hidden><span></span><button class="btn">Close</button></div>
+  <nav class="tabs glass" aria-label="Sezioni"><button data-tab="sky" aria-current="page">Cielo</button><button data-tab="flight">Cerca</button><button data-tab="home">Archivio</button></nav>
+  <div id="onboard-card" class="onboard-card glass" hidden><div id="perspective-status"></div><button id="onboard-exit" class="btn primary">Esci</button></div>
+  <div id="toast" class="toast" role="status" hidden><span></span><button class="btn">Chiudi</button></div>
 
   <dialog id="settings" class="glass" aria-labelledby="settings-title">
-    <div class="dialog-head"><h2 id="settings-title" class="t3 strong">Settings</h2><button class="btn" data-close>Done</button></div>
-    <div class="block"><h3>Live feed</h3><p id="feed-detail" class="t1 muted"></p><p id="quota" class="t1"></p><p id="render-detail" class="t1 muted"></p></div>
-    <div class="block"><h3>Location</h3><p id="location-note" class="t1 muted">Your browser asks first. On a shared FlightHome this moves the observer for everyone using it.</p><button class="btn" data-locate>Use my location</button></div>
-    <div class="block"><h3>Appearance</h3><div class="seg" role="group" aria-label="Appearance"><button data-appearance="system">System</button><button data-appearance="light">Light</button><button data-appearance="dark">Dark</button></div><p class="t1 muted">Colours of panels and text. Map light below only changes the map.</p></div>
-    <div class="block"><h3>Map light</h3><div class="seg" role="group" aria-label="Map light"><button data-light="auto">Auto</button><button data-light="day">Day</button><button data-light="sunset">Sunset</button><button data-light="night">Night</button></div><p id="light-note" class="t1 muted"></p></div>
-    <div class="block"><h3>Pass alerts</h3>
-      <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Alert me</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
-      <label class="field">Passing within <select id="alert-radius"><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
-      <label class="field">In the next <select id="alert-minutes"><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
-      <p class="t1 muted">Alerts are straight-line predictions and need this page open. One alert per aircraft every 30 minutes.</p></div>
+    <div class="dialog-head"><h2 id="settings-title" class="t3 strong">Impostazioni</h2><button class="btn" data-close>Fine</button></div>
+    <div class="block"><h3>Dati in diretta</h3><p id="feed-detail" class="t1 muted"></p><p id="quota" class="t1"></p><p id="render-detail" class="t1 muted"></p></div>
+    <div class="block"><h3>Posizione</h3><p id="location-note" class="t1 muted">Il browser chiede il permesso. Se condividi FlightHome, la posizione cambia per tutti.</p><button class="btn" data-locate>Usa la mia posizione</button></div>
+    <div class="block"><h3>Aspetto</h3><div class="seg" role="group" aria-label="Aspetto"><button data-appearance="system">Sistema</button><button data-appearance="light">Chiaro</button><button data-appearance="dark">Scuro</button></div><p class="t1 muted">Colori di pannelli e testi. La luce qui sotto cambia solo la mappa.</p></div>
+    <div class="block"><h3>Luce della mappa</h3><div class="seg" role="group" aria-label="Luce della mappa"><button data-light="auto">Auto</button><button data-light="day">Giorno</button><button data-light="sunset">Tramonto</button><button data-light="night">Notte</button></div><p id="light-note" class="t1 muted"></p></div>
+    <div class="block"><h3>Avvisi di passaggio</h3>
+      <button class="toggle" data-alerts role="switch" aria-checked="false"><span><b>Avvisami</b><span class="t1 muted" data-alert-rule></span></span><span class="switch"></span></button>
+      <label class="field">Entro <select id="alert-radius"><option value="1">1 km</option><option value="2">2 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
+      <label class="field">Nei prossimi <select id="alert-minutes"><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
+      <p class="t1 muted">Sono stime in linea retta e serve la pagina aperta. Un avviso per aereo ogni 30 minuti.</p></div>
 
-    <div class="block"><h3>Reading the map</h3><div class="legend t1" id="legend"></div></div>
-    <div class="block"><p class="t1 muted">Positions: <a href="https://adsb.fi/">adsb.fi</a> and <a href="https://www.adsb.lol/">adsb.lol</a>. Routes and aircraft: HexDB. Map: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p><p class="t1 muted">FlightHome v__FLIGHTHOME_BUILD__</p></div>
+    <div class="block"><h3>Leggere la mappa</h3><div class="legend t1" id="legend"></div></div>
+    <div class="block"><p class="t1 muted">Posizioni: <a href="https://adsb.fi/">adsb.fi</a> e <a href="https://www.adsb.lol/">adsb.lol</a>. Rotte e aerei: HexDB. Mappa: OpenStreetMap contributors, Leaflet, OpenFreeMap, Mapterhorn.</p><p class="t1 muted">FlightHome v__FLIGHTHOME_BUILD__</p></div>
   </dialog>
   <dialog id="share" class="glass" aria-labelledby="share-title">
-    <div class="dialog-head"><h2 id="share-title" class="t3 strong">Share</h2><button class="btn" data-close>Close</button></div>
-    <canvas id="share-canvas" role="img" aria-label="Preview of the picture to share"></canvas>
-    <button id="share-location" class="toggle" role="switch" aria-checked="false"><span><b>Include my location</b><span class="t1 muted">Off: your coordinates are not in the picture.</span></span><span class="switch"></span></button>
-    <div class="actions"><button id="share-send" class="btn primary" hidden>Share picture</button><button id="share-save" class="btn">Save PNG</button></div>
+    <div class="dialog-head"><h2 id="share-title" class="t3 strong">Condividi</h2><button class="btn" data-close>Chiudi</button></div>
+    <canvas id="share-canvas" role="img" aria-label="Anteprima dell'immagine"></canvas>
+    <button id="share-location" class="toggle" role="switch" aria-checked="false"><span><b>Includi la mia posizione</b><span class="t1 muted">Spento: le tue coordinate non compaiono.</span></span><span class="switch"></span></button>
+    <div class="actions"><button id="share-send" class="btn primary" hidden>Condividi immagine</button><button id="share-save" class="btn">Salva PNG</button></div>
   </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -536,6 +532,7 @@
     const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const setText=(node,text)=>{if(node&&node.textContent!==text)node.textContent=text};
     const NEAR_KM=10;            // A pass counts as "near you" within this predicted distance.
+    const SEEN_KM=30;              // Farther passes are not announced: there is nothing to look up at.
     const HORIZON_MIN=15;        // Matches the server's linear closest-pass horizon.
 
     /* ---------- Map ---------- */
@@ -544,7 +541,7 @@
 
 
     /* ---------- State ---------- */
-    $('leaflet-map').setAttribute('role','region');$('leaflet-map').setAttribute('aria-label','Live map. Arrow keys move it, plus and minus zoom. The same aircraft are in the lists.');
+    $('leaflet-map').setAttribute('role','region');$('leaflet-map').setAttribute('aria-label','Mappa in diretta. Le frecce la spostano, più e meno fanno zoom. Gli stessi aerei sono nella lista.');
     let view='sky',center=[0,0],radius=100,located=false,mapReady=false,youMarker=null,locationEpoch=0;
     let flights=[],skyPasses=[],snapshotKey='',snapshotAt=0,skySnapshotAt=0,feedError=null,retryAt=null,pollInterval=15,feedArea='',feedLimited=false,offline=false,latestLiveData=null;
     let active=null,flightState='empty',searchResults=[],lastQuery='',searchInfo={};
@@ -566,16 +563,16 @@
     // Straight-line arrival estimate. Returns a reason instead of a number whenever the filed route cannot be trusted.
     function arrivalEstimate(plane,pos){
       const stops=(plane.route_airports||[]).filter(s=>num(s.lat)!=null&&num(s.lon)!=null).map(s=>({...s,lat:Number(s.lat),lon:Number(s.lon)}));
-      if(stops.length<2)return{reason:'No route is on file for this callsign, so arrival is not estimated.'};
+      if(stops.length<2)return{reason:'Per questo callsign non c\'è una rotta, quindi l\'arrivo non è stimato.'};
       let leg=null;for(let i=0;i<stops.length-1;i++){const a=stops[i],b=stops[i+1],length=distance(a.lat,a.lon,b.lat,b.lon),flown=distance(a.lat,a.lon,pos.lat,pos.lon),left=distance(pos.lat,pos.lon,b.lat,b.lon),detour=flown+left-length;if(!leg||detour<leg.detour)leg={a,b,length,flown,left,detour}}
-      const base={from:leg.a,to:leg.b,left:leg.left,progress:leg.flown/Math.max(1,leg.flown+leg.left)},code=s=>s.iata||s.icao||'the airport',heading=num(plane.heading_deg);
-      if(leg.detour>Math.max(150,leg.length*.25))return{...base,doubt:true,reason:`The route on file (${code(leg.a)} to ${code(leg.b)}) does not fit this position, so arrival is not estimated.`};
-      if(heading!=null&&leg.flown>150&&leg.left>150&&angleGap(heading,bearingBetween(pos,leg.b))>100)return{...base,doubt:true,reason:`This aircraft is flying away from ${code(leg.b)}, the destination on file, so arrival is not estimated.`};
-      const speed=num(plane.speed_kt);if(speed==null||speed<60)return{...base,reason:'No usable speed in the latest sample, so arrival is not estimated.'};
+      const base={from:leg.a,to:leg.b,left:leg.left,progress:leg.flown/Math.max(1,leg.flown+leg.left)},code=s=>s.iata||s.icao||'l\'aeroporto',heading=num(plane.heading_deg);
+      if(leg.detour>Math.max(150,leg.length*.25))return{...base,doubt:true,reason:`La rotta nota (${code(leg.a)} - ${code(leg.b)}) non torna con la posizione, quindi l\'arrivo non è stimato.`};
+      if(heading!=null&&leg.flown>150&&leg.left>150&&angleGap(heading,bearingBetween(pos,leg.b))>100)return{...base,doubt:true,reason:`L\'aereo si sta allontanando da ${code(leg.b)}, la destinazione nota, quindi l\'arrivo non è stimato.`};
+      const speed=num(plane.speed_kt);if(speed==null||speed<60)return{...base,reason:'Manca la velocità, quindi l\'arrivo non è stimato.'};
       // Long legs assume cruise speed once the climb ends; the last 80 km assume a normal approach speed.
       const family=aircraftFamily(plane),cruise=cruiseKt[family]||450,landing=approachKt[family]||220,final=Math.min(leg.left,80),rest=leg.left-final,climbing=rest>220&&speed<cruise*.85,km=kt=>kt*1.852;
       const hours=(climbing?150/km((speed+cruise)/2)+(rest-150)/km(cruise):rest/km(speed))+final/km(rest>0?landing:Math.min(speed,landing));
-      return{...base,hours,basis:`Straight line on the route on file${climbing?`, ${cruise} kt cruise`:''}${speed>landing||rest>0?`${climbing?' and':','} slower approach assumed`:''}.`};
+      return{...base,hours,basis:`In linea retta sulla rotta nota${climbing?`, crociera a ${cruise} kt`:''}${speed>landing||rest>0?`${climbing?' e':','} avvicinamento più lento`:''}.`};
     }
 
     /* ---------- Formatting ---------- */
@@ -585,14 +582,14 @@
       return (m?m+unit('min')+' ':'')+s+unit('s');
     }
     const ageText=s=>s<100?`${Math.round(s)} s`:s<5400?`${Math.round(s/60)} min`:`${Math.round(s/3600)} h`;
-    const kmText=km=>`${km<100?km.toFixed(1):Math.round(km).toLocaleString('en-GB')} km`;
-    const ftText=ft=>ft==null?'N/A':`${Math.round(ft).toLocaleString('en-GB')} ft`;
-    const ktText=kt=>num(kt)==null?'N/A':`${Math.round(kt)} kt`;
-    const compass=deg=>['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8];
+    const kmText=km=>`${km<100?km.toFixed(1).replace('.',','):Math.round(km).toLocaleString('it-IT')} km`;
+    const ftText=ft=>ft==null?'n.d.':`${Math.round(ft).toLocaleString('it-IT')} ft`;
+    const ktText=kt=>num(kt)==null?'n.d.':`${Math.round(kt)} kt`;
+    const compass=deg=>['N','NE','E','SE','S','SO','O','NO'][Math.round(deg/45)%8];
     const callOf=p=>{const call=String(p.callsign||'').trim();return call&&call!=='N/A'?call:String(p.registration||p.hex||'').toUpperCase()};
-    const formatTime=t=>t?new Date(t*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'–';
+    const formatTime=t=>t?new Date(t*1000).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'}):'–';
     const airportCode=(p,end)=>{const stops=p.route_airports||[],s=end==='from'?stops[0]:stops[stops.length-1];return s?.iata||s?.icao||null};
-    const routeCodes=p=>{const a=airportCode(p,'from'),b=airportCode(p,'to');return a&&b?`${a} → ${b}`:'Route not on file'};
+    const routeCodes=p=>{const a=airportCode(p,'from'),b=airportCode(p,'to');return a&&b?`${a} → ${b}`:'Rotta non nota'};
 
     /* ---------- Aircraft symbols: shape = family, colour = relevance to you ---------- */
     function aircraftFamily(plane){const code=String(plane.aircraft_type||'').toUpperCase(),model=String(plane.type||plane.model||'').toUpperCase();if(/^H[0-9A-Z]/.test(code)||/^R(22|44|66)$/.test(code)||/^EC[0-9]/.test(code)||/HELICOPTER|ROBINSON|EUROCOPTER|BELL\s*(206|407|412|429)|SIKORSKY/.test(model))return'heli';if(/FIGHTER|EUROFIGHTER|F-\d|MILITARY|TYPHOON|RAFALE/.test(model))return'military';if(/^A38|^B74/.test(code)||/A380|747/.test(model))return'super';if(/^A33|^A34|^A35|^B76|^B77|^B78/.test(code)||/A330|A340|A350|767|777|787/.test(model))return'wide';if(/^AT[0-9]|^DH[0-9]|^DHC|^Q[0-9]/.test(code)||/ATR|DASH.?8|Q400|TWIN OTTER|SAAB 34|TURBOPROP/.test(model))return'prop';if(/^CRJ|^E1[0-9]|^ERJ/.test(code)||/CRJ|EMBRAER|ERJ.?1|REGIONAL JET/.test(model))return'regional';if(/^A31[0-9]|^A22[0-9]|^BCS[0-9]|^B73[0-9]|^B38[0-9]/.test(code)||/A220|A318|A319|A320|A321|737/.test(model))return'narrow';if(/^C[0-9]{3}|^PA[0-9]|^SR[0-9]|^PC1/.test(code)||/CESSNA|CITATION|BEECH|GULFSTREAM|LEARJET|PIPER|CIRRUS|KING AIR|PILATUS/.test(model))return'business';return'unknown'}
@@ -605,12 +602,12 @@
       business:'<path d="M16 2 18 14 27 23 27 26 18 23 18 33 22 37 22 39 16 37 10 39 10 37 14 33 14 23 5 26 5 23 14 14Z"/><circle cx="16" cy="4" r="1.3"/>',
       military:'<path d="M16 1 19 14 30 25 30 28 18 23 17 36 25 39 16 37 7 39 15 36 14 23 2 28 2 25 13 14Z"/>'};
     const aircraftSvg=family=>`<svg viewBox="0 0 32 40" aria-hidden="true">${aircraftShapes[family]||aircraftShapes.narrow}</svg>`;
-    const typeOf=p=>p.aircraft_type?String(p.aircraft_type).toUpperCase():String(p.type||p.model||'type N/A').slice(0,16);
-    function makeMarker(plane,onClick){const icon=L.divIcon({className:'',html:`<div class="plane" title="${esc(plane.type||plane.aircraft_model||'Aircraft')}">${aircraftSvg(aircraftFamily(plane))}<span></span></div>`,iconSize:[48,48],iconAnchor:[24,24]});const marker=L.marker([plane.lat,plane.lon],{icon,keyboard:false}).addTo(map);marker.on('click',onClick);marker.fh={plane};paintMarker(marker,plane);return marker}
+    const typeOf=p=>p.aircraft_type?String(p.aircraft_type).toUpperCase():String(p.type||p.model||'tipo n.d.').slice(0,16);
+    function makeMarker(plane,onClick){const icon=L.divIcon({className:'',html:`<div class="plane" title="${esc(plane.type||plane.aircraft_model||'Aereo')}">${aircraftSvg(aircraftFamily(plane))}<span></span></div>`,iconSize:[48,48],iconAnchor:[24,24]});const marker=L.marker([plane.lat,plane.lon],{icon,keyboard:false}).addTo(map);marker.on('click',onClick);marker.fh={plane};paintMarker(marker,plane);return marker}
     let headingReference=null;
     function paintMarker(marker,plane){marker.fh.plane=plane;const node=marker.getElement()?.firstElementChild;if(!node)return;node.firstElementChild.style.transform=`rotate(${(num(plane.heading_deg)||0)-(headingReference||0)}deg)`;node.classList.toggle('near',plane.passAt!=null&&plane.cpa_distance_km<=NEAR_KM&&!historyMode);node.classList.toggle('selected',active?.plane.hex===plane.hex&&view==='flight');setText(node.lastElementChild,labelOf(plane));marker.setZIndexOffset(node.classList.contains('selected')?2000:node.classList.contains('near')?1000:0)}
     // Label: callsign plus minutes to the closest pass when one is predicted.
-    function labelOf(p){const left=p.passAt==null||historyMode?null:(p.passAt-Date.now())/60000;return callOf(p)+(left==null||left<-.25?'':left<1?' · now':` · ${Math.round(left)} min`)}
+    function labelOf(p){const left=p.passAt==null||historyMode?null:(p.passAt-Date.now())/60000;return callOf(p)+(left==null||left<-.25?'':left<1?' · ora':` · ${Math.round(left)} min`)}
     // Place the followed aircraft and nearby passes first. Lower priority traffic remains reachable in the list.
     function declutter(){
       const gap=openArea(),small=!wide.matches&&gap.bottom-gap.top<56;if(small)document.body.dataset.gap='small';else delete document.body.dataset.gap;
@@ -695,7 +692,7 @@
       all('[data-tab]').forEach(b=>b.dataset.tab===next?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
       if(next==='home')enterHistory();renderPasses(true);if(next==='flight')renderFlight();if(next==='sky')tickSky();fitChrome();
       markers.forEach(m=>paintMarker(m,m.fh.plane));syncTrackLayers();updateLink(Date.now());
-      if(frame&&next==='sky')frameHome();if(frame&&next==='flight'&&flightState==='found')frameFlight();if(frame&&next==='map')frameHome();
+      if(frame&&next==='sky')frameHome();if(frame&&next==='flight'&&flightState==='found')frameFlight();
       declutter();
     }
     function syncScrim(){$('leaflet-map').tabIndex=view==='home'&&!replaying?-1:0}
@@ -724,47 +721,46 @@
     let toastTimer=null;function toast(text,ms=8000){$('toast').firstElementChild.textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,ms)}$('toast').lastElementChild.onclick=()=>$('toast').hidden=true;
     $('settings-toggle').onclick=$('feed-status').onclick=()=>{$('settings').showModal();updateFreshness();$('settings').scrollTop=0};
     all('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
-    $('legend').innerHTML=[['<line x1="0" y1="8" x2="48" y2="8" stroke="var(--track)" stroke-width="3"/>','Observed track, from recorded positions'],['<line x1="0" y1="8" x2="48" y2="8" stroke="var(--muted)" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>','Route on file, indicative only'],['<line x1="2" y1="8" x2="46" y2="8" stroke="var(--track)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>','From the aircraft to you'],['<circle cx="24" cy="8" r="7" fill="var(--you)" stroke="var(--on-you)" stroke-width="2"/>',`You, and aircraft predicted within ${NEAR_KM} km`]].map(([shape,text])=>`<svg viewBox="0 0 48 16" aria-hidden="true">${shape}</svg><span>${text}</span>`).join('');
+    $('legend').innerHTML=[['<line x1="0" y1="8" x2="48" y2="8" stroke="var(--track)" stroke-width="3"/>','Traccia osservata'],['<line x1="0" y1="8" x2="48" y2="8" stroke="var(--muted)" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>','Rotta nota, indicativa'],['<line x1="2" y1="8" x2="46" y2="8" stroke="var(--track)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>','Dall\'aereo a te'],['<circle cx="24" cy="8" r="7" fill="var(--you)" stroke="var(--on-you)" stroke-width="2"/>',`Tu, e gli aerei che passano entro ${NEAR_KM} km`]].map(([shape,text])=>`<svg viewBox="0 0 48 16" aria-hidden="true">${shape}</svg><span>${text}</span>`).join('');
 
     /* ---------- Sky and passes ---------- */
-    const orderedPasses=()=>{const now=Date.now();return skyPasses.filter(p=>p.passAt>now-15000).sort((a,b)=>a.passAt-b.passAt)};
-    function heroPass(){const list=orderedPasses();return list.find(p=>p.cpa_distance_km<=NEAR_KM)||list.reduce((best,p)=>!best||p.cpa_distance_km<best.cpa_distance_km?p:best,null)}
+    const orderedPasses=()=>{const now=Date.now();return skyPasses.filter(p=>p.passAt>now-15000&&p.cpa_distance_km<=SEEN_KM).sort((a,b)=>a.passAt-b.passAt)};
+    function heroPass(){return orderedPasses()[0]||null}
     const telemetryOf=hex=>telemetryByKey.get(hex)||telemetryByKey.get(`search:${hex}`);
-    const retryText=()=>{const s=(retryAt||0)-Date.now()/1000;return s>1?`Next try in ${ageText(s)}.`:'Trying again now.'};
-    const oneProblem=(name,p)=>!p?'':p.status===403?`${name} refused the request (403).`:p.status===429?`${name} rate limit reached (429).`:p.status>=400?`${name} failed (HTTP ${p.status}).`:`${name} did not answer.`;
-    function problemText(){const x=latestLiveData?.problems||{};return[oneProblem(latestLiveData?.primary_name||'adsb.fi',x.primary),oneProblem('adsb.lol',x.backup)].filter(Boolean).join(' ')||(feedError==='budget'||feedError==='reserve'?'The backup allowance for updates is used until 00:00 UTC.':'The aircraft data providers did not answer.')}
+    const retryText=()=>{const s=(retryAt||0)-Date.now()/1000;return s>1?`Nuovo tentativo tra ${ageText(s)}.`:'Riprovo adesso.'};
+    const oneProblem=(name,p)=>!p?'':p.status===403?`${name} ha rifiutato la richiesta (403).`:p.status===429?`${name}: troppe richieste (429).`:p.status>=400?`${name}: errore ${p.status}.`:`${name} non ha risposto.`;
+    function problemText(){const x=latestLiveData?.problems||{};return[oneProblem(latestLiveData?.primary_name||'adsb.fi',x.primary),oneProblem('adsb.lol',x.backup)].filter(Boolean).join(' ')||(feedError==='budget'||feedError==='reserve'?'La quota di riserva è esaurita fino alle 00:00 UTC.':'Le fonti dei dati non hanno risposto.')}
     function tickSky(){
-      const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;$('sky-hero').classList.toggle('ask',!located);$('sky-hero').classList.toggle('quiet',!has);
+      const now=Date.now(),p=heroPass(),has=located&&!!p,card=$('sky-hero');$('sky-locate').hidden=located||!latestLiveData;card.disabled=!has;card.classList.toggle('ask',!located);card.classList.toggle('quiet',!has);
       all('[data-recenter]').forEach(b=>b.hidden=!located);
-      const say=(kicker,note)=>{setText($('sky-kicker'),kicker);setText($('sky-call'),'');$('sky-call').dataset.html='';setText($('sky-route'),'');setText($('sky-note'),note)};
-      if(offline&&!has)return say('FlightHome is not answering','Check the connection. Trying again every second.');
-      if(!located){if(!latestLiveData)return say('Reading your sky','First sample within ~30 s.');return say('Where is your sky?','Set a location to see which aircraft pass near you, and when. On a shared FlightHome it changes for everyone using it.')}
+      const say=(kicker,note)=>{setText($('sky-kicker'),kicker);setText($('sky-call'),'');$('sky-call').dataset.html='';setText($('sky-note'),note)};
+      if(offline&&!has)return say('FlightHome non risponde','Controlla la connessione. Riprovo ogni secondo.');
+      if(!located){if(!latestLiveData)return say('Leggo il tuo cielo','Primi dati entro circa 30 s.');return say('Dove sei?','Imposta la posizione per sapere quali aerei ti passano vicino. Se condividi FlightHome, cambia per tutti.')}
       if(!p){const age=skySnapshotAt?now/1000-skySnapshotAt:null;
-        if(feedError&&age==null)return say('No aircraft data yet',`${problemText()} ${retryText()}`);
-        if(age==null)return say('Reading your sky','First sample within ~30 s.');
-        if(feedError||age>90)return say('No recent aircraft data',`Last sample ${ageText(age)} ago.${feedError?` ${problemText()} ${retryText()}`:''}`);
-        return say('Nothing on its way',`No pass predicted in the next ${HORIZON_MIN} minutes. Coverage depends on local receivers.`)}
-      const near=p.cpa_distance_km<=NEAR_KM,left=p.passAt-now;setText($('sky-kicker'),near?'Closest pass in':`Nothing within ${NEAR_KM} km. Best pass in`);const hero=left<=0?'Now':clock(left,true);if($('sky-number').innerHTML!==hero)$('sky-number').innerHTML=hero;
-      const call=`<span class="mono strong">${esc(callOf(p))}</span> ${esc(p.company||'')}`;if($('sky-call').dataset.html!==call){$('sky-call').dataset.html=call;$('sky-call').innerHTML=call}
-      setText($('sky-route'),`${routeCodes(p)} · ${typeOf(p)}`);setText($('sky-note'),`${kmText(p.cpa_distance_km)} from you at the closest. Straight-line estimate${now/1000-skySnapshotAt>90?`, sample ${ageText(now/1000-skySnapshotAt)} old`:''}.`);
-      const t=telemetryOf(p.hex);if(t){const pos=projectedPosition(t,now);setText($('sky-alt'),ftText(pos.altitude));setText($('sky-speed'),ktText(p.speed_kt));setText($('sky-dist'),kmText(distance(center[0],center[1],pos.lat,pos.lon)))}
+        if(feedError&&age==null)return say('Ancora nessun dato',`${problemText()} ${retryText()}`);
+        if(age==null)return say('Leggo il tuo cielo','Primi dati entro circa 30 s.');
+        if(feedError||age>90)return say('Nessun dato recente',`Ultimi dati ${ageText(age)} fa.${feedError?` ${problemText()} ${retryText()}`:''}`);
+        return say('Nessun aereo in arrivo',`Nessun passaggio entro ${SEEN_KM} km nei prossimi ${HORIZON_MIN} minuti.`)}
+      const left=p.passAt-now;setText($('sky-kicker'),'Prossimo aereo tra');const hero=left<=0?'Ora':clock(left,true);if($('sky-number').innerHTML!==hero)$('sky-number').innerHTML=hero;
+      const route=airportCode(p,'from')&&airportCode(p,'to')?routeCodes(p):p.company||'';
+      const call=`<span class="mono strong">${esc(callOf(p))}</span> ${esc(route)}`;if($('sky-call').dataset.html!==call){$('sky-call').dataset.html=call;$('sky-call').innerHTML=call}
+      setText($('sky-note'),`Passa a ${kmText(p.cpa_distance_km)} da te${now/1000-skySnapshotAt>90?`, dati di ${ageText(now/1000-skySnapshotAt)} fa`:''}. Tocca per seguirlo.`);
     }
-    $('sky-follow').onclick=()=>{const p=heroPass();if(p)openFlight(p)};
-    const passRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="when ${p.cpa_distance_km<=NEAR_KM?'near':''}"><b data-pass="${p.passAt}"></b><span class="t1 muted" style="display:block">at ${kmText(p.cpa_distance_km)}</span></span></button>`;
-    const farRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="t1 muted">${located?`${kmText(p.distance_km)} away`:''}</span></button>`;
+    $('sky-hero').onclick=()=>{const p=heroPass();if(p)openFlight(p)};
+    const passRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="when ${p.cpa_distance_km<=NEAR_KM?'near':''}"><b data-pass="${p.passAt}"></b><span class="t1 muted" style="display:block">passa a ${kmText(p.cpa_distance_km)}</span></span></button>`;
+    const farRow=p=>`<button class="row" data-hex="${esc(p.hex)}"><span><b class="mono">${esc(callOf(p))}</b> ${esc(routeCodes(p))}<span class="t1 muted clip" style="display:block">${esc([p.company,typeOf(p)].filter(Boolean).join(' · '))}</span></span><span class="t1 muted">${located?`a ${kmText(p.distance_km)}`:''}</span></button>`;
     let passSignature='';
     function renderPasses(force=false){
-      const list=orderedPasses(),near=list.filter(p=>p.cpa_distance_km<=NEAR_KM),far=list.filter(p=>p.cpa_distance_km>NEAR_KM),signature=[snapshotKey,located,!!latestLiveData,!!skySnapshotAt,list.map(p=>p.hex).join()].join('|');
-      if(force||signature!==passSignature){passSignature=signature;const held=document.activeElement?.closest('.row[data-hex]'),heldRoot=held?.closest('#sky-passes,#map-passes')?.id;
-        const groups=(near.length?`<p class="group">Within ${NEAR_KM} km of you</p>${near.map(passRow).join('')}`:'')+(far.length?`<p class="group">Farther out</p>${far.map(passRow).join('')}`:''),empty=`<p class="note">${located?skySnapshotAt?'No predicted passes right now.':'Waiting for the first sample.':latestLiveData?'Set a location to see passes.':'Waiting for FlightHome to answer.'}</p>`;
-        $('sky-passes').innerHTML=groups||empty;const others=flights.filter(p=>p.passAt==null).sort((a,b)=>a.distance_km-b.distance_km);
-        $('map-passes').innerHTML=(groups||empty)+(others.length?`<p class="group">On the map, no pass predicted</p>${others.map(farRow).join('')}`:'');
-        setText($('sky-passes').parentElement.querySelector('[data-count]'),located?`${near.length} near, ${far.length} farther`:'');setText($('map-passes').parentElement.querySelector('[data-count]'),located?`${list.length} incoming, ${flights.length} in area`:'');
-        if(heldRoot)(all('.row',$(heldRoot)).find(n=>n.dataset.hex===held.dataset.hex)||$(heldRoot).parentElement.querySelector('.sheet-head')).focus({preventScroll:true})}
-      for(const [id,show] of [['sky-sheet',list.length>0],['map-sheet',list.length>0||flights.some(p=>p.passAt==null)]]){const sheet=$(id);if(sheet.hidden===!show)continue;if(!show&&sheet.classList.contains('expanded'))toggleSheet(sheet,false);sheet.hidden=!show;fitChrome()}
-      const now=Date.now();all('[data-pass]').forEach(n=>{const left=n.dataset.pass-now;setText(n,left<=0?'Now':clock(left))});
+      const list=orderedPasses(),others=flights.filter(p=>!list.some(q=>q.hex===p.hex)).sort((a,b)=>a.distance_km-b.distance_km),signature=[snapshotKey,located,!!latestLiveData,!!skySnapshotAt,list.map(p=>p.hex).join()].join('|');
+      if(force||signature!==passSignature){passSignature=signature;const held=document.activeElement?.closest('#sky-passes .row[data-hex]');
+        const rows=list.map(passRow).join('')+(others.length?`<p class="group">Altri sulla mappa</p>${others.map(farRow).join('')}`:'');
+        $('sky-passes').innerHTML=rows||`<p class="note">${located?'Nessun aereo al momento.':'Imposta la posizione per vedere i passaggi.'}</p>`;
+        setText($('sky-sheet').querySelector('[data-count]'),located?String(list.length):'');
+        if(held)(all('.row',$('sky-passes')).find(n=>n.dataset.hex===held.dataset.hex)||$('sky-sheet').querySelector('.sheet-head')).focus({preventScroll:true})}
+      {const sheet=$('sky-sheet'),show=list.length>0||others.length>0;if(sheet.hidden===show){if(!show&&sheet.classList.contains('expanded'))toggleSheet(sheet,false);sheet.hidden=!show;fitChrome()}}
+      const now=Date.now();all('[data-pass]').forEach(n=>{const left=n.dataset.pass-now;setText(n,left<=0?'Ora':clock(left))});
     }
-    all('#sky-passes,#map-passes,#flight-state').forEach(root=>root.addEventListener('click',e=>{const row=e.target.closest('[data-hex]');if(!row)return;const p=(root.id==='flight-state'&&searchResults.find(f=>f.hex===row.dataset.hex))||flights.find(f=>f.hex===row.dataset.hex)||skyPasses.find(f=>f.hex===row.dataset.hex)||searchResults.find(f=>f.hex===row.dataset.hex);if(p)openFlight(p)}));
+    all('#sky-passes,#flight-state').forEach(root=>root.addEventListener('click',e=>{const row=e.target.closest('[data-hex]');if(!row)return;const p=(root.id==='flight-state'&&searchResults.find(f=>f.hex===row.dataset.hex))||flights.find(f=>f.hex===row.dataset.hex)||skyPasses.find(f=>f.hex===row.dataset.hex)||searchResults.find(f=>f.hex===row.dataset.hex);if(p)openFlight(p)}));
 
     /* ---------- Flight view ---------- */
     function openFlight(plane,updatedAt){const at=updatedAt||plane.sampleAt||(flights.includes(plane)?snapshotAt:skySnapshotAt)||snapshotAt;
@@ -784,17 +780,17 @@
       const found=flightState==='found'&&!!active;document.body.dataset.flight=found?'found':'none';$('flight-hero').hidden=$('flight-sheet').hidden=!found;$('flight-search').hidden=found;$('flight-state').hidden=found;all('[data-frame]').forEach(b=>b.hidden=!found);
       if(!found){renderFlightState();syncScrim();return}
       const p=active.plane;setText($('flight-title'),active.ticket||callOf(p));setText($('flight-model'),[active.ticket&&active.ticket!==callOf(p)?callOf(p):'',p.company,typeOf(p)].filter(Boolean).join(' · '));
-      setText($('f-heading'),num(p.heading_deg)==null?'N/A':`${Math.round(p.heading_deg)}° ${compass(p.heading_deg)}`);
+      setText($('f-heading'),num(p.heading_deg)==null?'n.d.':`${Math.round(p.heading_deg)}° ${compass(p.heading_deg)}`);
       const climb=num(p.vertical_rate_fpm);setText($('f-speed'),ktText(p.speed_kt));
-      $('flight-facts').innerHTML=facts([['Aircraft',p.type],['Registration',p.registration||'N/A'],['ICAO address',String(p.hex).toUpperCase()],['Operator',p.company||p.airline_code],['Origin on file',p.origin],['Destination on file',p.destination],['Route source',p.route_source],['Route updated',p.route_updated_at?String(p.route_updated_at).slice(0,10):'N/A'],['Climb or descent',climb==null?'N/A':`${climb} ft/min`],['Altitude at closest pass',p.cpa_altitude_ft==null?'N/A':ftText(p.cpa_altitude_ft)],['Squawk',p.squawk],['Emergency',p.emergency],['ADS-B category',p.category],['Last reported position',`${Number(p.lat).toFixed(4)}, ${Number(p.lon).toFixed(4)}`],['Last reported altitude',ftText(num(p.altitude_ft))],['Messages received',p.messages]]);
+      $('flight-facts').innerHTML=facts([['Aereo',p.type],['Marche',p.registration||'N/A'],['Indirizzo ICAO',String(p.hex).toUpperCase()],['Operatore',p.company||p.airline_code],['Partenza',p.origin],['Destinazione',p.destination],['Fonte rotta',p.route_source],['Rotta aggiornata',p.route_updated_at?String(p.route_updated_at).slice(0,10):'N/A'],['Salita o discesa',climb==null?'n.d.':`${climb} ft/min`],['Quota al passaggio',p.cpa_altitude_ft==null?'n.d.':ftText(p.cpa_altitude_ft)],['Squawk',p.squawk],['Emergenza',p.emergency],['Categoria ADS-B',p.category],['Ultima posizione',`${Number(p.lat).toFixed(4)}, ${Number(p.lon).toFixed(4)}`],['Ultima quota',ftText(num(p.altitude_ft))],['Messaggi ricevuti',p.messages]]);
       tickFlight();syncScrim();
     }
     function passText(p,pos,now,landsAt=Infinity){
-      if(!located)return['Set your location to see the closest pass',false];
-      if(p.passAt!=null&&p.passAt>landsAt)return[`Lands before passing you (${kmText(p.cpa_distance_km)} in ${clock(p.passAt-now)})`,false];
-      if(p.passAt!=null&&p.passAt>now-15000)return[`Closest to you ${p.passAt<=now?'now':`in ${clock(p.passAt-now)}`} at ${kmText(p.cpa_distance_km)}`,true];
-      const heading=num(p.heading_deg),speed=num(p.speed_kt);if(heading==null||speed==null||speed<20)return['No closest pass: heading or speed missing',false];
-      return[angleGap(heading,bearingBetween(pos,{lat:center[0],lon:center[1]}))>90?'Moving away from you':`No pass predicted in the next ${HORIZON_MIN} min`,false];
+      if(!located)return['Imposta la posizione per vedere il passaggio',false];
+      if(p.passAt!=null&&p.passAt>landsAt)return[`Atterra prima di passare da te`,false];
+      if(p.passAt!=null&&p.passAt>now-15000)return[`${p.passAt<=now?'Ora':`Tra ${clock(p.passAt-now)}`} passa a ${kmText(p.cpa_distance_km)} da te`,true];
+      const heading=num(p.heading_deg),speed=num(p.speed_kt);if(heading==null||speed==null||speed<20)return['Passaggio non stimabile: mancano dati',false];
+      return[angleGap(heading,bearingBetween(pos,{lat:center[0],lon:center[1]}))>90?'Si sta allontanando':`Nessun passaggio nei prossimi ${HORIZON_MIN} min`,false];
     }
     function tickFlight(){
       if(!active||flightState!=='found')return;const now=Date.now(),p=active.plane,pos=activePosition(now),est=arrivalEstimate(p,pos),[pill,highlight]=passText(p,pos,now,est.hours==null?Infinity:now+est.hours*3600000);
@@ -802,27 +798,27 @@
       setText($('route-from'),est.from?.iata||est.from?.icao||airportCode(p,'from')||'–');setText($('route-to'),est.to?.iata||est.to?.icao||airportCode(p,'to')||'–');
       $('flight-route').hidden=!airportCode(p,'from');$('flight-route').classList.toggle('doubt',!est.hours);drawArc(est.progress||0,!!est.hours);
       const away=distance(center[0],center[1],pos.lat,pos.lon);let kicker,html,basis;
-      if(est.hours!=null){const minutes=Math.round(est.hours*60),lands=new Date(now+est.hours*3600000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});kicker=est.left<8?`Arriving at ${est.to.iata||est.to.icao}`:`Arrives in about`;html=minutes<1?'Now':minutes<60?`${minutes}<small> min</small>`:`${Math.floor(minutes/60)}<small> h </small>${String(minutes%60).padStart(2,'0')}<small> min</small>`;basis=`Lands around ${lands} your time. Estimate. ${est.basis}`}
-      else if(p.passAt!=null&&p.passAt>now&&located){kicker='Closest pass in';html=clock(p.passAt-now,true);basis=est.reason}
-      else{kicker=located?'From you':'Altitude';html=located?`${away<100?away.toFixed(1):Math.round(away).toLocaleString('en-GB')}<small> km</small>`:`${Math.round(pos.altitude||0).toLocaleString('en-GB')}<small> ft</small>`;basis=est.reason}
+      if(est.hours!=null){const minutes=Math.round(est.hours*60),lands=new Date(now+est.hours*3600000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});kicker=est.left<8?`In arrivo a ${est.to.iata||est.to.icao}`:`Arriva tra circa`;html=minutes<1?'Ora':minutes<60?`${minutes}<small> min</small>`:`${Math.floor(minutes/60)}<small> h </small>${String(minutes%60).padStart(2,'0')}<small> min</small>`;basis=`Atterra verso le ${lands} (ora tua). Stima. ${est.basis}`}
+      else if(p.passAt!=null&&p.passAt>now&&located){kicker='Passa da te tra';html=clock(p.passAt-now,true);basis=est.reason}
+      else{kicker=located?'Distanza da te':'Quota';html=located?`${away<100?away.toFixed(1).replace('.',','):Math.round(away).toLocaleString('it-IT')}<small> km</small>`:`${Math.round(pos.altitude||0).toLocaleString('it-IT')}<small> ft</small>`;basis=est.reason}
       setText($('flight-kicker'),kicker);if($('flight-number').dataset.html!==html){$('flight-number').dataset.html=html;$('flight-number').innerHTML=html}setText($('flight-basis'),basis);
-      const climb=num(p.vertical_rate_fpm)||0;setText($('f-alt'),`${ftText(pos.altitude)}${climb>250?' ↑':climb<-250?' ↓':''}`);setText($('f-dist'),located?kmText(away):'N/A');setText($('f-pos'),`${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)}`);setText($('f-source'),`${p.provider||'ADS-B'}${p.fallback?' backup':''} · ${p.position_source||'ADS-B'} · ${ageText(pos.age)} ago`);
+      const climb=num(p.vertical_rate_fpm)||0;setText($('f-alt'),`${ftText(pos.altitude)}${climb>250?' ↑':climb<-250?' ↓':''}`);setText($('f-dist'),located?kmText(away):'N/A');setText($('f-pos'),`${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)}`);setText($('f-source'),`${p.provider||'ADS-B'}${p.fallback?' (riserva)':''} · ${p.position_source||'ADS-B'} · ${ageText(pos.age)} fa`);
       $('refresh-flight').hidden=pos.age<Math.max(60,pollInterval*2);
     }
     // The arc is one quadratic curve; the flown part is the same curve cut at the progress point.
     function drawArc(progress,show){const arc=$('flight-route').querySelector('.arc'),t=show?Math.max(.03,Math.min(.97,progress)):0,at=(a,b,c)=>(1-t)**2*a+2*(1-t)*t*b+t*t*c,x=at(0,80,160),y=at(56,-40,56),craft=arc.querySelector('.craft'),w=arc.clientWidth||200,dx=(2*(1-t)*80+2*t*80)*w/160,dy=2*(1-t)*-96+2*t*96;arc.querySelector('.done').setAttribute('d',`M0 56Q${80*t} ${56-96*t} ${x} ${y}`);craft.style.left=`${x/1.6}%`;craft.style.top=`${y}px`;craft.style.transform=`rotate(${Math.atan2(dy,dx)/RAD+90}deg)`;const shape=aircraftShapes[aircraftFamily(active.plane)]||aircraftShapes.narrow;if(craft.dataset.hex!==active.plane.hex){craft.dataset.hex=active.plane.hex;craft.innerHTML=shape}}
-    const spoken=list=>list.length<2?list.join(''):`${list.slice(0,-1).join(', ')} and ${list[list.length-1]}`;
+    const spoken=list=>list.length<2?list.join(''):`${list.slice(0,-1).join(', ')} e ${list[list.length-1]}`;
     function renderFlightState(){
-      const root=$('flight-state'),q=esc(lastQuery),tried=(searchInfo.tried||[]).filter(t=>t!==lastQuery).map(t=>`<span class="mono">${esc(t)}</span>`),aliases=tried.length?` FlightHome looked for ${spoken(tried)}, the callsigns this airline uses.`:'';
-      const picks=orderedPasses().slice(0,3),near=picks.length?`<div><p class="t1 muted">Or follow one passing soon</p>${picks.map(passRow).join('')}</div>`:'',again='<div class="actions"><button class="btn primary" data-again>Try again</button></div>';
+      const root=$('flight-state'),q=esc(lastQuery),tried=(searchInfo.tried||[]).filter(t=>t!==lastQuery).map(t=>`<span class="mono">${esc(t)}</span>`),aliases=tried.length?` Ho cercato anche ${spoken(tried)}, i callsign di questa compagnia.`:'';
+      const picks=orderedPasses().slice(0,3),near=picks.length?`<div><p class="t1 muted">Oppure segui uno in arrivo</p>${picks.map(passRow).join('')}</div>`:'',again='<div class="actions"><button class="btn primary" data-again>Riprova</button></div>';
       const title=(t,mono)=>`<h2 class="t3 strong${mono?' mono':''}">${t}</h2>`;
       root.innerHTML={
-        empty:()=>`${title('Follow a flight')}<p>Type a flight number to see where it is, when it lands and how close it comes to you. Registrations and ICAO addresses work too.</p>${near}`,
-        loading:()=>`${title(`Looking for ${q}`)}<p class="muted">Asking the live ADS-B feed.</p>`,
-        choose:()=>`${title(`${searchResults.length} aircraft match ${q}`)}<div>${searchResults.map(farRow).join('')}</div>`,
-        noposition:()=>`${title(`${q} is not airborne yet`)}<p>The feed knows this aircraft but has no position in flight. It is probably on the ground, or no receiver nearby hears its position.</p>${again}${near}`,
-        notfound:()=>`${title(`${q} is not on the live feed`)}<p>It may not have taken off, or be out of receiver range.${aliases}</p><p class="muted">Many short flights use a callsign that differs from the ticket number. The aircraft registration, shown in most airline apps, finds them anyway.</p>${again}${near}`,
-        error:()=>searchInfo.status===429?`${title('The flight feed is busy')}<p>${searchInfo.error==='budget'?'The backup search allowance is used until 00:00 UTC.':'The provider has paused searches.'} Try ${q} again ${searchInfo.retry?'in '+ageText(Math.max(0,searchInfo.retry-Date.now()/1000)):'later'}.</p>${again}`:searchInfo.status===400?`${title('That does not look like a flight')}<p>Use at least 3 letters or numbers, for example BA249, BAW249 or <span style="white-space:nowrap">G-ZBJJ</span>.</p>`:`${title('The flight feed did not answer')}<p>${q} was not checked. Try again in a moment.</p>${again}`
+        empty:()=>`${title('Cerca un volo')}<p>Scrivi il numero del volo per vedere dov\'è, quando atterra e quanto passa vicino a te.</p>${near}`,
+        loading:()=>`${title(`Cerco ${q}`)}<p class="muted">Interrogo i dati in diretta.</p>`,
+        choose:()=>`${title(`${searchResults.length} aerei corrispondono a ${q}`)}<div>${searchResults.map(farRow).join('')}</div>`,
+        noposition:()=>`${title(`${q} non è in volo`)}<p>L\'aereo è noto ma non ha una posizione in volo. Probabilmente è a terra, o fuori dalla copertura.</p>${again}${near}`,
+        notfound:()=>`${title(`Non trovo ${q}`)}<p>Forse non è ancora decollato, o è fuori dalla copertura.${aliases}</p><p class="muted">Alcuni voli usano un callsign diverso dal numero del biglietto: prova con le marche dell\'aereo.</p>${again}${near}`,
+        error:()=>searchInfo.status===429?`${title('Troppe richieste')}<p>${searchInfo.error==='budget'?'La quota di ricerche di riserva è esaurita fino alle 00:00 UTC.':'La fonte ha sospeso le ricerche.'} Riprova ${q} ${searchInfo.retry?'tra '+ageText(Math.max(0,searchInfo.retry-Date.now()/1000)):'più tardi'}.</p>${again}`:searchInfo.status===400?`${title('Non sembra un volo')}<p>Usa almeno 3 lettere o numeri, per esempio BA249, BAW249 o <span style="white-space:nowrap">G-ZBJJ</span>.</p>`:`${title('I dati non rispondono')}<p>${q} non è stato controllato. Riprova tra poco.</p>${again}`
       }[flightState]();renderPasses();
     }
     $('flight-state').addEventListener('click',e=>{if(e.target.closest('[data-again]'))runSearch(lastQuery)});
@@ -847,34 +843,34 @@
     async function loadTrack(p){
       clearTrack();const request=trackRequest,now=Math.floor(Date.now()/1000),est=arrivalEstimate(p,activePosition());
       if(est.from&&!est.doubt)routeLine=L.polyline(greatCircle(est.from,est.to),{className:'line-route',weight:2,opacity:.9,dashArray:'1 6',lineCap:'round',interactive:false}).addTo(map);
-      setText($('route-summary'),'Loading the observed track…');let points=[],source='OpenSky',problem='';
-      try{const r=await fetch(`/track/full?hex=${encodeURIComponent(p.hex)}`,{cache:'no-store'}),full=await r.json();points=(full.points||[]).filter(x=>num(x.lat)!=null&&num(x.lon)!=null);problem=full.error||''}catch{problem='OpenSky track unavailable'}
-      if(points.length<2)try{const r=await fetch(`/history/track?hex=${encodeURIComponent(p.hex)}&from=${now-3*3600}&to=${now}`,{cache:'no-store'}),local=r.ok?await r.json():[];if(local.length>points.length){points=local;source='local samples'}}catch{}
+      setText($('route-summary'),'Carico la traccia…');let points=[],source='OpenSky',problem='';
+      try{const r=await fetch(`/track/full?hex=${encodeURIComponent(p.hex)}`,{cache:'no-store'}),full=await r.json();points=(full.points||[]).filter(x=>num(x.lat)!=null&&num(x.lon)!=null);problem=full.error||''}catch{problem='Traccia OpenSky non disponibile'}
+      if(points.length<2)try{const r=await fetch(`/history/track?hex=${encodeURIComponent(p.hex)}&from=${now-3*3600}&to=${now}`,{cache:'no-store'}),local=r.ok?await r.json():[];if(local.length>points.length){points=local;source='letture locali'}}catch{}
       if(request!==trackRequest||active?.plane.hex!==p.hex)return;trackPoints=points;trackSource=source;const maxGap=source==='OpenSky'?2700:180;let segment=[];const segments=[];points.forEach(x=>{if(segment.length&&x.captured_at-segment[segment.length-1].captured_at>maxGap){segments.push(segment);segment=[]}segment.push(x)});segments.push(segment);
       segments.filter(s=>s.length>1).forEach(s=>trackLayers.push(L.polyline(s.map(x=>[x.lat,x.lon]),{className:'line-track',weight:3,opacity:.95,lineCap:'round',interactive:false}).addTo(map)));syncTrackLayers();
-      setText($('route-summary'),points.length>1?`Observed track: ${points.length} positions from ${source}, ${formatTime(points[0].captured_at)} to ${formatTime(points[points.length-1].captured_at)}.`:`No observed track yet. ${problem}. FlightHome draws one as it collects local samples.`);
+      setText($('route-summary'),points.length>1?`Traccia: ${points.length} posizioni (${source}), dalle ${formatTime(points[0].captured_at)} alle ${formatTime(points[points.length-1].captured_at)}.`:`Ancora nessuna traccia. ${problem}`);
     }
 
     /* ---------- Onboard view ---------- */
     let perspective=false,vectorMap=null,vectorLoading=null,vectorActive=false,cssFallback=false,vectorPlane=null,vectorYou=null,fallbackMarker=null,vectorNote='',lastFollow=0;
-    async function loadVectorMap(){if(vectorMap)return vectorMap;if(vectorLoading)return vectorLoading;vectorLoading=(async()=>{if(!window.maplibregl)await new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css';document.head.append(css);const script=document.createElement('script');script.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js';const timer=setTimeout(()=>reject(new Error('MapLibre CDN timed out.')),15000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);reject(new Error('Could not load MapLibre.'))};document.head.append(script)});
+    async function loadVectorMap(){if(vectorMap)return vectorMap;if(vectorLoading)return vectorLoading;vectorLoading=(async()=>{if(!window.maplibregl)await new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css';document.head.append(css);const script=document.createElement('script');script.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js';const timer=setTimeout(()=>reject(new Error('MapLibre non risponde.')),15000);script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);reject(new Error('Could not load MapLibre.'))};document.head.append(script)});
         const map3d=new maplibregl.Map({container:$('vector-onboard-map'),style:'https://tiles.openfreemap.org/styles/dark',center:[center[1],center[0]],zoom:13,pitch:62,maxPitch:85,bearing:0,antialias:true,attributionControl:{compact:false}});vectorMap=map3d;await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('OpenFreeMap style did not load within 15 seconds.')),15000);map3d.once('load',()=>{clearTimeout(timer);resolve()});map3d.on('error',event=>{if(event.error)console.warn('Onboard map resource:',event.error.message||event.error)})});return map3d})();try{return await vectorLoading}catch(error){if(vectorMap){try{vectorMap.remove()}catch{}vectorMap=null}vectorLoading=null;throw error}}
-    function addVectorDetails(m){try{if(!m.getSource('fh-terrain-dem'))m.addSource('fh-terrain-dem',{type:'raster-dem',url:'https://tiles.mapterhorn.com/tilejson.json',tileSize:512,encoding:'terrarium'});m.setTerrain({source:'fh-terrain-dem',exaggeration:1.15});const label=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])?.id;if(!m.getLayer('fh-terrain-shade'))m.addLayer({id:'fh-terrain-shade',type:'hillshade',source:'fh-terrain-dem',paint:{'hillshade-exaggeration':.22,'hillshade-shadow-color':'#07131b','hillshade-highlight-color':'#628087'}},label);if(!m.getLayer('fh-3d-buildings'))m.addLayer({id:'fh-3d-buildings',source:'openmaptiles','source-layer':'building',filter:['!=',['get','hide_3d'],true],type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':'#24434b','fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,['coalesce',['get','render_height'],['get','height'],12]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.82}},label);if(!m.getSource('fh-link')){m.addSource('fh-link',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]},properties:{}}});m.addLayer({id:'fh-link-line',type:'line',source:'fh-link',paint:{'line-color':'#ff947b','line-width':3,'line-dasharray':[1,2]}})}return''}catch(error){console.warn('Onboard terrain or buildings unavailable:',error);return'Terrain or buildings unavailable. '}}
+    function addVectorDetails(m){try{if(!m.getSource('fh-terrain-dem'))m.addSource('fh-terrain-dem',{type:'raster-dem',url:'https://tiles.mapterhorn.com/tilejson.json',tileSize:512,encoding:'terrarium'});m.setTerrain({source:'fh-terrain-dem',exaggeration:1.15});const label=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])?.id;if(!m.getLayer('fh-terrain-shade'))m.addLayer({id:'fh-terrain-shade',type:'hillshade',source:'fh-terrain-dem',paint:{'hillshade-exaggeration':.22,'hillshade-shadow-color':'#07131b','hillshade-highlight-color':'#628087'}},label);if(!m.getLayer('fh-3d-buildings'))m.addLayer({id:'fh-3d-buildings',source:'openmaptiles','source-layer':'building',filter:['!=',['get','hide_3d'],true],type:'fill-extrusion',minzoom:14,paint:{'fill-extrusion-color':'#24434b','fill-extrusion-height':['interpolate',['linear'],['zoom'],14,0,['coalesce',['get','render_height'],['get','height'],12]],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.82}},label);if(!m.getSource('fh-link')){m.addSource('fh-link',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]},properties:{}}});m.addLayer({id:'fh-link-line',type:'line',source:'fh-link',paint:{'line-color':'#ff947b','line-width':3,'line-dasharray':[1,2]}})}return''}catch(error){console.warn('Onboard terrain or buildings unavailable:',error);return'Rilievo o edifici non disponibili. '}}
     const altitudeMetres=(plane,pos)=>{const ft=num(pos.altitude??plane.altitude_ft);return ft>0?ft*.3048:1200};
     function updateVector(plane,pos,jump=false){if(!vectorActive||!vectorMap)return;const altitude=altitudeMetres(plane,pos),camera=vectorMap.calculateCameraOptionsFromCameraLngLatAltRotation([pos.lon,pos.lat],altitude,num(plane.heading_deg)||0,82);
       camera.roll=0;// MapLibre 5.6.2 returns an undefined roll, and moving the camera with it throws.
       if(jump||calm.matches)vectorMap.jumpTo(camera);else vectorMap.easeTo({...camera,duration:450,essential:true});
-      if(!vectorPlane){const el=document.createElement('div');el.className='onboard-craft';vectorPlane=new maplibregl.Marker({element:el}).setLngLat([pos.lon,pos.lat]).addTo(vectorMap);const you=document.createElement('div');you.className='onboard-you';you.textContent='YOU';vectorYou=new maplibregl.Marker({element:you,anchor:'bottom'}).setLngLat([center[1],center[0]]).addTo(vectorMap)}
+      if(!vectorPlane){const el=document.createElement('div');el.className='onboard-craft';vectorPlane=new maplibregl.Marker({element:el}).setLngLat([pos.lon,pos.lat]).addTo(vectorMap);const you=document.createElement('div');you.className='onboard-you';you.textContent='TU';vectorYou=new maplibregl.Marker({element:you,anchor:'bottom'}).setLngLat([center[1],center[0]]).addTo(vectorMap)}
       const el=vectorPlane.getElement();if(el.dataset.hex!==plane.hex){el.dataset.hex=plane.hex;el.innerHTML=aircraftSvg(aircraftFamily(plane))}const metre=512*2**vectorMap.getZoom()/(40075016*Math.max(.08,Math.cos(pos.lat*RAD))),px=Math.max(0,Math.min(600,altitude*metre));vectorPlane.setOffset([0,-px]).setLngLat([pos.lon,pos.lat]);el.style.setProperty('--altitude-px',`${px}px`);vectorYou.setLngLat([center[1],center[0]]);vectorMap.getSource('fh-link')?.setData({type:'Feature',geometry:{type:'LineString',coordinates:[[pos.lon,pos.lat],[center[1],center[0]]]},properties:{}})}
     function updateFallback(plane,pos){if(!cssFallback)return;if(!fallbackMarker)fallbackMarker=L.marker([pos.lat,pos.lon],{icon:L.divIcon({className:'',html:`<div class="onboard-craft">${aircraftSvg(aircraftFamily(plane))}</div>`,iconSize:[32,40],iconAnchor:[16,20]}),keyboard:false,zIndexOffset:2000}).addTo(map);const metre=256*2**map.getZoom()/(40075016*Math.max(.08,Math.cos(pos.lat*RAD)));fallbackMarker.setLatLng([pos.lat,pos.lon]);fallbackMarker.getElement()?.firstElementChild.style.setProperty('--altitude-px',`${Math.min(500,altitudeMetres(plane,pos)*metre*2.2)}px`)}
-    function updatePerspectiveStatus(plane,pos){const heading=num(plane.heading_deg),bearing=bearingBetween(pos,{lat:center[0],lon:center[1]}),relative=heading==null?bearing:(bearing-heading+360)%360,side=heading==null?`bearing ${Math.round(relative)}°`:relative<20||relative>340?'straight ahead':relative>160&&relative<200?'behind':relative<180?`${Math.round(relative)}° to the right`:`${Math.round(360-relative)}° to the left`;$('perspective-status').innerHTML=`<p class="t3 strong mono">${esc(callOf(plane))}</p><p>${ftText(pos.altitude)} · ${heading==null?'heading unknown, north up':`heading ${Math.round(heading)}°`}</p>${located?`<p>You are ${kmText(distance(center[0],center[1],pos.lat,pos.lon))} away, ${side}</p>`:''}<p class="t1 muted">${esc(vectorNote)}Altitude and position are feed estimates.</p>`}
+    function updatePerspectiveStatus(plane,pos){const heading=num(plane.heading_deg),bearing=bearingBetween(pos,{lat:center[0],lon:center[1]}),relative=heading==null?bearing:(bearing-heading+360)%360,side=heading==null?`rilevamento ${Math.round(relative)}°`:relative<20||relative>340?'davanti':relative>160&&relative<200?'dietro':relative<180?`${Math.round(relative)}° a destra`:`${Math.round(360-relative)}° a sinistra`;$('perspective-status').innerHTML=`<p class="t3 strong mono">${esc(callOf(plane))}</p><p>${ftText(pos.altitude)} · ${heading==null?'direzione ignota, nord in alto':`direzione ${Math.round(heading)}°`}</p>${located?`<p>Sei a ${kmText(distance(center[0],center[1],pos.lat,pos.lon))}, ${side}</p>`:''}<p class="t1 muted">${esc(vectorNote)}Quota e posizione sono stime.</p>`}
     async function setPerspective(on){
       if(on&&!active)return;perspective=on;document.body.classList.toggle('onboard',on);$('onboard-card').hidden=!on;const root=$('map');
       if(!on){vectorActive=cssFallback=false;vectorNote='';$('vector-onboard-map').hidden=true;root.classList.remove('css-perspective','onboard-3d');fallbackMarker=drop(fallbackMarker);map.stopHeadingUp?.();map.setBearing(0);headingReference=null;markers.forEach(m=>paintMarker(m,m.fh.plane));searchMarkers.forEach(m=>paintMarker(m,m.fh.plane));frameFlight();$('onboard').focus();return}
-      const{plane}=active,pos=activePosition();vectorNote='Loading the 3D map. ';updatePerspectiveStatus(plane,pos);$('onboard-exit').focus();
+      const{plane}=active,pos=activePosition();vectorNote='Carico la mappa 3D. ';updatePerspectiveStatus(plane,pos);$('onboard-exit').focus();
       map.setView([pos.lat,pos.lon],located&&distance(center[0],center[1],pos.lat,pos.lon)<25?13:11,{animate:false});
       try{$('vector-onboard-map').hidden=false;const m=await loadVectorMap();if(!perspective||active?.plane.hex!==plane.hex)return;m.resize();vectorActive=true;root.classList.add('onboard-3d');vectorNote=addVectorDetails(m);updateVector(plane,activePosition(),true)}
-      catch(error){if(!perspective)return;console.warn('Onboard 3D unavailable, using the tilted map:',error);vectorActive=false;$('vector-onboard-map').hidden=true;cssFallback=true;root.classList.add('css-perspective');vectorNote='3D is not available here, showing a tilted map. ';const heading=num(plane.heading_deg);if(heading!=null){map.setHeading?.(heading);headingReference=heading;markers.forEach(m=>paintMarker(m,m.fh.plane))}updateFallback(plane,activePosition())}
+      catch(error){if(!perspective)return;console.warn('Onboard 3D unavailable, using the tilted map:',error);vectorActive=false;$('vector-onboard-map').hidden=true;cssFallback=true;root.classList.add('css-perspective');vectorNote='3D non disponibile, mostro la mappa inclinata. ';const heading=num(plane.heading_deg);if(heading!=null){map.setHeading?.(heading);headingReference=heading;markers.forEach(m=>paintMarker(m,m.fh.plane))}updateFallback(plane,activePosition())}
       updatePerspectiveStatus(plane,activePosition());
     }
     $('onboard').onclick=()=>setPerspective(true);$('onboard-exit').onclick=()=>setPerspective(false);
@@ -896,31 +892,31 @@
     function updateFreshness(){
       const data=latestLiveData||{},u=data.usage,now=Date.now()/1000;
       const age=Math.max(0,now-snapshotAt),stale=age>Math.min(90,Math.max(45,pollInterval*3));
-      const source=data.provider||'Feed',fresh=snapshotAt?ageText(age)+' ago':'';
+      const source=data.provider||'Dati',fresh=snapshotAt?ageText(age)+' fa':'';
       const after=word=>fresh?`${word} · ${fresh}`:word;
       const down=!!feedError&&(!snapshotAt||age>300);
-      const text=historyMode?'Archive, not live':offline?after('Offline'):!latestLiveData?'Waiting for first sample':!located?'No location set'
-        :feedError==='reserve'?after('Search only'):feedError==='budget'?after('Backup used up'):down?after('Feed down'):feedError?after('Retrying')
-        :!snapshotAt?'Waiting for first sample':stale?after('Stale'):after(data.fallback?'Backup':'Live');
+      const text=historyMode?'Archivio':offline?after('Offline'):!latestLiveData?'In attesa':!located?'Senza posizione'
+        :feedError==='reserve'?after('Solo ricerca'):feedError==='budget'?after('Riserva finita'):down?after('Dati fermi'):feedError?after('Riprovo')
+        :!snapshotAt?'In attesa':stale?after('Vecchi'):after(data.fallback?'Riserva':'Live');
       const following=view==='flight'&&flightState==='found'&&active?.plane.provider;
       const flightAge=following?activePosition().age:0;
       const flightStale=flightAge>90;
-      const flightText=following?`${flightStale?'Stale':active.plane.fallback?'Backup':'Live'} · ${ageText(flightAge)} ago`:'';
+      const flightText=following?`${flightStale?'Vecchi':active.plane.fallback?'Riserva':'Live'} · ${ageText(flightAge)} fa`:'';
       setText($('feed-freshness'),following&&!offline&&!feedError?flightText:text);
       $('feed-status').classList.toggle('stale',!historyMode&&(offline||!located||!!feedError||!snapshotAt||stale||!!data.fallback||flightStale||!!(following&&active.plane.fallback)));
       if(!$('settings').open)return;
-      const lines=[snapshotAt?`Map · ${source} · ${stale?'Last known positions, ':''}${fresh}`:'Waiting for the first positions.'];
-      if(following)lines.unshift(`Flight · ${following} · ${flightText}`);
-      if(data.fallback&&!feedError)lines.push(`Using the backup while ${data.primary_name||'adsb.fi'} is unavailable.`);
-      if(feedError)lines.push(`Updates paused. ${problemText()} ${retryText()}`);
-      if(data.slow)lines.push('Every 5 min while nobody is watching. Return to the map to resume.');
-      else lines.push(`Every ${ageText(pollInterval)} while this page is visible.`);
-      if(feedLimited)lines.push('Showing the 120 nearest aircraft to the map centre.');
+      const lines=[snapshotAt?`Mappa · ${source} · ${stale?'ultime posizioni note, ':''}${fresh}`:'In attesa delle prime posizioni.'];
+      if(following)lines.unshift(`Volo · ${following} · ${flightText}`);
+      if(data.fallback&&!feedError)lines.push(`Uso la riserva: ${data.primary_name||'adsb.fi'} non è disponibile.`);
+      if(feedError)lines.push(`Aggiornamenti in pausa. ${problemText()} ${retryText()}`);
+      if(data.slow)lines.push('Ogni 5 min quando nessuno guarda. Torna alla mappa per riprendere.');
+      else lines.push(`Ogni ${ageText(pollInterval)} con la pagina aperta.`);
+      if(feedLimited)lines.push('Mostro i 120 aerei più vicini al centro.');
       setText($('feed-detail'),lines.join('\n'));
-      const quota=u?[`Today (UTC) · ${data.primary_name||'adsb.fi'} ${u.primary} requests`,`adsb.lol ${u.backup} / ${u.limit} · ${u.remaining} left`,
-        !u.remaining?'Backup allowance used. Resets at 00:00 UTC.':!u.polls?'Backup reserved for searches until 00:00 UTC.':`${u.polls} available for updates. Last 50 for searches only.`]:[];
+      const quota=u?[`Oggi (UTC) · ${data.primary_name||'adsb.fi'}: ${u.primary} richieste`,`adsb.lol ${u.backup} / ${u.limit} · ne restano ${u.remaining}`,
+        !u.remaining?'Riserva esaurita fino alle 00:00 UTC.':!u.polls?'Riserva tenuta per le ricerche fino alle 00:00 UTC.':`${u.polls} per gli aggiornamenti, le ultime 50 per le ricerche.`]:[];
       setText($('quota'),quota.join('\n'));
-      setText($('render-detail'),updateRate?`Aircraft move ${updateRate.toFixed(1)} times per second here.`:'');
+      setText($('render-detail'),updateRate?`Qui gli aerei si muovono ${updateRate.toFixed(0)} volte al secondo.`:'');
     }
     function setObserver(lat,lon){center=[lat,lon];if(!youMarker)youMarker=L.marker(center,{icon:L.divIcon({className:'',html:'<div class="you-marker" title="Your location"></div>',iconSize:[48,48],iconAnchor:[24,24]}),keyboard:false,interactive:false,zIndexOffset:500}).addTo(map);else youMarker.setLatLng(center)}
     function ingest(data){
@@ -954,47 +950,47 @@
     paintAppearance();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paintAppearance);
     let light=store.get('fh-light','auto');
     function lightNow(){if(light!=='auto')return light;let height;if(located)height=sunElevation(center[0],center[1],Date.now());else{const h=new Date().getHours()+new Date().getMinutes()/60;height=h>=8&&h<17?20:h>=7&&h<19?0:-20}return height>6?'day':height>-6?'sunset':'night'}
-    function paintLight(){const now=lightNow();document.body.dataset.ambient=now;all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Automatic follows the sun ${located?'at your location':'by this device clock'}. Now: ${now==='sunset'?'sunrise or sunset':now}.`:'Fixed until you choose Automatic.')}
+    function paintLight(){const now=lightNow();document.body.dataset.ambient=now;all('[data-light]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.light===light)));setText($('light-note'),light==='auto'?`Auto segue il sole ${located?'dove sei':'secondo l\'orologio'}. Ora: ${{day:'giorno',sunset:'alba o tramonto',night:'notte'}[now]}.`:'Fissa finché non scegli Auto.')}
     all('[data-light]').forEach(b=>b.onclick=()=>{light=b.dataset.light;store.set('fh-light',light);paintLight()});
     paintLight();setInterval(paintLight,60000);
 
     /* ---------- Location ---------- */
     all('[data-locate]').forEach(button=>button.onclick=()=>{
-      if(!navigator.geolocation)return toast('This browser has no location service.');const buttons=all('[data-locate]'),done=()=>buttons.forEach(b=>{b.disabled=false;b.textContent='Use my location'});buttons.forEach(b=>{b.disabled=true;b.textContent='Locating…'});
-      navigator.geolocation.getCurrentPosition(async pos=>{try{const r=await fetch('/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude})});if(!r.ok)throw new Error('rejected');const loc=await r.json();locationEpoch++;dropFlight();flightState='empty';skyPasses=[];skySnapshotAt=0;snapshotKey='';lastView=null;mapReady=false;$('settings').close();if(view!=='sky')setView('sky',{frame:false});ingest({lat:loc.lat,lon:loc.lon,view_lat:loc.lat,view_lon:loc.lon,radius,flights:[],updated:null,location_configured:true,poll_interval:pollInterval});toast('Location set. The next sample is on its way.')}catch{toast('FlightHome could not save that location.')}finally{done()}},
-      error=>{toast({1:'Location permission was denied. Allow it in the browser settings.',2:'Your location is not available right now.',3:'Finding your location took too long. Try again.'}[error.code]||'Location failed.');done()},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})});
+      if(!navigator.geolocation)return toast('Questo browser non ha la geolocalizzazione.');const buttons=all('[data-locate]'),done=()=>buttons.forEach(b=>{b.disabled=false;b.textContent='Usa la mia posizione'});buttons.forEach(b=>{b.disabled=true;b.textContent='Ti cerco…'});
+      navigator.geolocation.getCurrentPosition(async pos=>{try{const r=await fetch('/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude})});if(!r.ok)throw new Error('rejected');const loc=await r.json();locationEpoch++;dropFlight();flightState='empty';skyPasses=[];skySnapshotAt=0;snapshotKey='';lastView=null;mapReady=false;$('settings').close();if(view!=='sky')setView('sky',{frame:false});ingest({lat:loc.lat,lon:loc.lon,view_lat:loc.lat,view_lon:loc.lon,radius,flights:[],updated:null,location_configured:true,poll_interval:pollInterval});toast('Posizione impostata. I dati arrivano tra poco.')}catch{toast('Non riesco a salvare la posizione.')}finally{done()}},
+      error=>{toast({1:'Permesso di posizione negato. Abilitalo nelle impostazioni del browser.',2:'Posizione non disponibile al momento.',3:'Ci sta mettendo troppo. Riprova.'}[error.code]||'Posizione non riuscita.');done()},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})});
 
     /* ---------- Alerts ---------- */
     let alertsOn=store.get('fh-alerts','off')==='on',alertHistory={};try{alertHistory=JSON.parse(store.get('fh-alert-history','{}'))||{}}catch{}
     $('alert-radius').value=store.get('fh-alert-radius','2');$('alert-minutes').value=store.get('fh-alert-minutes','5');
     const systemAlerts=()=>'Notification'in window&&Notification.permission==='granted';
-    function paintAlerts(){all('[data-alerts]').forEach(b=>b.setAttribute('aria-checked',String(alertsOn)));all('[data-alert-rule]').forEach(n=>setText(n,`Any aircraft within ${$('alert-radius').value} km in the next ${$('alert-minutes').value} min${alertsOn&&!systemAlerts()?', shown inside this page':''}`))}
+    function paintAlerts(){all('[data-alerts]').forEach(b=>b.setAttribute('aria-checked',String(alertsOn)));all('[data-alert-rule]').forEach(n=>setText(n,`Ogni aereo entro ${$('alert-radius').value} km nei prossimi ${$('alert-minutes').value} min${alertsOn&&!systemAlerts()?', mostrato in questa pagina':''}`))}
     $('alert-radius').onchange=$('alert-minutes').onchange=()=>{store.set('fh-alert-radius',$('alert-radius').value);store.set('fh-alert-minutes',$('alert-minutes').value);paintAlerts();checkAlerts()};
     all('[data-alerts]').forEach(b=>b.onclick=async()=>{if(alertsOn){alertsOn=false}else{alertsOn=true;if('Notification'in window&&Notification.permission==='default')try{await Notification.requestPermission()}catch{}}store.set('fh-alerts',alertsOn?'on':'off');paintAlerts();checkAlerts()});
-    function checkAlerts(){if(!alertsOn)return;const now=Date.now();skyPasses.forEach(p=>{const left=p.passAt-now;if(left<-15000||left>$('alert-minutes').value*60000||p.cpa_distance_km>Number($('alert-radius').value)||now-(alertHistory[p.hex]||0)<1800000)return;alertHistory[p.hex]=now;store.set('fh-alert-history',JSON.stringify(alertHistory));const text=`${callOf(p)} passes ${kmText(p.cpa_distance_km)} from you ${left<60000?'now':`in ${Math.round(left/60000)} min`}`;toast(text,20000);if(systemAlerts())try{const n=new Notification('Passing near you',{body:`${text}. ${p.type}. Straight-line estimate.`,tag:`flight-${p.hex}`});n.onclick=()=>{window.focus();openFlight(p);n.close()}}catch{}})}
+    function checkAlerts(){if(!alertsOn)return;const now=Date.now();skyPasses.forEach(p=>{const left=p.passAt-now;if(left<-15000||left>$('alert-minutes').value*60000||p.cpa_distance_km>Number($('alert-radius').value)||now-(alertHistory[p.hex]||0)<1800000)return;alertHistory[p.hex]=now;store.set('fh-alert-history',JSON.stringify(alertHistory));const text=`${callOf(p)} passa a ${kmText(p.cpa_distance_km)} da te ${left<60000?'ora':`tra ${Math.round(left/60000)} min`}`;toast(text,20000);if(systemAlerts())try{const n=new Notification('Ti passa vicino',{body:`${text}. ${p.type}. Stima in linea retta.`,tag:`flight-${p.hex}`});n.onclick=()=>{window.focus();openFlight(p);n.close()}}catch{}})}
     paintAlerts();
 
     /* ---------- Home Sky: local archive ---------- */
     let days=7,replayTimer=null,replayRequest=0,replayDebounce=null,historyRequest=0;
-    const bars=(id,rows,unit)=>{const max=Math.max(1,...rows.map(r=>r.value));$(id).innerHTML=rows.length?rows.map(r=>`<div class="bar" title="${esc(r.label)}: ${r.value} ${unit}"><span class="clip">${esc(r.label)}</span><b>${Number(r.value).toLocaleString('en-GB')}</b><i style="--w:${Math.max(r.value?2:0,r.value/max*100)}%"></i></div>`).join(''):'<p class="note">Nothing recorded in this period yet.</p>'};
-    const count=n=>Number(n||0).toLocaleString('en-GB');
+    const bars=(id,rows,unit)=>{const max=Math.max(1,...rows.map(r=>r.value));$(id).innerHTML=rows.length?rows.map(r=>`<div class="bar" title="${esc(r.label)}: ${r.value} ${unit}"><span class="clip">${esc(r.label)}</span><b>${Number(r.value).toLocaleString('it-IT')}</b><i style="--w:${Math.max(r.value?2:0,r.value/max*100)}%"></i></div>`).join(''):'<p class="note">Ancora niente in questo periodo.</p>'};
+    const count=n=>Number(n||0).toLocaleString('it-IT');
     const placeName=label=>String(label||'').replace(/^\w{3,4} \([^)]*\)\s*/,'')||label;
     const routeLabel=label=>String(label).split(' → ').map(s=>{const code=/^\w{3,4}/.exec(s)?.[0];return code?`${code} ${placeName(s)}`:s}).join(' → ');
-    function renderHours(rows){$('history-hours').hidden=document.querySelector('.hours-axis').hidden=!rows.some(r=>r.value);const max=Math.max(1,...rows.map(r=>r.value)),peak=rows.reduce((a,b)=>b.value>a.value?b:a,{value:0});$('history-hours').innerHTML=rows.map(r=>`<i class="${r===peak&&r.value?'peak':''}" title="${esc(r.label)}: ${r.value} observations" style="height:${r.value?Math.max(4,r.value/max*100):0}%"></i>`).join('');const text=peak.value?`Busiest hour ${peak.label}, ${count(peak.value)} observations. Local server time.`:'No observations in this period yet.';setText($('hours-note'),text);$('history-hours').setAttribute('aria-label',`Observations per hour of day. ${text}`)}
+    function renderHours(rows){$('history-hours').hidden=document.querySelector('.hours-axis').hidden=!rows.some(r=>r.value);const max=Math.max(1,...rows.map(r=>r.value)),peak=rows.reduce((a,b)=>b.value>a.value?b:a,{value:0});$('history-hours').innerHTML=rows.map(r=>`<i class="${r===peak&&r.value?'peak':''}" title="${esc(r.label)}: ${r.value} osservazioni" style="height:${r.value?Math.max(4,r.value/max*100):0}%"></i>`).join('');const text=peak.value?`Ora di punta ${peak.label}, ${count(peak.value)} osservazioni (ora del server).`:'Ancora nessuna osservazione.';setText($('hours-note'),text);$('history-hours').setAttribute('aria-label',`Osservazioni per ora del giorno. ${text}`)}
     async function loadHistory(){
-      const request=++historyRequest,page=$('home-page');page.dataset.state='loading';setText($('history-period'),'Reading the local archive…');$('history-retry').hidden=true;
+      const request=++historyRequest,page=$('home-page');page.dataset.state='loading';setText($('history-period'),'Leggo l\'archivio…');$('history-retry').hidden=true;
       try{const [a,b]=await Promise.all([fetch(`/history/summary?days=${days}`,{cache:'no-store'}),fetch(`/history/business?days=${days}`,{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error('archive');const s=await a.json(),x=await b.json();if(request!==historyRequest)return;
-        setText($('home-kicker'),`Over your sky, last ${days===1?'24 hours':`${days} days`}`);setText($('home-number'),count(s.aircraft_count));setText($('home-caption'),`different aircraft on ${count(x.flight_sessions)} observed flights`);
-        setText($('history-period'),s.aircraft_count?`${formatTime(s.first_scan)} to ${formatTime(s.last_scan)}. Local samples only, not all traffic.`:'Nothing recorded in this period yet. FlightHome saves samples while it runs.');
+        setText($('home-kicker'),`Sopra di te: ${days===1?'ultime 24 ore':`ultimi ${days} giorni`}`);setText($('home-number'),count(s.aircraft_count));setText($('home-caption'),`aerei diversi in ${count(x.flight_sessions)} passaggi`);
+        setText($('history-period'),s.aircraft_count?`Da ${formatTime(s.first_scan)} a ${formatTime(s.last_scan)}. Solo ciò che FlightHome ha letto.`:'Ancora niente. FlightHome salva i dati mentre è in funzione.');
         page.dataset.state=s.aircraft_count?'ready':'empty';
-        renderHours(s.by_hour);$('history-peaks').innerHTML=(s.unusual_peaks||[]).map(p=>`<p class="t1">Unusual: ${esc(p.day)} at ${String(p.hour).padStart(2,'0')}:00, ${p.current} observations against ${p.baseline} on previous days. A statistical signal, not a cause.</p>`).join('');
-        setText($('bi-quality'),`${x.quality_grade}, ${x.quality_score}%`);setText($('bi-continuity'),`${x.coverage_pct}%`);setText($('bi-cadence'),x.median_scan_interval_seconds==null?'–':`${x.median_scan_interval_seconds} s`);setText($('bi-gaps'),count(x.long_gaps));
-        setText($('bi-reliability-note'),`The score is the equal-weight mean of continuity, fresh positions, and route, operator and model coverage. ${count(x.scan_count)} scans, ${x.mean_query_radius_km??'–'} km mean radius, ${x.observed_areas} recorded areas, p90 interval ${x.p90_scan_interval_seconds??'–'} s, ${count(x.mlat_observations)} MLAT positions, ${x.fresh_position_pct}% fresh positions, ${count(x.legacy_area_fallback_scans)} legacy scans using the observer as area proxy. ${x.comparison_ready?'The sample is continuous enough for period comparisons.':'Comparisons are preliminary: they need at least 5 days, 70% continuity and no gaps over 3 minutes.'}`);
-        setText($('bi-coverage'),`Observed distance counts locally sampled segments only. Route distance is a great-circle estimate. Metadata coverage: routes ${x.route_coverage_pct}%, operators ${x.company_coverage_pct}%, models ${x.model_coverage_pct}%.`);
-        bars('bi-routes',(x.routes||[]).slice(0,5).map(r=>({...r,label:routeLabel(r.label)})),'flights');bars('bi-companies',x.companies||[],'flights');bars('bi-models',x.models||[],'flights');bars('history-altitudes',s.altitude_bands,'observations');bars('history-types',s.types,'observations');bars('history-callsigns',s.callsigns,'observations');bars('history-directions',s.directions,'observations');
+        renderHours(s.by_hour);$('history-peaks').innerHTML=(s.unusual_peaks||[]).map(p=>`<p class="t1">Insolito: ${esc(p.day)} alle ${String(p.hour).padStart(2,'0')}:00, ${p.current} osservazioni contro ${p.baseline} dei giorni prima.</p>`).join('');
+        setText($('bi-quality'),`${{Good:'Buona',Fair:'Discreta',Limited:'Limitata'}[x.quality_grade]||x.quality_grade}, ${x.quality_score}%`);setText($('bi-continuity'),`${x.coverage_pct}%`);setText($('bi-cadence'),x.median_scan_interval_seconds==null?'–':`${x.median_scan_interval_seconds} s`);setText($('bi-gaps'),count(x.long_gaps));
+        setText($('bi-reliability-note'),`Il punteggio è la media di continuità, posizioni recenti e copertura di rotte, operatori e modelli. ${count(x.scan_count)} letture, raggio medio ${x.mean_query_radius_km??'–'} km, ${x.observed_areas} aree, intervallo p90 ${x.p90_scan_interval_seconds??'–'} s, ${count(x.mlat_observations)} posizioni MLAT, ${x.fresh_position_pct}% recenti, ${count(x.legacy_area_fallback_scans)} letture vecchio formato. ${x.comparison_ready?'Si possono confrontare i periodi.':'Confronti ancora preliminari: servono almeno 5 giorni, 70% di continuità e nessun buco oltre 3 minuti.'}`);
+        setText($('bi-coverage'),`La distanza vista conta solo i tratti letti; la rotta è stimata. Copertura: rotte ${x.route_coverage_pct}%, operatori ${x.company_coverage_pct}%, modelli ${x.model_coverage_pct}%.`);
+        bars('bi-routes',(x.routes||[]).slice(0,5).map(r=>({...r,label:routeLabel(r.label)})),'voli');bars('bi-companies',x.companies||[],'voli');bars('bi-models',x.models||[],'voli');bars('history-altitudes',s.altitude_bands,'osservazioni');bars('history-types',s.types,'osservazioni');bars('history-callsigns',s.callsigns,'osservazioni');bars('history-directions',s.directions.map(r=>({...r,label:r.label.replace(/W/g,'O')})),'osservazioni');
         setText($('scan-count'),count(s.scan_count));setText($('observation-count'),count(s.observation_count));setText($('bi-sessions'),count(x.flight_sessions));setText($('bi-observed'),x.mean_observed_distance_km==null?'–':kmText(x.mean_observed_distance_km));setText($('bi-planned'),x.mean_planned_route_km==null?'–':kmText(x.mean_planned_route_km));
         const slider=$('history-time');slider.min=s.first_scan||0;slider.max=s.last_scan||0;slider.value=s.last_scan||0;$('replay-open').disabled=!s.last_scan;
-      }catch{if(request===historyRequest){page.dataset.state='error';setText($('history-period'),'The local archive could not be read.');$('history-retry').hidden=false}}
+      }catch{if(request===historyRequest){page.dataset.state='error';setText($('history-period'),'Non riesco a leggere l\'archivio.');$('history-retry').hidden=false}}
     }
     all('[data-days]').forEach(b=>b.onclick=()=>{days=Number(b.dataset.days);all('[data-days]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));loadHistory()});
     $('history-retry').onclick=loadHistory;
@@ -1005,17 +1001,17 @@
     function clearHistoryMap(){historyMarkers.forEach(m=>map.removeLayer(m));historyMarkers.clear();historyTrack=drop(historyTrack)}
     function openReplay(){replaying=true;document.body.dataset.replay='';$('home-page').hidden=true;$('replay').hidden=false;document.body.style.setProperty('--scrim','16px');$('leaflet-map').tabIndex=0;$('replay-toggle').focus();loadReplay(Number($('history-time').value),true)}
     function closeReplay(){stopReplay();replaying=false;delete document.body.dataset.replay;$('home-page').hidden=false;$('replay').hidden=true;clearHistoryMap();document.body.style.removeProperty('--scrim');$('leaflet-map').tabIndex=-1;if(located)youMarker?.setLatLng(center)}
-    function stopReplay(){clearInterval(replayTimer);replayTimer=null;setText($('replay-toggle'),'Play')}
-    async function loadReplay(t,frame=false){if(!t)return;const request=++replayRequest;try{const r=await fetch(`/history/replay?at=${Math.round(t)}`,{cache:'no-store'}),snap=await r.json();if(request!==replayRequest||!snap||!replaying)return;clearHistoryMap();const scan=snap.scan;setText($('history-time-label'),formatTime(scan.captured_at));setText($('replay-note'),`${snap.aircraft.length} aircraft in this archived sample, not live. Tap one for its previous hour.`);youMarker?.setLatLng([scan.observer_lat,scan.observer_lon]);
+    function stopReplay(){clearInterval(replayTimer);replayTimer=null;setText($('replay-toggle'),'Avvia')}
+    async function loadReplay(t,frame=false){if(!t)return;const request=++replayRequest;try{const r=await fetch(`/history/replay?at=${Math.round(t)}`,{cache:'no-store'}),snap=await r.json();if(request!==replayRequest||!snap||!replaying)return;clearHistoryMap();const scan=snap.scan;setText($('history-time-label'),formatTime(scan.captured_at));setText($('replay-note'),`${snap.aircraft.length} aerei in questo momento d\'archivio. Toccane uno per la sua ultima ora.`);youMarker?.setLatLng([scan.observer_lat,scan.observer_lon]);
         if(frame){const lat=Number(scan.view_lat??scan.observer_lat);moveTo([lat,Number(scan.view_lon??scan.observer_lon)],zoomFor(Math.max(75,Number(scan.query_radius_km??scan.radius_km)||75),lat))}
-        snap.aircraft.forEach(plane=>historyMarkers.set(plane.hex,makeMarker(plane,()=>showArchived(plane,scan))));declutter()}catch{setText($('replay-note'),'This moment could not be loaded.')}}
+        snap.aircraft.forEach(plane=>historyMarkers.set(plane.hex,makeMarker(plane,()=>showArchived(plane,scan))));declutter()}catch{setText($('replay-note'),'Non riesco a caricare questo momento.')}}
     async function showArchived(plane,scan){
-      setText($('replay-note'),`${callOf(plane)}: ${plane.aircraft_model||plane.aircraft_type||'type N/A'}, ${ftText(num(plane.altitude_ft))}, ${ktText(plane.speed_kt)}. ${placeName(plane.origin)||'Origin N/A'} to ${placeName(plane.destination)||'destination N/A'} on file. ${plane.position_source}, recorded ${formatTime(scan.captured_at)}.`);
+      setText($('replay-note'),`${callOf(plane)}: ${plane.aircraft_model||plane.aircraft_type||'tipo n.d.'}, ${ftText(num(plane.altitude_ft))}, ${ktText(plane.speed_kt)}. ${placeName(plane.origin)||'partenza n.d.'} → ${placeName(plane.destination)||'destinazione n.d.'}. ${plane.position_source}, ${formatTime(scan.captured_at)}.`);
       try{const r=await fetch(`/history/track?hex=${encodeURIComponent(plane.hex)}&from=${scan.captured_at-3600}&to=${scan.captured_at}`,{cache:'no-store'}),track=await r.json();historyTrack=drop(historyTrack);if(replaying&&track.length>1)historyTrack=L.polyline(track.map(p=>[p.lat,p.lon]),{className:'line-archive',weight:3,dashArray:'8 8',interactive:false}).addTo(map)}catch{}
     }
     $('replay-open').onclick=openReplay;$('replay-close').onclick=()=>{closeReplay();$('replay-open').focus()};
     $('history-time').oninput=e=>{setText($('history-time-label'),formatTime(Number(e.target.value)));clearTimeout(replayDebounce);replayDebounce=setTimeout(()=>loadReplay(Number(e.target.value)),180)};
-    $('replay-toggle').onclick=()=>{const s=$('history-time');if(replayTimer)return stopReplay();if(Number(s.value)>Number(s.max)-60)s.value=Math.max(Number(s.min),Number(s.max)-3600);setText($('replay-toggle'),'Pause');replayTimer=setInterval(()=>{const next=Number(s.value)+60;if(next>Number(s.max))return stopReplay();s.value=next;loadReplay(next)},1000)};
+    $('replay-toggle').onclick=()=>{const s=$('history-time');if(replayTimer)return stopReplay();if(Number(s.value)>Number(s.max)-60)s.value=Math.max(Number(s.min),Number(s.max)-3600);setText($('replay-toggle'),'Pausa');replayTimer=setInterval(()=>{const next=Number(s.value)+60;if(next>Number(s.max))return stopReplay();s.value=next;loadReplay(next)},1000)};
 
     /* ---------- Share pictures, drawn locally ---------- */
     let shareName='flighthome.png',shareDraw=()=>{},shareWithLocation=false;
@@ -1027,33 +1023,33 @@
       const box=(x,y,w,h,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,40):ctx.rect(x,y,w,h);ctx.fill()};return{ctx,text,box}}
     function tiles(p,y,cells){cells.forEach(([label,value],i)=>{const x=80+(i%2)*472,top=y+Math.floor(i/2)*160;p.box(x,top,448,136,ink.raise);p.text(label,x+32,top+48,{s:'t1',color:ink.muted,max:384});p.text(value,x+32,top+104,{mono:true,weight:600,max:384})})}
     function drawWeekly(x,s){
-      const p=pen();p.text('FlightHome',80,112,{weight:700});p.text('Over my sky, last 7 days',80,216,{s:'t3',weight:600});p.text(count(x.unique_aircraft),72,424,{s:'hero',weight:700});p.text('different aircraft',80,488,{color:ink.muted});
-      tiles(p,536,[['Observed flights',count(x.flight_sessions)],['Observations',count(x.observation_count)],['Sampled distance',`${count(Math.round(x.observed_distance_km||0))} km`],['Busiest hour',x.busiest_hour?.label||'N/A']]);
-      p.text('Top routes',80,920,{s:'t3',weight:600});const routes=(x.routes||[]).slice(0,4);routes.forEach((r,i)=>{p.text(routeLabel(r.label),80,984+i*56,{max:760});p.text(count(r.value),1000,984+i*56,{mono:true,weight:600,align:'right',color:i?ink.text:ink.you})});if(!routes.length)p.text('No routes recorded yet',80,984,{color:ink.muted});
-      p.text(s.first_scan?`${formatTime(s.first_scan)} to ${formatTime(s.last_scan)}`:'No local samples yet',80,1232,{s:'t1',color:ink.muted});p.text(`Local ADS-B samples, ${x.coverage_pct}% of the time covered. Not all traffic.`,80,1272,{s:'t1',color:ink.muted});p.text('Observer location not included',80,1312,{s:'t1',color:ink.muted});
+      const p=pen();p.text('FlightHome',80,112,{weight:700});p.text('Sopra di me, ultimi 7 giorni',80,216,{s:'t3',weight:600});p.text(count(x.unique_aircraft),72,424,{s:'hero',weight:700});p.text('aerei diversi',80,488,{color:ink.muted});
+      tiles(p,536,[['Passaggi',count(x.flight_sessions)],['Osservazioni',count(x.observation_count)],['Distanza vista',`${count(Math.round(x.observed_distance_km||0))} km`],['Ora di punta',x.busiest_hour?.label||'n.d.']]);
+      p.text('Rotte più frequenti',80,920,{s:'t3',weight:600});const routes=(x.routes||[]).slice(0,4);routes.forEach((r,i)=>{p.text(routeLabel(r.label),80,984+i*56,{max:760});p.text(count(r.value),1000,984+i*56,{mono:true,weight:600,align:'right',color:i?ink.text:ink.you})});if(!routes.length)p.text('Ancora nessuna rotta',80,984,{color:ink.muted});
+      p.text(s.first_scan?`Da ${formatTime(s.first_scan)} a ${formatTime(s.last_scan)}`:'Ancora nessuna lettura',80,1232,{s:'t1',color:ink.muted});p.text(`Letture ADS-B, coperto il ${x.coverage_pct}% del tempo. Non è tutto il traffico.`,80,1272,{s:'t1',color:ink.muted});p.text('Posizione non inclusa',80,1312,{s:'t1',color:ink.muted});
     }
     function drawFlight(plane,withLocation){
       const p=pen(),{ctx}=p,now=Date.now(),pos=activePosition(now),away=located?distance(center[0],center[1],pos.lat,pos.lon):null,pass=plane.passAt!=null&&plane.passAt>now-15000,route=!arrivalEstimate(plane,pos).doubt&&airportCode(plane,'from');
       p.text('FlightHome',80,112,{weight:700});p.text(formatTime(now/1000),1000,112,{s:'t1',color:ink.muted,align:'right'});
-      p.text(callOf(plane),80,208,{s:'t4',weight:700,mono:true});p.text([plane.company,plane.type].filter(Boolean).join(', ')||'Aircraft type not available',80,264,{color:ink.muted});
-      const value=pass?kmText(plane.cpa_distance_km):away!=null?kmText(away):ftText(pos.altitude);p.text(value,72,480,{s:'hero',weight:700,color:pass?ink.you:ink.text,max:936});p.text(pass?'closest pass to me, straight-line estimate':away!=null?'from me':'altitude',80,544,{color:ink.muted});
+      p.text(callOf(plane),80,208,{s:'t4',weight:700,mono:true});p.text([plane.company,plane.type].filter(Boolean).join(', ')||'Tipo di aereo non disponibile',80,264,{color:ink.muted});
+      const value=pass?kmText(plane.cpa_distance_km):away!=null?kmText(away):ftText(pos.altitude);p.text(value,72,480,{s:'hero',weight:700,color:pass?ink.you:ink.text,max:936});p.text(pass?'passaggio più vicino a me, stima':away!=null?'da me':'quota',80,544,{color:ink.muted});
       p.box(80,592,920,360,ink.raise);const track=trackPoints.map(t=>[Number(t.lon),Number(t.lat)]).concat([[pos.lon,pos.lat]]);
       if(track.length>2){const plot=withLocation&&located?track.concat([[center[1],center[0]]]):track,k=Math.cos(pos.lat*RAD),xs=plot.map(c=>c[0]*k),ys=plot.map(c=>c[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),scale=Math.min(800/Math.max(x1-x0,1e-5),232/Math.max(y1-y0,1e-5)),at=c=>[540+(c[0]*k-(x0+x1)/2)*scale,760-(c[1]-(y0+y1)/2)*scale];
         ctx.strokeStyle=ink.accent;ctx.lineWidth=8;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();track.forEach((c,i)=>{const q=at(c);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke();const tip=at(track[track.length-1]);ctx.fillStyle=ink.text;ctx.beginPath();ctx.arc(...tip,16,0,7);ctx.fill();
         if(withLocation&&located){const q=at([center[1],center[0]]);ctx.strokeStyle=ink.you;ctx.lineWidth=6;ctx.setLineDash([4,20]);ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ink.you;ctx.beginPath();ctx.arc(...q,16,0,7);ctx.fill()}
-        p.text(`Observed track, ${trackSource}`,112,928,{s:'t1',color:ink.muted,max:856})}
-      else p.text('No observed track recorded for this aircraft',540,784,{s:'t1',color:ink.muted,align:'center'});
-      tiles(p,976,[['Altitude',ftText(pos.altitude)],['Route on file',route?routeCodes(plane):'Not confirmed']]);
-      p.text(`${plane.position_source||'ADS-B'} position, ${ageText(pos.age)} old. Route is indicative.`,80,1192,{s:'t1',color:ink.muted});p.text(plane.registration?`Registration ${plane.registration}`:'Registration not available',80,1232,{s:'t1',color:ink.muted});
-      p.text(withLocation&&located?`Observer location: ${center[0].toFixed(5)}, ${center[1].toFixed(5)}`:'Observer location not included',80,1312,{s:'t1',color:withLocation&&located?ink.you:ink.muted});
+        p.text(`Traccia, ${trackSource}`,112,928,{s:'t1',color:ink.muted,max:856})}
+      else p.text('Nessuna traccia per questo aereo',540,784,{s:'t1',color:ink.muted,align:'center'});
+      tiles(p,976,[['Quota',ftText(pos.altitude)],['Rotta nota',route?routeCodes(plane):'Non confermata']]);
+      p.text(`Posizione ${plane.position_source||'ADS-B'} di ${ageText(pos.age)} fa. Rotta indicativa.`,80,1192,{s:'t1',color:ink.muted});p.text(plane.registration?`Marche ${plane.registration}`:'Marche non disponibili',80,1232,{s:'t1',color:ink.muted});
+      p.text(withLocation&&located?`La mia posizione: ${center[0].toFixed(5)}, ${center[1].toFixed(5)}`:'Posizione non inclusa',80,1312,{s:'t1',color:withLocation&&located?ink.you:ink.muted});
     }
     const shareBlob=()=>new Promise(resolve=>$('share-canvas').toBlob(resolve,'image/png'));
     function openShare(title,name,draw,offerLocation){setText($('share-title'),title);shareName=name;shareDraw=draw;shareWithLocation=false;$('share-location').hidden=!offerLocation;$('share-location').setAttribute('aria-checked','false');draw(false);let can=false;try{can=!!navigator.canShare?.({files:[new File([''],'x.png',{type:'image/png'})]})}catch{}$('share-send').hidden=!can;$('share-save').classList.toggle('primary',!can);$('share').showModal()}
     $('share-location').onclick=()=>{shareWithLocation=!shareWithLocation;$('share-location').setAttribute('aria-checked',String(shareWithLocation));shareDraw(shareWithLocation)};
     $('share-save').onclick=async()=>{const blob=await shareBlob();if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=shareName;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
     $('share-send').onclick=async()=>{const blob=await shareBlob();if(blob)try{await navigator.share({files:[new File([blob],shareName,{type:'image/png'})]})}catch{}};
-    $('share-flight').onclick=()=>{if(!active)return;const{plane}=active;openShare('Share this flight',`flighthome-${callOf(plane).replace(/[^a-z0-9_-]/gi,'-')}.png`,on=>drawFlight(plane,on),located)};
-    $('share-weekly').onclick=async()=>{const button=$('share-weekly');button.disabled=true;try{const[a,b]=await Promise.all([fetch('/history/summary?days=7',{cache:'no-store'}),fetch('/history/business?days=7',{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error();const s=await a.json(),x=await b.json();openShare('Your last 7 days',`flighthome-7-days-${new Date().toLocaleDateString('en-CA')}.png`,()=>drawWeekly(x,s),false)}catch{toast('The recap could not be created. Try again in a moment.')}finally{button.disabled=false}};
+    $('share-flight').onclick=()=>{if(!active)return;const{plane}=active;openShare('Condividi il volo',`flighthome-${callOf(plane).replace(/[^a-z0-9_-]/gi,'-')}.png`,on=>drawFlight(plane,on),located)};
+    $('share-weekly').onclick=async()=>{const button=$('share-weekly');button.disabled=true;try{const[a,b]=await Promise.all([fetch('/history/summary?days=7',{cache:'no-store'}),fetch('/history/business?days=7',{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error();const s=await a.json(),x=await b.json();openShare('I tuoi ultimi 7 giorni',`flighthome-7-days-${new Date().toLocaleDateString('en-CA')}.png`,()=>drawWeekly(x,s),false)}catch{toast('Non riesco a creare il riepilogo. Riprova.')}finally{button.disabled=false}};
     refresh();requestAnimationFrame(animate);
   </script>
 </body>
