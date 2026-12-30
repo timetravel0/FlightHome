@@ -15,6 +15,11 @@ export function plan(q) {
   }
   return a.slice(0, 4);
 }
+// Which providers are failing right now, and with what HTTP status (0: no answer).
+export function problems(s) {
+  const of = (x) => (x?.errors ? { status: x.status || 0 } : undefined);
+  return { primary: of(s.primaryState), backup: of(s.backupState) };
+}
 export function usage(s, now) {
   let reset = (Math.floor(now / 86400000) + 1) * 86400;
   let { primary = 0, backup = 0 } = s.reset === reset ? s : {};
@@ -61,7 +66,7 @@ export const get = (url) =>
     signal: AbortSignal.timeout(7500),
     headers: {
       "User-Agent":
-        "FlightHome/2.3.0 (+https://github.com/timetravel0/FlightHome)",
+        "FlightHome/2.4.0 (+https://github.com/timetravel0/FlightHome)",
     },
   });
 export class Feed {
@@ -104,7 +109,7 @@ export class Feed {
       );
       if (!response.ok && !(search && response.status === 404)) throw Error();
       let rows = response.ok ? normalize(await response.json()) : [];
-      state.retry = state.errors = 0;
+      state.retry = state.errors = state.status = 0;
       return rows;
     } catch {
       const header = response?.headers.get("Retry-After");
@@ -117,6 +122,7 @@ export class Feed {
           : 0) / 1000,
       );
       state.errors = (state.errors || 0) + 1;
+      state.status = response?.status || 0;
       state.retry = Math.ceil(Date.now() / 1000 + delay);
       state.reason = response?.status === 429 ? "limited" : "down";
       throw state;

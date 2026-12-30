@@ -43,13 +43,14 @@ test("alarm charges fallback once across restart", async () => {
     const page = await (await mf.dispatchFetch("http://localhost/")).text();
     assert.ok(page.includes("X-Map-View"));
     assert.ok(!page.includes("/view?lat="));
-    assert.ok(page.includes("v2.3.0"));
+    assert.ok(page.includes("v2.4.0"));
     await read();
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 100));
       if ((await read()).updated) break;
     }
     assert.equal((await read()).fallback, true);
+    assert.deepEqual((await read()).problems, { primary: { status: 503 } });
     await mf.dispose();
     mf = open();
     const data = await read();

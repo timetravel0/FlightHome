@@ -141,3 +141,10 @@ Controls stay reachable; when summary and list do not fit, the view scrolls.
   renumbered before it runs.
 
 The version stays 2.2.0. Status: **ready for Daniele's iPhone test**.
+
+## v2.4.0 • 30 December 2026
+
+Same visual language; layout fixed for iPhone. The credit strip became a corner
+chip, sheets size to content, the green hero floats over the map without the
+opaque scrim, Settings is an icon. Details and residuals:
+[UX rescue](../ux-rescue/REPORT.md).

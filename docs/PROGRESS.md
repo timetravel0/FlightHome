@@ -155,3 +155,13 @@ OpenSky account paths, sustained Free usage and physical Safari remain
 unverified. Full 3D Exit is a specific phone test gate. No merge, PR, deploy,
 visibility change or Cloudflare provisioning. Once connected, protected
 and deployed, v2.3.0 is ready for Daniele's iPhone test.
+
+## UX rescue v2.4.0 • 30 December 2026
+
+On `main`, prompt `opus-prompt-ux-rescue.md`. Safe-area tab bar, content-sized
+panels, one-phrase feed state, smaller YOU, compact Home Sky.
+[Report, residuals and contact sheets](ux-rescue/REPORT.md).
+
+Open, needs Daniele: the hosted feed is refused (adsb.fi 403, adsb.lol 429 from
+Cloudflare). Choose a data route before expecting aircraft on the hosted app.
+Then Daniele's iPhone judgement.

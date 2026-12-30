@@ -2,7 +2,7 @@ import { authorization } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
-const version = "2.3.2";
+const version = "2.4.0";
 // Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
   .replace(
@@ -53,7 +53,7 @@ export default {
     return out;
   },
 };
-import { Feed, usage } from "./feed.js";
+import { Feed, usage, problems } from "./feed.js";
 import { valid, distance, enrich, flight } from "./flights.js";
 import { IATA_TO_ICAO } from "./codes.js";
 const now = () => Math.floor(Date.now() / 1000),
@@ -245,6 +245,7 @@ export class Sky {
         primary_enabled: true,
         primary_retry: this.stats.primaryState?.retry || 0,
         usage: usage(this.stats, Date.now()),
+        problems: problems(this.stats),
       };
       return new Response(
         this.text.slice(0, -1) + "," + JSON.stringify(extra).slice(1),

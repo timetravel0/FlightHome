@@ -276,7 +276,7 @@
     body.ac .glass{background:var(--ac-surface);border:1px solid var(--ac-line);border-radius:var(--ac-radius);box-shadow:var(--ac-shade);-webkit-backdrop-filter:none;backdrop-filter:none}
     body.ac .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) var(--scrim,320px),transparent calc(var(--scrim,320px) + 16px));opacity:.94}
     body.ac[data-view="map"] .scrim,body.ac[data-replay][data-view="home"] .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) calc(var(--top) - 8px),transparent calc(var(--top) + 32px));opacity:.94}
-    body.ac .t1{line-height:20px}body.ac .t2{line-height:24px}body.ac .t3{line-height:28px;letter-spacing:-.05em}body.ac .t4{line-height:32px;letter-spacing:-.05em}
+    body.ac .t1{line-height:1.43}body.ac .t2{line-height:1.5}body.ac .t3{line-height:1.17;letter-spacing:-.05em}body.ac .t4{line-height:1.15;letter-spacing:-.05em}
     body.ac .mono{font-variant-numeric:tabular-nums}
     /* Riepilogo dominante: gradiente verde riservato all'hero di ogni schermata. */
     body.ac .hero{background:var(--ac-hero);color:#fff;border-radius:var(--ac-radius);box-shadow:var(--ac-shade);margin:0 var(--ac-s2);padding:var(--ac-s4);gap:var(--ac-s2);pointer-events:auto}
@@ -331,12 +331,53 @@
     body.ac #settings p a{display:inline;padding:var(--ac-s4) var(--ac-s1)}
     body.ac .field #replay-toggle{flex:none}
     /* Poco spazio tra riepilogo e foglio: niente comandi o etichette sovrapposti. */
+    /* ===== v2.4.0: chrome e pannelli su iPhone ===== */
+    /* Header: una riga, frasi intere. Con testo ingrandito va a capo per elementi, mai a metà frase. */
+    body.ac .brand{display:flex;flex-direction:column}
+    body.ac .status{white-space:nowrap;text-align:right;padding:0 var(--ac-s2);max-width:100%}
+    body.ac #feed-freshness{overflow-wrap:normal}
+    body.ac #settings-toggle{padding:0;width:var(--ac-target)}
+    /* Tab bar sempre intera sopra la safe area; il credito mappa sta nell'angolo, sopra la tab bar. */
+    body.ac .tabs{bottom:calc(env(safe-area-inset-bottom) + var(--ac-s2))}
+    body.ac .credits{left:auto;right:var(--ac-s2);gap:var(--ac-s3);padding:0 var(--ac-s2);border-radius:var(--r1);box-shadow:var(--ac-shade);max-width:calc(100% - 16px)}
+    body.ac .credits a{min-height:24px;min-width:24px}
+    body.ac[data-view="home"]:not([data-replay]) .credits{display:none}
+    /* Pannelli a misura del contenuto. */
+    body.ac .hero{gap:var(--ac-s1);padding:var(--ac-s3) var(--ac-s4)}
+    body.ac #sky-call:empty,body.ac #sky-route:empty,body.ac #sky-note:empty{display:none}
+    body.ac #sky-hero.quiet #sky-number{display:none}
+    body.ac .skyact{display:flex;justify-content:flex-end;margin:auto var(--ac-s2) 0;pointer-events:none}
+    body.ac .skyact .btn{pointer-events:auto;flex:1}
+    body.ac .skyact:has(.btn:not([hidden])){margin-bottom:var(--ac-s2)}
+    body.ac .skyact+.sheet{margin-top:0}
+    body.ac .state{flex:0 1 auto;margin-bottom:var(--ac-s2)}
+    body.ac .mapctl{margin-bottom:var(--ac-s2);padding-bottom:0}
+    /* YOU: un punto e un'etichetta piccola, i nomi dei paesi restano leggibili. */
+    body.ac .you-marker{width:14px;height:14px}
+    body.ac .you-marker::after,body.ac .onboard-you{line-height:16px;padding:0 var(--ac-s1);border-radius:8px}
+    body.ac .you-marker::after{top:12px}body.ac .you-marker.above::after{top:-20px}
+    /* Home Sky: un numero, due azioni; senza dati resta solo la spiegazione. */
+    body.ac #home-actions{margin:0;flex:none}
+    body.ac #home-page:not([data-state="ready"]) :is(.card,#home-actions,#home-number,#home-caption){display:none}
+    @media(max-width:374px){body.ac .topbar{gap:var(--ac-s1)}body.ac .status{padding:0}body.ac .status i{display:none}}
+    @media(max-width:899px) and (orientation:portrait){
+      body.ac .scrim{background:linear-gradient(180deg,var(--ac-bg) 0,var(--ac-bg) calc(var(--top) - 8px),transparent calc(var(--top) + 24px))}
+      body.ac[data-view="home"]:not([data-replay]) .scrim{background:var(--ac-bg)}
+      body.ac .hero-num{--hero:clamp(48px,15vw,64px)}
+      body.ac .view .sheet:not(.expanded){flex:0 1 auto;min-height:0;max-height:clamp(112px,25dvh,240px)}
+      body.ac .view .sheet:not(.expanded) .sheet-body{flex:0 1 auto}
+      body.ac #replay:not(.expanded){max-height:none}
+      body.ac .view:has(.expanded)>.skyact{visibility:hidden}
+      body.ac #flight-sheet:not(.expanded){max-height:clamp(112px,30dvh,264px)}
+    }
+    @media(max-height:720px) and (orientation:portrait){
+      body.ac .view .sheet:not(.expanded){max-height:112px}
+      body.ac .hero-num{--hero:48px}
+      body.ac .view .mapctl{position:static}
+    }
     body.ac[data-gap="small"] .mapctl{visibility:hidden}
     body.ac[data-gap="small"] .you-marker::after{display:none}
-    @media(max-width:375px){body.ac .status{padding:0 var(--ac-s2)}#replay .sheet-head .t3{font-size:var(--t2);line-height:24px}
-      body.ac #sky-hero:not(.ask) .ident{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--ac-s2)}
-      body.ac #sky-hero:not(.ask) .ident>div{display:contents}
-      body.ac #sky-call,body.ac #sky-note{grid-column:1/-1}body.ac #sky-route{grid-row:2}body.ac #sky-follow{grid-row:2;grid-column:2}
+    @media(max-width:375px){#replay .sheet-head .t3{font-size:var(--t2);line-height:24px}
     }
     @media(max-height:720px){#share-canvas{max-height:40dvh}}
     /* Desktop: contenuti collegati affiancati, Home Sky a due colonne. */
@@ -352,7 +393,7 @@
       body.ac #replay{flex:none}
     }
     /* Testo ingrandito e viewport basse: le barre crescono e fitChrome() ne misura l'altezza. */
-    body.ac .topbar{flex-wrap:wrap}@media(min-width:360px) and (max-width:899px){body.ac .status{max-width:calc(100% - 208px)}}
+    body.ac .topbar{flex-wrap:wrap}
     @media(min-width:900px){body.ac .status{max-width:calc(100% - 228px)}body.ac[data-view="map"] .brand,body.ac[data-view="map"] .topbar .btn{padding:0 var(--ac-s3)}}
     body.ac .tabs{height:auto;min-height:64px}body.ac .tabs button{white-space:normal}
     body.ac .credits{flex-wrap:wrap;column-gap:var(--ac-s4);row-gap:0}
@@ -380,10 +421,10 @@
   <div id="map"><div id="leaflet-view"><div id="leaflet-map"></div></div><div id="vector-onboard-map" hidden></div></div>
   <div class="scrim" aria-hidden="true"></div>
   <header class="topbar">
-    <div class="brand"><h1 class="t2">FlightHome</h1><p class="t1 muted" id="version">v__FLIGHTHOME_BUILD__</p></div>
+    <div class="brand"><h1 class="t2 strong">FlightHome</h1><p class="t1 muted" id="version">v__FLIGHTHOME_BUILD__</p></div>
     <button id="new-search" class="btn">Search</button>
     <button id="feed-status" class="btn status stale" title="Feed status and settings"><i></i><span id="feed-freshness">Waiting for data</span></button>
-    <button id="settings-toggle" class="btn">Settings</button>
+    <button id="settings-toggle" class="btn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
   </header>
 
   <main>
@@ -393,14 +434,13 @@
         <p id="sky-number" class="hero-num" role="timer">—</p>
         <div class="ident">
           <div><p id="sky-call" class="t3 clip"></p><p id="sky-route" class="t2 clip"></p><p id="sky-note" class="t1 muted"></p></div>
-          <button id="sky-follow" class="btn primary" hidden>Follow</button>
-          <button id="sky-locate" class="btn primary" data-locate hidden>Use my location</button>
         </div>
         <div id="sky-chips" class="chips" hidden>
           <div class="tile"><span>Altitude</span><b id="sky-alt"></b></div><div class="tile"><span>Speed</span><b id="sky-speed"></b></div><div class="tile"><span>From you</span><b id="sky-dist"></b></div>
         </div>
       </div>
-      <div class="sheet glass">
+      <div class="skyact"><button id="sky-follow" class="btn primary" hidden>Follow</button><button id="sky-locate" class="btn primary" data-locate hidden>Use my location</button></div>
+      <div class="sheet glass" id="sky-sheet" hidden>
         <button class="sheet-head" aria-expanded="false"><span class="t3 strong">Next passes</span><span class="t1 muted" data-count></span></button>
         <div class="sheet-body" id="sky-passes"></div>
       </div>
@@ -409,7 +449,7 @@
     <section id="view-map" class="view" aria-label="Map">
       <form class="search glass" role="search"><input type="search" name="q" maxlength="14" placeholder="Flight no. or callsign" aria-label="Flight number, callsign, registration or ICAO address" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"><button class="btn primary" type="submit">Find</button></form>
       <div class="mapctl"><button class="btn zoom" data-zoom="1" aria-label="Zoom in">+</button><button class="btn zoom" data-zoom="-1" aria-label="Zoom out">−</button><button class="btn" data-recenter>My sky</button></div>
-      <div class="sheet glass">
+      <div class="sheet glass" id="map-sheet" hidden>
         <button class="sheet-head" aria-expanded="false"><span class="t3 strong">Incoming</span><span class="t1 muted" data-count></span></button>
         <div class="sheet-body" id="map-passes"></div>
       </div>
@@ -442,14 +482,13 @@
     </section>
 
     <section id="view-home" class="view" aria-label="Home Sky">
-      <div class="page" id="home-page">
+      <div class="page" id="home-page" data-state="loading">
         <div class="hero"><p id="home-kicker" class="t2 strong">Over your sky</p><p id="home-number" class="hero-num">–</p><p id="home-caption" class="t2"></p><p id="history-period" class="t1 muted">Loading local history…</p><button id="history-retry" class="btn" hidden>Try again</button></div>
         <div class="seg" id="history-days" role="group" aria-label="Period"><button data-days="1" aria-pressed="false">24 hours</button><button data-days="7" aria-pressed="true">7 days</button><button data-days="30" aria-pressed="false">30 days</button></div>
+        <div class="actions" id="home-actions"><button id="share-weekly" class="btn primary">Recap of the last 7 days</button><button id="replay-open" class="btn">Open replay</button></div>
         <div class="card glass"><h2 class="t3 strong">When it is busy</h2><div id="history-hours" class="hours" role="img"></div><div class="hours-axis"><span>00</span><span>06</span><span>12</span><span>18</span></div><p id="hours-note" class="t1 muted"></p><div id="history-peaks"></div></div>
         <div class="card glass"><h2 class="t3 strong">How good is the sample</h2><div class="grid"><div class="tile"><span>Sample quality</span><b id="bi-quality">–</b></div><div class="tile"><span>Time covered</span><b id="bi-continuity">–</b></div><div class="tile"><span>Median interval</span><b id="bi-cadence">–</b></div><div class="tile"><span>Gaps over 3 min</span><b id="bi-gaps">–</b></div></div><details><summary>How this is measured</summary><p id="bi-reliability-note" class="note t1"></p><p id="bi-coverage" class="note t1"></p></details></div>
         <div class="card glass"><h2 class="t3 strong">Top routes</h2><div id="bi-routes"></div></div>
-        <div class="card glass"><h2 class="t3 strong">Share the last 7 days</h2><p class="t2 muted">A picture with your totals and top routes. Your location is never in it.</p><div class="actions"><button id="share-weekly" class="btn primary">Create recap</button></div></div>
-        <div class="card glass"><h2 class="t3 strong">Replay the traffic</h2><p class="t2 muted">Recorded positions on the map, minute by minute.</p><div class="actions"><button id="replay-open" class="btn">Open replay</button></div></div>
         <div class="card glass"><details><summary>Totals</summary><div class="grid"><div class="tile"><span>Samples</span><b id="scan-count">–</b></div><div class="tile"><span>Observations</span><b id="observation-count">–</b></div><div class="tile"><span>Sessions</span><b id="bi-sessions">–</b></div><div class="tile"><span>Mean observed</span><b id="bi-observed">–</b></div><div class="tile"><span>Mean route</span><b id="bi-planned">–</b></div></div></details>
           <details><summary>Airlines and operators</summary><div id="bi-companies"></div></details><details><summary>Aircraft models</summary><div id="bi-models"></div></details><details><summary>Altitudes</summary><div id="history-altitudes"></div></details><details><summary>Aircraft types</summary><div id="history-types"></div></details><details><summary>Callsigns</summary><div id="history-callsigns"></div></details><details><summary>Flight direction</summary><div id="history-directions"></div></details>
           <details><summary>Export the archive</summary><p class="note t1">Exports are full data files and include the observer coordinates.</p><div class="actions"><button class="btn" data-export="/history/export|csv">Samples CSV</button><button class="btn" data-export="/history/export|json">Samples JSON</button><button class="btn" data-export="/history/sessions-export|csv">Flights CSV</button></div></details></div>
@@ -583,12 +622,12 @@
         const c=map.latLngToContainerPoint(youMarker.getLatLng());
         const subject=markers.get(focus)||searchMarkers.get(focus);
         const target=subject&&map.latLngToContainerPoint(subject.getLatLng());
-        const above=c.y-40>=area.top&&(c.y+40>area.bottom||
+        const above=c.y-28>=area.top&&(c.y+30>area.bottom||
           (target&&Math.abs(c.x-target.x)<48&&target.y>=c.y&&target.y-c.y<60));
         youMarker.getElement()?.firstElementChild.classList.toggle('above',!!above);
-        boxes.push([c.x-24,c.y-(above?40:12),c.x+24,c.y+(above?12:40)]);
+        boxes.push([c.x-20,c.y-(above?28:10),c.x+20,c.y+(above?10:30)]);
       }
-      for(const btn of all('.mapctl button')){
+      for(const btn of all('.mapctl button,.skyact button,.credits a')){
         const r=btn.getBoundingClientRect();
         if(r.width&&getComputedStyle(btn).visibility==='visible')boxes.push([r.left,r.top,r.right,r.bottom]);
       }
@@ -625,8 +664,9 @@
       if(wide.matches)return{left:Math.min(432,w*.52),top:16,right:w-16,bottom:h-56};
       const section=$(`view-${view}`),sheet=all('.sheet',section).find(n=>!n.hidden);
       const head=all('.hero,.search',section).find(n=>!n.hidden&&n.offsetHeight);
+      const action=all('.skyact',section).find(n=>n.offsetHeight),floor=sheet?.classList.contains('expanded')?sheet:action||sheet;
       const top=sheet?.classList.contains('expanded')||!head?section.getBoundingClientRect().top:head.getBoundingClientRect().bottom;
-      return{left:4,top:top+4,right:w-4,bottom:(sheet||section).getBoundingClientRect()[sheet?'top':'bottom']-4};
+      return{left:4,top:top+4,right:w-4,bottom:(floor||section).getBoundingClientRect()[floor?'top':'bottom']-4};
     }
     function keepInFrame(){
       if(!active||perspective||map._animatingZoom||Date.now()<moveTo.until)return;
@@ -653,21 +693,22 @@
     function setView(next,{frame=true}={}){
       if(next!=='home'&&historyMode)leaveHistory();const previous=view;view=next;document.body.dataset.view=next;collapseSheets();
       all('[data-tab]').forEach(b=>b.dataset.tab===next?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-      if(next==='home')enterHistory();if(next==='flight')renderFlight();if(next==='sky')tickSky();if(next==='map')renderPasses(true);fitChrome();
+      if(next==='home')enterHistory();renderPasses(true);if(next==='flight')renderFlight();if(next==='sky')tickSky();fitChrome();
       markers.forEach(m=>paintMarker(m,m.fh.plane));syncTrackLayers();updateLink(Date.now());
       if(frame&&next==='sky')frameHome();if(frame&&next==='flight'&&flightState==='found')frameFlight();if(frame&&next==='map')frameHome();
       declutter();
     }
-    function syncScrim(){$('leaflet-map').tabIndex=view==='home'&&!replaying?-1:0;const hero=view==='sky'?$('sky-hero'):view==='flight'&&!$('flight-hero').hidden?$('flight-hero'):null;if(hero)document.body.style.setProperty('--scrim',`${Math.round(hero.getBoundingClientRect().bottom)}px`);else if(view==='flight')document.body.style.setProperty('--scrim','100%');else document.body.style.removeProperty('--scrim')}
+    function syncScrim(){$('leaflet-map').tabIndex=view==='home'&&!replaying?-1:0}
     // Bars may grow with the reader's text size, so the space for content is measured, never assumed.
     function fitChrome(){
-      const body=document.body,credits=document.querySelector('.credits'),tabs=document.querySelector('.tabs'),short=innerHeight<=520&&innerWidth<=719&&innerWidth>innerHeight;
+      const body=document.body,credits=document.querySelector('.credits'),tabs=document.querySelector('.tabs');
       if(!body.classList.contains('onboard')){
-        if(!wide.matches||short)tabs.style.bottom=`${credits.offsetHeight+4}px`;else tabs.style.bottom='';
+        // The tab bar position is CSS only (safe area); the map credit is stacked on top of it.
+        credits.style.bottom=wide.matches?'':`${Math.ceil(innerHeight-tabs.getBoundingClientRect().top)+4}px`;
         body.style.setProperty('--top',`${Math.max(64,document.querySelector('.topbar').offsetHeight+8)}px`);
-        body.style.setProperty('--tabs',`${Math.ceil(innerHeight-tabs.getBoundingClientRect().top)}px`);
+        const floor=!wide.matches&&credits.offsetHeight?credits:tabs;body.style.setProperty('--tabs',`${Math.ceil(innerHeight-floor.getBoundingClientRect().top)+4}px`);
         // When summary and list cannot share the height, the whole view scrolls.
-        delete body.dataset.fit;const section=$(`view-${view}`),height=all('.hero,.search,.state',section).filter(n=>n.offsetHeight&&!n.closest('.page')).reduce((h,n)=>h+(n.classList.contains('state')?120:n.offsetHeight),0);
+        delete body.dataset.fit;const section=$(`view-${view}`),height=all('.hero,.search,.state,.skyact',section).filter(n=>n.offsetHeight&&!n.closest('.page')).reduce((h,n)=>h+(n.classList.contains('state')?120:n.offsetHeight),0);
         if(view!=='home'&&section.clientHeight-height<(all('.sheet',section).some(n=>!n.hidden)?112:0))body.dataset.fit='scroll';
       }
       syncScrim();
@@ -689,11 +730,20 @@
     const orderedPasses=()=>{const now=Date.now();return skyPasses.filter(p=>p.passAt>now-15000).sort((a,b)=>a.passAt-b.passAt)};
     function heroPass(){const list=orderedPasses();return list.find(p=>p.cpa_distance_km<=NEAR_KM)||list.reduce((best,p)=>!best||p.cpa_distance_km<best.cpa_distance_km?p:best,null)}
     const telemetryOf=hex=>telemetryByKey.get(hex)||telemetryByKey.get(`search:${hex}`);
+    const retryText=()=>{const s=(retryAt||0)-Date.now()/1000;return s>1?`Next try in ${ageText(s)}.`:'Trying again now.'};
+    const oneProblem=(name,p)=>!p?'':p.status===403?`${name} refused the request (403).`:p.status===429?`${name} rate limit reached (429).`:p.status>=400?`${name} failed (HTTP ${p.status}).`:`${name} did not answer.`;
+    function problemText(){const x=latestLiveData?.problems||{};return[oneProblem('adsb.fi',x.primary),oneProblem('adsb.lol',x.backup)].filter(Boolean).join(' ')||(feedError==='budget'||feedError==='reserve'?'The backup allowance for updates is used until 00:00 UTC.':'The aircraft data providers did not answer.')}
     function tickSky(){
-      const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;$('sky-number').hidden=!located&&!!latestLiveData;$('sky-hero').classList.toggle('ask',!located);
+      const now=Date.now(),p=heroPass(),has=located&&!!p;$('sky-chips').hidden=!has;$('sky-follow').hidden=!has;$('sky-locate').hidden=located||!latestLiveData;$('sky-hero').classList.toggle('ask',!located);$('sky-hero').classList.toggle('quiet',!has);
       all('[data-recenter]').forEach(b=>b.hidden=!located);
-      if(!located){if(!latestLiveData){setText($('sky-call'),offline?'FlightHome is not answering':'Waiting for the first sample');setText($('sky-note'),offline?'Trying again every second.':'')}else{setText($('sky-kicker'),'Where is your sky?');setText($('sky-call'),'');setText($('sky-route'),'Set a location to see which aircraft pass near you, and when.');setText($('sky-note'),'On a shared FlightHome the location changes for everyone using it.')}return}
-      if(!p){const waiting=!skySnapshotAt;setText($('sky-kicker'),waiting?'Reading your sky':'Closest pass');setText($('sky-number'),'—');setText($('sky-call'),waiting?'Waiting for the first sample':'Nothing on its way');setText($('sky-route'),'');setText($('sky-note'),waiting?`The feed answers every ${pollInterval} s.`:`No aircraft with a known route is predicted to pass in the next ${HORIZON_MIN} minutes. Coverage depends on local receivers.`);return}
+      const say=(kicker,note)=>{setText($('sky-kicker'),kicker);setText($('sky-call'),'');$('sky-call').dataset.html='';setText($('sky-route'),'');setText($('sky-note'),note)};
+      if(offline&&!has)return say('FlightHome is not answering','Check the connection. Trying again every second.');
+      if(!located){if(!latestLiveData)return say('Reading your sky','First sample within ~30 s.');return say('Where is your sky?','Set a location to see which aircraft pass near you, and when. On a shared FlightHome it changes for everyone using it.')}
+      if(!p){const age=skySnapshotAt?now/1000-skySnapshotAt:null;
+        if(feedError&&age==null)return say('No aircraft data yet',`${problemText()} ${retryText()}`);
+        if(age==null)return say('Reading your sky','First sample within ~30 s.');
+        if(feedError||age>90)return say('No recent aircraft data',`Last sample ${ageText(age)} ago.${feedError?` ${problemText()} ${retryText()}`:''}`);
+        return say('Nothing on its way',`No pass predicted in the next ${HORIZON_MIN} minutes. Coverage depends on local receivers.`)}
       const near=p.cpa_distance_km<=NEAR_KM,left=p.passAt-now;setText($('sky-kicker'),near?'Closest pass in':`Nothing within ${NEAR_KM} km. Best pass in`);const hero=left<=0?'Now':clock(left,true);if($('sky-number').innerHTML!==hero)$('sky-number').innerHTML=hero;
       const call=`<span class="mono strong">${esc(callOf(p))}</span> ${esc(p.company||'')}`;if($('sky-call').dataset.html!==call){$('sky-call').dataset.html=call;$('sky-call').innerHTML=call}
       setText($('sky-route'),`${routeCodes(p)} · ${typeOf(p)}`);setText($('sky-note'),`${kmText(p.cpa_distance_km)} from you at the closest. Straight-line estimate${now/1000-skySnapshotAt>90?`, sample ${ageText(now/1000-skySnapshotAt)} old`:''}.`);
@@ -711,6 +761,7 @@
         $('map-passes').innerHTML=(groups||empty)+(others.length?`<p class="group">On the map, no pass predicted</p>${others.map(farRow).join('')}`:'');
         setText($('sky-passes').parentElement.querySelector('[data-count]'),located?`${near.length} near, ${far.length} farther`:'');setText($('map-passes').parentElement.querySelector('[data-count]'),located?`${list.length} incoming, ${flights.length} in area`:'');
         if(heldRoot)(all('.row',$(heldRoot)).find(n=>n.dataset.hex===held.dataset.hex)||$(heldRoot).parentElement.querySelector('.sheet-head')).focus({preventScroll:true})}
+      for(const [id,show] of [['sky-sheet',list.length>0],['map-sheet',list.length>0||flights.some(p=>p.passAt==null)]]){const sheet=$(id);if(sheet.hidden===!show)continue;if(!show&&sheet.classList.contains('expanded'))toggleSheet(sheet,false);sheet.hidden=!show;fitChrome()}
       const now=Date.now();all('[data-pass]').forEach(n=>{const left=n.dataset.pass-now;setText(n,left<=0?'Now':clock(left))});
     }
     all('#sky-passes,#map-passes,#flight-state').forEach(root=>root.addEventListener('click',e=>{const row=e.target.closest('[data-hex]');if(!row)return;const p=(root.id==='flight-state'&&searchResults.find(f=>f.hex===row.dataset.hex))||flights.find(f=>f.hex===row.dataset.hex)||skyPasses.find(f=>f.hex===row.dataset.hex)||searchResults.find(f=>f.hex===row.dataset.hex);if(p)openFlight(p)}));
@@ -845,21 +896,23 @@
     function updateFreshness(){
       const data=latestLiveData||{},u=data.usage,now=Date.now()/1000;
       const age=Math.max(0,now-snapshotAt),stale=age>Math.min(90,Math.max(45,pollInterval*3));
-      const source=data.provider||'Feed',fresh=snapshotAt?ageText(age)+' ago':'waiting';
-      const retry=ageText(Math.max(0,(retryAt||0)-now));
-      const warning=feedError==='reserve'?'Search only':feedError==='budget'?'Backup used':feedError?'Retry '+retry:data.fallback?'Backup':data.slow?'Slow':stale?'Stale':'';
-      const text=historyMode?'Archive, not live':offline?'Offline\n'+fresh:!latestLiveData?'Waiting for data':!located?'No location set':!snapshotAt&&!feedError?'Waiting for data':source+(warning?' · '+warning:'')+'\n'+(stale&&snapshotAt&&warning!=='Stale'?'Stale · ':'')+fresh;
+      const source=data.provider||'Feed',fresh=snapshotAt?ageText(age)+' ago':'';
+      const after=word=>fresh?`${word} · ${fresh}`:word;
+      const down=!!feedError&&(!snapshotAt||age>300);
+      const text=historyMode?'Archive, not live':offline?after('Offline'):!latestLiveData?'Waiting for first sample':!located?'No location set'
+        :feedError==='reserve'?after('Search only'):feedError==='budget'?after('Backup used up'):down?after('Feed down'):feedError?after('Retrying')
+        :!snapshotAt?'Waiting for first sample':stale?after('Stale'):after(data.fallback?'Backup':'Live');
       const following=view==='flight'&&flightState==='found'&&active?.plane.provider;
       const flightAge=following?activePosition().age:0;
       const flightStale=flightAge>90;
-      const flightSource=following?`${following}${active.plane.fallback?' · Backup':''}\n${flightStale?'Stale · ':''}${ageText(flightAge)} ago`:'';
-      setText($('feed-freshness'),following&&!offline&&!feedError?flightSource:text);
-      $('feed-status').classList.toggle('stale',!historyMode&&(offline||!located||!!warning||!snapshotAt||flightStale||!!(following&&active.plane.fallback)));
+      const flightText=following?`${flightStale?'Stale':active.plane.fallback?'Backup':'Live'} · ${ageText(flightAge)} ago`:'';
+      setText($('feed-freshness'),following&&!offline&&!feedError?flightText:text);
+      $('feed-status').classList.toggle('stale',!historyMode&&(offline||!located||!!feedError||!snapshotAt||stale||!!data.fallback||flightStale||!!(following&&active.plane.fallback)));
       if(!$('settings').open)return;
       const lines=[snapshotAt?`Map · ${source} · ${stale?'Last known positions, ':''}${fresh}`:'Waiting for the first positions.'];
-      if(following)lines.unshift('Flight · '+flightSource.replace('\n',' · '));
+      if(following)lines.unshift(`Flight · ${following} · ${flightText}`);
       if(data.fallback&&!feedError)lines.push('Using the backup while adsb.fi is unavailable.');
-      if(feedError)lines.push(`Updates paused. Retrying in ${retry}.`);
+      if(feedError)lines.push(`Updates paused. ${problemText()} ${retryText()}`);
       if(data.slow)lines.push('Every 5 min while nobody is watching. Return to the map to resume.');
       else lines.push(`Every ${ageText(pollInterval)} while this page is visible.`);
       if(feedLimited)lines.push('Showing the 120 nearest aircraft to the map centre.');
@@ -929,10 +982,11 @@
     const routeLabel=label=>String(label).split(' → ').map(s=>{const code=/^\w{3,4}/.exec(s)?.[0];return code?`${code} ${placeName(s)}`:s}).join(' → ');
     function renderHours(rows){$('history-hours').hidden=document.querySelector('.hours-axis').hidden=!rows.some(r=>r.value);const max=Math.max(1,...rows.map(r=>r.value)),peak=rows.reduce((a,b)=>b.value>a.value?b:a,{value:0});$('history-hours').innerHTML=rows.map(r=>`<i class="${r===peak&&r.value?'peak':''}" title="${esc(r.label)}: ${r.value} observations" style="height:${r.value?Math.max(4,r.value/max*100):0}%"></i>`).join('');const text=peak.value?`Busiest hour ${peak.label}, ${count(peak.value)} observations. Local server time.`:'No observations in this period yet.';setText($('hours-note'),text);$('history-hours').setAttribute('aria-label',`Observations per hour of day. ${text}`)}
     async function loadHistory(){
-      const request=++historyRequest;setText($('history-period'),'Reading the local archive…');$('history-retry').hidden=true;
+      const request=++historyRequest,page=$('home-page');page.dataset.state='loading';setText($('history-period'),'Reading the local archive…');$('history-retry').hidden=true;
       try{const [a,b]=await Promise.all([fetch(`/history/summary?days=${days}`,{cache:'no-store'}),fetch(`/history/business?days=${days}`,{cache:'no-store'})]);if(!a.ok||!b.ok)throw new Error('archive');const s=await a.json(),x=await b.json();if(request!==historyRequest)return;
         setText($('home-kicker'),`Over your sky, last ${days===1?'24 hours':`${days} days`}`);setText($('home-number'),count(s.aircraft_count));setText($('home-caption'),`different aircraft on ${count(x.flight_sessions)} observed flights`);
-        setText($('history-period'),s.first_scan?`${formatTime(s.first_scan)} to ${formatTime(s.last_scan)}. Local samples only, not all traffic.`:'Nothing recorded yet. FlightHome saves samples while it runs.');
+        setText($('history-period'),s.aircraft_count?`${formatTime(s.first_scan)} to ${formatTime(s.last_scan)}. Local samples only, not all traffic.`:'Nothing recorded in this period yet. FlightHome saves samples while it runs.');
+        page.dataset.state=s.aircraft_count?'ready':'empty';
         renderHours(s.by_hour);$('history-peaks').innerHTML=(s.unusual_peaks||[]).map(p=>`<p class="t1">Unusual: ${esc(p.day)} at ${String(p.hour).padStart(2,'0')}:00, ${p.current} observations against ${p.baseline} on previous days. A statistical signal, not a cause.</p>`).join('');
         setText($('bi-quality'),`${x.quality_grade}, ${x.quality_score}%`);setText($('bi-continuity'),`${x.coverage_pct}%`);setText($('bi-cadence'),x.median_scan_interval_seconds==null?'–':`${x.median_scan_interval_seconds} s`);setText($('bi-gaps'),count(x.long_gaps));
         setText($('bi-reliability-note'),`The score is the equal-weight mean of continuity, fresh positions, and route, operator and model coverage. ${count(x.scan_count)} scans, ${x.mean_query_radius_km??'–'} km mean radius, ${x.observed_areas} recorded areas, p90 interval ${x.p90_scan_interval_seconds??'–'} s, ${count(x.mlat_observations)} MLAT positions, ${x.fresh_position_pct}% fresh positions, ${count(x.legacy_area_fallback_scans)} legacy scans using the observer as area proxy. ${x.comparison_ready?'The sample is continuous enough for period comparisons.':'Comparisons are preliminary: they need at least 5 days, 70% continuity and no gaps over 3 minutes.'}`);
@@ -940,7 +994,7 @@
         bars('bi-routes',(x.routes||[]).slice(0,5).map(r=>({...r,label:routeLabel(r.label)})),'flights');bars('bi-companies',x.companies||[],'flights');bars('bi-models',x.models||[],'flights');bars('history-altitudes',s.altitude_bands,'observations');bars('history-types',s.types,'observations');bars('history-callsigns',s.callsigns,'observations');bars('history-directions',s.directions,'observations');
         setText($('scan-count'),count(s.scan_count));setText($('observation-count'),count(s.observation_count));setText($('bi-sessions'),count(x.flight_sessions));setText($('bi-observed'),x.mean_observed_distance_km==null?'–':kmText(x.mean_observed_distance_km));setText($('bi-planned'),x.mean_planned_route_km==null?'–':kmText(x.mean_planned_route_km));
         const slider=$('history-time');slider.min=s.first_scan||0;slider.max=s.last_scan||0;slider.value=s.last_scan||0;$('replay-open').disabled=!s.last_scan;
-      }catch{if(request===historyRequest){setText($('history-period'),'The local archive could not be read.');$('history-retry').hidden=false}}
+      }catch{if(request===historyRequest){page.dataset.state='error';setText($('history-period'),'The local archive could not be read.');$('history-retry').hidden=false}}
     }
     all('[data-days]').forEach(b=>b.onclick=()=>{days=Number(b.dataset.days);all('[data-days]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));loadHistory()});
     $('history-retry').onclick=loadHistory;
