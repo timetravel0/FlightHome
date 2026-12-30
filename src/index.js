@@ -1,8 +1,8 @@
-import { authorized } from "./access.js";
+import { authorization } from "./access.js";
 import { Archive } from "./archive.js";
 import { track } from "./tracks.js";
 import html from "../radar.html";
-const version = "2.3.1";
+const version = "2.3.2";
 // Keep map centres out of request URLs in the hosted UI. Legacy GETs remain valid.
 const page = html
   .replace(
@@ -17,12 +17,13 @@ const page = html
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (!(await authorized(req, env)))
+    const auth = await authorization(req, env);
+    if (!auth.ok)
       return new Response(
-        "FlightHome: Access check failed inside the Worker. " +
-          "Check the ACCESS_TEAM_DOMAIN and ACCESS_AUD runtime secrets " +
-          "(Settings > Variables and Secrets, not build variables), " +
-          "then save and deploy.",
+        "FlightHome: Access check failed inside the Worker: " +
+          auth.reason +
+          ". Secrets live in Settings > Variables and Secrets " +
+          "(runtime, not build variables); save and deploy after changing them.",
         { status: 403, headers: { "Content-Type": "text/plain;charset=utf-8" } },
       );
     if (
