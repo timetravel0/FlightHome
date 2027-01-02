@@ -2,11 +2,13 @@
 
 FlightHome is a personal ADS-B flight observatory. It shows aircraft near a chosen location, estimates which aircraft may pass closest, and records locally collected observations for later review. It is designed to explain the sky around you rather than reproduce a global flight-tracking service.
 
-Flight positions come from [adsb.fi](https://adsb.fi/) with [adsb.lol](https://www.adsb.lol/) as backup; route and aircraft metadata are enriched with [HexDB](https://hexdb.io/) when available. No API keys or third-party Python packages are required for the basic app.
+On Cloudflare, live positions come from FlyItalyADSB when its key is set (see "Feed limits" below); the Python app uses [adsb.fi](https://adsb.fi/), with [adsb.lol](https://www.adsb.lol/) as backup in both. Route and aircraft metadata are enriched with [HexDB](https://hexdb.io/) when available. No API keys or third-party Python packages are required for the basic Python app.
 
 ## Choose a runtime
 
-- **Cloudflare v2.7.0** is the private Worker + SQLite Durable Object candidate.
+- **Cloudflare v2.7.0** is live as a private Worker + SQLite Durable Object at
+  https://flighthome.hiddenbytes.dev, behind Cloudflare Access (sign-in page
+  verified 2 Jan 2027; the repository itself is public, the site is not).
   Start with the [Access, deployment, rollback and iPhone guide](docs/cloudflare.md).
   Set up Access before the custom domain. Use one live tab. History expires
   after 30 days and exports omit observer and view coordinates.
